@@ -280,4 +280,4 @@ Voir **[docs/GIT-WORKFLOW.md](docs/GIT-WORKFLOW.md)** : une branche par module, 
 | Omar Ben Ammar |Module evenements et reservations  |
 | mehdi greb |Module entretien materiels  |
 
-Le module **Gestion des utilisateurs** est réalisé en commun par les cinq membres.
+Le module **Gestion des utilisateurs** est réalisé en commun par les cinq membres.??
