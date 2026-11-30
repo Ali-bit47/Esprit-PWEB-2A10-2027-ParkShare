@@ -20,7 +20,7 @@ $me = current_user();
         <div class="actions">
             <?php if ($me): ?>
                 <?php if (can('backoffice')): ?>
-                    <a class="btn btn-dark btn-sm" href="<?= url('admin') ?>">Back office</a>
+                    <a class="btn btn-dark btn-sm" href="<?= url('admin') ?>"><?= icon('dashboard', 14) ?> Back office</a>
                 <?php endif; ?>
                 <a class="user-chip <?= isActive(['profile', 'profile_edit', 'password'], $currentPage) ?>" href="<?= url('profile') ?>">
                     <span class="avatar"><?= e(initials($me['prenom'], $me['nom'])) ?></span>
@@ -28,11 +28,11 @@ $me = current_user();
                 </a>
                 <form class="inline" method="POST" action="<?= url('logout') ?>">
                     <?= csrf_field() ?>
-                    <button type="submit" class="btn btn-sm">Déconnexion</button>
+                    <button type="submit" class="btn btn-sm btn-icon" title="Déconnexion" aria-label="Déconnexion"><?= icon('logout') ?></button>
                 </form>
             <?php else: ?>
-                <a class="btn <?= $currentPage === 'login' ? 'btn-dark' : '' ?>" href="<?= url('login') ?>">Connexion</a>
-                <a class="btn btn-primary" href="<?= url('register') ?>">S’inscrire</a>
+                <a class="btn <?= $currentPage === 'login' ? 'btn-dark' : '' ?>" href="<?= url('login') ?>"><?= icon('login') ?> Connexion</a>
+                <a class="btn btn-primary" href="<?= url('register') ?>"><?= icon('user-plus') ?> S’inscrire</a>
             <?php endif; ?>
         </div>
     </div>
