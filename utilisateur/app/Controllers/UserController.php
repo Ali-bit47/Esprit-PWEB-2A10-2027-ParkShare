@@ -32,9 +32,15 @@ class UserController extends Controller
         $pages   = max(1, (int) ceil($total / USERS_PER_PAGE));
         $page    = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
 
+        $users = $this->findUsers($filters, USERS_PER_PAGE, ($page - 1) * USERS_PER_PAGE);
+        if (($_GET['partial'] ?? '') === '1') {
+            require __DIR__ . '/../Views/pages/back/users/_results.php';
+            return;
+        }
+
         $this->render('back/users/index', [
             'title'   => 'Utilisateurs',
-            'users'   => $this->findUsers($filters, USERS_PER_PAGE, ($page - 1) * USERS_PER_PAGE),
+            'users'   => $users,
             'filters' => $filters,
             'total'   => $total,
             'page'    => $page,
