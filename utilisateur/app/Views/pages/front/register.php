@@ -18,8 +18,8 @@ $role = $old['role'] ?? 'client';
                 <div class="field">
                     <label>Je suis</label>
                     <div class="choice-group">
-                        <label class="choice"><input type="radio" name="role" value="client" <?= $role === 'client' ? 'checked' : '' ?>><span><b>Automobiliste</b>Je cherche une place</span></label>
-                        <label class="choice"><input type="radio" name="role" value="proprietaire" <?= $role === 'proprietaire' ? 'checked' : '' ?>><span><b>Propriétaire</b>Je loue ma place</span></label>
+                        <label class="choice"><input type="radio" name="role" value="client" <?= $role === 'client' ? 'checked' : '' ?>><span><b><?= icon('parking') ?> Automobiliste</b>Je cherche une place</span></label>
+                        <label class="choice"><input type="radio" name="role" value="proprietaire" <?= $role === 'proprietaire' ? 'checked' : '' ?>><span><b><?= icon('key') ?> Propriétaire</b>Je loue ma place</span></label>
                     </div>
                     <?= field_error($errors, 'role') ?>
                 </div>
@@ -54,7 +54,7 @@ $role = $old['role'] ?? 'client';
                         <label for="password">Mot de passe</label>
                         <div class="pw-wrap">
                             <input class="input <?= invalid($errors, 'password') ?>" type="password" id="password" name="password" autocomplete="new-password">
-                            <button type="button" class="pw-toggle" data-target="password">Afficher</button>
+                            <?= pw_toggle('password') ?>
                         </div>
                         <div class="strength" data-strength="password"><i></i><i></i><i></i><i></i></div>
                         <small class="hint">8 caractères min., une majuscule, une minuscule, un chiffre. <b id="password-strength-label"></b></small>
@@ -64,7 +64,7 @@ $role = $old['role'] ?? 'client';
                         <label for="password_confirm">Confirmer le mot de passe</label>
                         <div class="pw-wrap">
                             <input class="input <?= invalid($errors, 'password_confirm') ?>" type="password" id="password_confirm" name="password_confirm" autocomplete="new-password">
-                            <button type="button" class="pw-toggle" data-target="password_confirm">Afficher</button>
+                            <?= pw_toggle('password_confirm') ?>
                         </div>
                         <?= field_error($errors, 'password_confirm') ?>
                     </div>
@@ -75,7 +75,7 @@ $role = $old['role'] ?? 'client';
                     <?= field_error($errors, 'terms') ?>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Créer mon compte</button>
+                <button type="submit" class="btn btn-primary btn-block"><?= icon('user-plus') ?> Créer mon compte</button>
             </form>
 
             <div class="switch-link">Déjà inscrit ? <a href="<?= url('login') ?>">Se connecter</a></div>

@@ -30,7 +30,7 @@
         </div>
     </div>
     <div class="form-actions">
-        <a class="btn" href="<?= url('profile') ?>">Annuler</a>
-        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a class="btn" href="<?= url('profile') ?>"><?= icon('x') ?> Annuler</a>
+        <button type="submit" class="btn btn-primary"><?= icon('check') ?> Enregistrer</button>
     </div>
 </form>
