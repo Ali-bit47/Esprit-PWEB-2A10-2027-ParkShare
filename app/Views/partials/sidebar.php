@@ -1,0 +1,52 @@
+<?php
+/**
+ * partials/sidebar.php — menu latéral du Back Office.
+ * Dynamique : lien actif selon $currentPage (isActive) et liens affichés selon les permissions du rôle.
+ * Masquer un lien n'est qu'un confort : chaque page revérifie la permission côté serveur.
+ */
+$currentPage = $currentPage ?? 'admin';
+$me = current_user();
+
+$menu = [
+    'PRINCIPAL' => [
+        ['admin', 'Tableau de bord', 'dashboard.view', ['admin'], 'dashboard'],
+        ['users', 'Utilisateurs', 'users.view', ['users', 'user_create', 'user_show', 'user_edit'], 'users'],
+    ],
+    'MODULES' => [
+        ['admin_places', 'Places & réservations', 'places.manage', ['admin_places'], 'parking'],
+        ['admin_evenements', 'Événements', 'evenements.manage', ['admin_evenements'], 'calendar'],
+        ['admin_forum', 'Forum & publications', 'forum.moderate', ['admin_forum'], 'message'],
+        ['admin_materiel', 'Matériel & catégories', 'materiel.manage', ['admin_materiel'], 'box'],
+        ['admin_entretiens', 'Entretiens & traitements', 'entretiens.manage', ['admin_entretiens'], 'wrench'],
+    ],
+    'MON COMPTE' => [
+        ['profile', 'Mon profil', 'backoffice', ['profile', 'profile_edit', 'password'], 'user'],
+        ['home', 'Voir le site', 'backoffice', [], 'globe'],
+    ],
+];
+?>
+<!-- ========== sidebar-nav start ========== -->
+<aside class="sidebar">
+    <a class="brand" href="<?= url('admin') ?>">Park<span>Share</span></a>
+    <div class="role"><?= $me && $me['role'] === 'admin' ? 'ADMINISTRATION' : 'ESPACE TECHNICIEN' ?></div>
+
+    <nav aria-label="Menu du back office">
+        <?php foreach ($menu as $section => $items): ?>
+            <?php $visible = array_filter($items, fn($i) => can($i[2])); ?>
+            <?php if ($visible): ?>
+                <div class="sec"><?= e($section) ?></div>
+                <?php foreach ($visible as [$action, $label, , $pages, $ic]): ?>
+                    <a class="m <?= isActive($pages, $currentPage) ?>" href="<?= url($action) ?>"><span class="m-label"><?= icon($ic, 18) ?><?= e($label) ?></span></a>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </nav>
+
+    <?php if ($me): ?>
+        <div class="me">
+            <div class="avatar"><?= e(initials($me['prenom'], $me['nom'])) ?></div>
+            <div><b><?= e($me['prenom'] . ' ' . $me['nom']) ?></b><small><?= e(role_label($me['role'])) ?></small></div>
+        </div>
+    <?php endif; ?>
+</aside>
+<!-- ========== sidebar-nav end ========== -->

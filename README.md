@@ -106,7 +106,7 @@ parkshare/
 │       │   └── errors/        # Page d'erreur 403 / 404 / 405
 │       └── assets/
 │           ├── css/           # base.css, front.css, back.css
-│           ├── js/            # validation.js (moteur), forms.js (règles), app.js (confirmation, notifications), live-search.js (recherche dynamique)
+│           ├── js/            # validation.js (moteur), forms.js (règles), app.js (recherche dynamique, confirmation, notifications)
 │           ├── img/           # logo, favicon
 │           ├── fonts/         # Inter
 │           └── lib/           # Bibliothèques tierces (ex. Leaflet pour la carte)
@@ -222,7 +222,7 @@ Mise en œuvre du workshop « Sessions et Sécurité PHP » :
 - **Icônes** : chaque bouton a une icône SVG générée par `icon('nom')` (`app/helpers.php`), sans bibliothèque externe, donc compatible avec la Content-Security-Policy.
 - **Notifications** : les messages de succès ou d’erreur après une action s’affichent en bas à droite et disparaissent seuls.
 - **Erreurs de saisie** : affichées sous le champ concerné uniquement, sans encadré récapitulatif.
-- **Recherche dynamique** : `live-search.js` envoie `index.php?action=users&...&partial=1` 250 ms après la dernière frappe ; `UserController::index()` vérifie la permission puis renvoie seulement `_results.php` (méthode `Controller::partial()`). Sans JavaScript, la touche Entrée envoie le formulaire normalement.
+- **Recherche dynamique** : `app.js` envoie `index.php?action=users&...&partial=1` 250 ms après la dernière frappe ; `UserController::index()` vérifie la permission puis renvoie seulement `_results.php` (méthode `Controller::partial()`). Sans JavaScript, la touche Entrée envoie le formulaire normalement.
 
 ## 9. Contrôle et validation des saisies
 
