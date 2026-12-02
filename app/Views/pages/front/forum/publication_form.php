@@ -1,39 +1,66 @@
-<?php /* Publication form: expects $publication, $forums, $errors and $old. */ ?>
+<?php
+
+
+
+
+
+
+$action = $publication ? url('publication_edit', ['id' => $publication->getId()]) : url('publication_create');
+?>
 <link rel="stylesheet" href="<?= asset('css/forum.css') ?>">
 <div class="wrap page forum-page">
-    <nav class="forum-breadcrumb" aria-label="Fil d’Ariane"><a href="<?= url('forum') ?>">Forum</a><span>/</span><span><?= e($publication ? 'Modifier une publication' : 'Nouvelle publication') ?></span></nav>
+    <nav class="forum-breadcrumb" aria-label="Fil d’Ariane"><a href="<?= url('forum') ?>">Forum</a><span>/</span><span><?= $publication ? 'Modifier une publication' : 'Nouvelle publication' ?></span></nav>
     <header class="page-head">
-        <div><h1><?= $publication ? 'Modifier la publication' : 'Partager avec la communauté' ?></h1><p>Choisissez un thème et rédigez votre message.</p></div>
+        <div>
+            <h1><?= $publication ? 'Modifier la publication' : 'Partager avec la communauté' ?></h1>
+            <p><?= $publication
+                ? 'Vous pouvez modifier votre publication pendant ' . PublicationController::EDIT_WINDOW_HOURS . ' heures après sa création.'
+                : 'Choisissez un thème et rédigez votre message. Les réservations et paiements passent toujours par ParkShare : ne partagez pas vos coordonnées.' ?></p>
+        </div>
     </header>
 
     <?php if (!$forums): ?>
-        <div class="forum-empty"><p>Aucun forum n’est disponible pour le moment.</p><a class="btn" href="<?= url('forum') ?>">Retour au forum</a></div>
+        <div class="forum-empty"><p>Aucun thème n’est ouvert pour le moment.</p><a class="btn" href="<?= url('forum') ?>">Retour au forum</a></div>
     <?php else: ?>
-        <form class="forum-form" method="POST" action="<?= $publication ? url('publication_edit', ['id' => $publication->getId()]) : url('publication_create') ?>">
+        <form class="forum-form" id="form-publication" method="POST" action="<?= $action ?>"
+              data-banned="<?= e(json_encode(array_values($bannedWords))) ?>" autocomplete="off">
             <?= csrf_field() ?>
+            <?php if (!empty($errors['global'])): ?>
+                <div class="forum-notice is-error"><?= icon('alert') ?> <?= e($errors['global']) ?></div>
+            <?php endif; ?>
+
             <div class="field">
                 <label for="forum_id">Thème</label>
                 <select class="select <?= invalid($errors, 'forum_id') ?>" id="forum_id" name="forum_id">
-                    <option value="">Choisir un forum</option>
+                    <option value="">Choisir un thème</option>
                     <?php foreach ($forums as $forum): ?>
-                        <option value="<?= $forum->getId() ?>" <?= (string) ($old['forum_id'] ?? '') === (string) $forum->getId() ? 'selected' : '' ?>><?= e($forum->getName()) ?></option>
+                        <option value="<?= $forum->getId() ?>" <?= (string) ($old['forum_id'] ?? '') === (string) $forum->getId() ? 'selected' : '' ?>>
+                            <?= e($forum->getName()) ?><?= $forum->isOpen() ? '' : ' (fermé)' ?>
+                        </option>
                     <?php endforeach; ?>
                 </select>
                 <?= field_error($errors, 'forum_id') ?>
             </div>
             <div class="field">
                 <label for="title">Titre</label>
-                <input class="input <?= invalid($errors, 'title') ?>" id="title" name="title" type="text" maxlength="160" value="<?= old($old, 'title') ?>">
+                <input class="input <?= invalid($errors, 'title') ?>" id="title" name="title" type="text" value="<?= old($old, 'title') ?>"
+                       placeholder="Ex : Se garer près du stade de Radès un soir de match">
+                <small class="hint" data-counter="title" data-max="<?= PublicationController::TITLE_MAX ?>"></small>
                 <?= field_error($errors, 'title') ?>
             </div>
             <div class="field">
                 <label for="content">Votre message</label>
-                <textarea class="input <?= invalid($errors, 'content') ?>" id="content" name="content" rows="10" maxlength="10000"><?= old($old, 'content') ?></textarea>
-                <small class="hint">Entre 10 et 10 000 caractères.</small>
+                <textarea class="input <?= invalid($errors, 'content') ?>" id="content" name="content" rows="10"><?= old($old, 'content') ?></textarea>
+                <small class="hint" data-counter="content" data-max="<?= PublicationController::CONTENT_MAX ?>">
+                    Entre <?= PublicationController::CONTENT_MIN ?> et <?= PublicationController::CONTENT_MAX ?> caractères.
+                </small>
                 <?= field_error($errors, 'content') ?>
+                <small class="forum-warning" id="contact-warning" hidden>
+                    <?= icon('alert', 14) ?> Votre message semble contenir un numéro, un email ou un lien : il sera vérifié par un modérateur avant d’être visible.
+                </small>
             </div>
             <div class="forum-form-actions">
-                <a class="btn" href="<?= url('forum') ?>"><?= icon('x') ?> Annuler</a>
+                <a class="btn" href="<?= $publication ? url('publication_show', ['id' => $publication->getId()]) : url('forum') ?>"><?= icon('x') ?> Annuler</a>
                 <button class="btn btn-primary" type="submit"><?= icon($publication ? 'check' : 'plus') ?> <?= $publication ? 'Enregistrer' : 'Publier' ?></button>
             </div>
         </form>

@@ -31,7 +31,7 @@ Projet Technologies Web 2A · 2026-2027 · PHP natif, architecture **MVC**, MySQ
 |---|---|---|
 | Gestion des utilisateurs (commun) | Utilisateur | ✅ Intégré |
 | Gestion des places de parking et des réservations | PlaceParking – Reservation | Page d’attente |
-| Gestion du forum et des publications | Forum – Publication | Page d’attente |
+| Gestion du forum et des publications | Forum – Publication | ✅ Intégré (Suivi 2 : CRUD + règles métier) |
 | Gestion de l’entretien du matériel | Entretien – Traitement | Page d’attente |
 | Gestion des événements et des réservations | Evenement – ReservationEvenement | Page d’attente |
 | Gestion des catégories de matériel | CategorieMateriel – Materiel | Page d’attente |
@@ -54,6 +54,14 @@ Projet Technologies Web 2A · 2026-2027 · PHP natif, architecture **MVC**, MySQ
 - Règles métier : un administrateur ne peut ni se supprimer, ni se bloquer, ni changer son propre rôle ; la plateforme garde toujours au moins un administrateur
 
 **Back Office (technicien)** : accès limité au tableau de bord et au module Entretiens & traitements.
+
+### Module Forum et publications
+
+Entités `Forum` (thème) et `Publication` liées par `publications.forum_id` : CRUD complet en Front Office et en Back Office, validation JavaScript (`assets/js/forum.js`) + PHP, règles métier simples et avancées (modération anti-arnaque, mots interdits, anti-flood, signalements).
+
+- Installation : importer `database/forum.sql` **après** `database/parkshare.sql`.
+- Front Office : `index.php?action=forum` · Back Office : `index.php?action=admin_forum`
+- Règles métier détaillées : [docs/REGLES-METIER-FORUM.md](docs/REGLES-METIER-FORUM.md)
 
 ---
 

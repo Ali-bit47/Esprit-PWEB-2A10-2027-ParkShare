@@ -1,3 +1,4 @@
+
 <article class="forum-post-card">
     <div class="forum-post-meta">
         <a class="forum-category" href="<?= url('forum_show', ['id' => $publication->getForumId()]) ?>"><?= e($publication->getForumName()) ?></a>
