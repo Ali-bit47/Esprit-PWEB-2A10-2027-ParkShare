@@ -17,6 +17,7 @@ return [
         'backoffice', 'dashboard.view',
         'users.view', 'users.create', 'users.edit', 'users.delete', 'users.block', 'users.role', 'users.export',
         'places.manage', 'evenements.manage', 'forum.moderate', 'materiel.manage', 'entretiens.manage',
+        'prestataires.manage', 'services.manage',
     ],
     'technicien' => [
         'backoffice', 'dashboard.view',

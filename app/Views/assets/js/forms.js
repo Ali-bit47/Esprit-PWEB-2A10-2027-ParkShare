@@ -109,6 +109,66 @@
   });
 })();
 
+// ---------- Back Office : Prestataire ----------
+var prestataireNameRe = /^[\p{L}0-9][\p{L}0-9 '\-\.]{1,119}$/u;
+var emailRe = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+var phoneTNRe = /^[234579]\d{7}$/;
+var urlRe = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-._~:/?#[\]@!$&'()*+,;%=]*)?$/i;
+
+if (window.PSValidator) {
+  PSValidator.attach('form-prestataire', {
+    nom: [
+      ['required', 'Le nom du prestataire est obligatoire.'],
+      ['pattern', prestataireNameRe, 'Nom invalide (2 à 120 caractères : lettres, chiffres, espaces, - . et apostrophes).']
+    ],
+    email: [
+      ['required', 'L\'email est obligatoire.'],
+      ['pattern', emailRe, 'Email invalide.']
+    ],
+    telephone: [
+      ['required', 'Le téléphone est obligatoire.'],
+      ['pattern', phoneTNRe, 'Numéro tunisien invalide : 8 chiffres commençant par 2,3,4,5,7 ou 9.']
+    ],
+    site_web: [
+      ['optional'],
+      ['pattern', urlRe, 'URL invalide (ex: https://example.com).']
+    ],
+    statut: [
+      ['required', 'Choisissez un statut.'],
+      ['oneOf', ['actif', 'inactif'], 'Statut invalide.']
+    ],
+    'service_ids[]': [
+      ['optional']
+    ]
+  });
+
+  // ---------- Back Office : Service ----------
+  var serviceNameRe = /^[\p{L}0-9][\p{L}0-9 '\-\.]{1,119}$/u;
+  var prixRe = /^\d+(\.\d{1,2})?$/;
+
+  PSValidator.attach('form-service', {
+    nom: [
+      ['required', 'Le nom du service est obligatoire.'],
+      ['pattern', serviceNameRe, 'Nom invalide (2 à 120 caractères : lettres, chiffres, espaces, - . et apostrophes).']
+    ],
+    prix: [
+      ['required', 'Le prix est obligatoire.'],
+      ['pattern', prixRe, 'Prix invalide (ex: 150.00).']
+    ],
+    unite: [
+      ['required', 'Choisissez une unité.'],
+      ['oneOf', ['forfait', 'heure', 'jour', 'mois'], 'Unité invalide.']
+    ],
+    statut: [
+      ['required', 'Choisissez un statut.'],
+      ['oneOf', ['actif', 'inactif'], 'Statut invalide.']
+    ],
+    'prestataire_ids[]': [
+      ['optional']
+    ]
+  });
+}
+
 // ---------- Recherche rapide (barre du haut du Back Office) ----------
 if (window.PSValidator) {
   PSValidator.attach('form-header-search', {

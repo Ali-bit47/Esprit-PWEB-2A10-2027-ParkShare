@@ -47,4 +47,17 @@ return [
     'admin_forum'      => ['ModuleController', 'back', 'forum'],
     'admin_materiel'   => ['ModuleController', 'back', 'materiel'],
     'admin_entretiens' => ['ModuleController', 'back', 'entretiens'],
+
+    // ---------- Back Office : Gestion des prestataires et des services (Mehdi) ----------
+    'admin_prestataires'      => ['PrestataireController', 'adminIndex'],
+    'admin_prestataire_create'=> ['PrestataireController', 'adminCreate'],
+    'admin_prestataire_show'  => ['PrestataireController', 'adminShow'],
+    'admin_prestataire_edit'  => ['PrestataireController', 'adminEdit'],
+    'admin_prestataire_delete'=> ['PrestataireController', 'adminDelete'],
+
+    'admin_services'          => ['ServiceController', 'adminIndex'],
+    'admin_service_create'    => ['ServiceController', 'adminCreate'],
+    'admin_service_show'      => ['ServiceController', 'adminShow'],
+    'admin_service_edit'      => ['ServiceController', 'adminEdit'],
+    'admin_service_delete'    => ['ServiceController', 'adminDelete'],
 ];

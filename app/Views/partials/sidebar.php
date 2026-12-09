@@ -18,6 +18,8 @@ $menu = [
         ['admin_forum', 'Forum & publications', 'forum.moderate', ['admin_forum'], 'message'],
         ['admin_materiel', 'Matériel & catégories', 'materiel.manage', ['admin_materiel'], 'box'],
         ['admin_entretiens', 'Entretiens & traitements', 'entretiens.manage', ['admin_entretiens'], 'wrench'],
+        ['admin_prestataires', 'Prestataires', 'prestataires.manage', ['admin_prestataires', 'admin_prestataire_create', 'admin_prestataire_show', 'admin_prestataire_edit'], 'building'],
+        ['admin_services', 'Services', 'services.manage', ['admin_services', 'admin_service_create', 'admin_service_show', 'admin_service_edit'], 'tag'],
     ],
     'MON COMPTE' => [
         ['profile', 'Mon profil', 'backoffice', ['profile', 'profile_edit', 'password'], 'user'],
