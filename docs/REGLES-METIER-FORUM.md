@@ -103,3 +103,50 @@ Scénarios à montrer pendant la séance :
 - Se connecter avec 3 comptes différents et signaler la même publication → elle est masquée (RA4).
 - Essayer de supprimer « Conseils & entraide » dans le Back Office → refusé (RS3) ; fermer le thème → il disparaît du formulaire de publication (RS4).
 - Désactiver JavaScript et envoyer un formulaire vide → les mêmes messages d'erreur viennent du PHP.
+
+## 8. Version 2 : fil d'actualité, images, J'aime, commentaires et assistant
+
+La recherche par mot-clé du Front Office est remplacée par un **fil d'actualité** (style réseau social) : bloc « Quoi de neuf ? » pour publier, publications avec image, J'aime et commentaires, thèmes dans la colonne de gauche, règles et assistant à droite. Le Back Office garde ses filtres.
+
+### Nouvelles tables
+
+| Table | Rôle | Clés |
+|---|---|---|
+| `publications.image` | Chemin de l'image jointe (facultative) | `uploads/forum/<nom aléatoire>.<ext>` |
+| `publication_likes` | Mentions « J'aime » | clé primaire (`publication_id`, `user_id`) : un J'aime par membre |
+| `publication_comments` | Commentaires | `publication_id` → `publications.id`, `user_id` → `users.id` (jointures) |
+
+`database/forum.sql` ajoute ces éléments sans effacer les données existantes (il peut être relancé).
+
+### Nouvelles règles métier
+
+| # | Règle |
+|---|---|
+| RS10 | Image facultative : JPG, PNG, WEBP ou GIF, 2 Mo maximum, entre 50 et 6000 pixels. Le type est vérifié sur le contenu du fichier (`getimagesize`), pas sur son nom : un fichier PHP renommé en `.png` est refusé. Le fichier est renommé avec un nom aléatoire, et le dossier `uploads/forum` interdit l'exécution de PHP. |
+| RS11 | L'image suit la publication : remplacée ou retirée en modification (dans les 24 h), supprimée du disque quand la publication est supprimée. |
+| RS12 | Un membre aime une publication une seule fois ; un second clic retire la mention. On ne peut pas aimer une publication en attente ou masquée. |
+| RS13 | Commentaire : 2 à 1000 caractères, sans `<` `>`, sans mot interdit, **sans numéro de téléphone ni email** (même logique anti-arnaque que RA1). |
+| RS14 | Pas de commentaire sur une publication en attente/masquée ni dans un thème fermé. |
+| RS15 | Un membre supprime ses propres commentaires ; un modérateur peut supprimer tous les commentaires (Front Office et page « Commentaires » du Back Office). |
+| RA6 | Anti-flood des commentaires : au plus 5 commentaires par minute. |
+| RA7 | **Assistant du forum (chatbot)** : répond aux questions fréquentes (publier, images, modifier, signaler, règles, réservation, tarifs…) et propose jusqu'à 3 publications du forum qui correspondent aux mots de la question (recherche PDO avec score sur le titre). |
+
+Les J'aime, les commentaires et l'assistant fonctionnent sans recharger la page (JavaScript `fetch`, réponse JSON) et aussi **sans JavaScript** (envoi classique du formulaire).
+
+### Nouvelles routes
+
+| Route | Accès |
+|---|---|
+| `publication_like`, `comment_create`, `comment_delete` | `forum.post` ou `forum.moderate` |
+| `forum_chatbot` | public (POST avec jeton CSRF) |
+| `admin_comments`, `admin_comment_delete` | `forum.moderate` |
+
+### Thème « Autre… » (proposé par un membre)
+
+| # | Règle |
+|---|---|
+| RS16 | Dans le choix du thème, l'option **« Autre… »** affiche un champ libre. Le nom suit les mêmes règles qu'un thème du Back Office (3 à 80 caractères, commence par une lettre ou un chiffre). |
+| RS17 | Si un thème porte déjà ce nom (sans tenir compte des majuscules ni des accents), la publication y est rangée : pas de doublon. Si ce thème est fermé, la publication est refusée. Sinon le thème est créé (ouvert, créé par le membre) et apparaît dans la liste des thèmes. |
+| RA8 | Un membre peut créer au plus **3 nouveaux thèmes par jour** (limite anti-spam, sans limite pour l'administrateur). |
+
+La règle RS2 devient : seul l'administrateur modifie, ferme ou supprime un thème ; les membres peuvent seulement en proposer un nouveau via « Autre… ».

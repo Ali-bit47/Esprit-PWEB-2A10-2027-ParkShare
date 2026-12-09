@@ -1,4 +1,4 @@
-﻿USE parkshare;
+USE parkshare;
 SET NAMES utf8mb4;
 
 CREATE TABLE IF NOT EXISTS forums (
@@ -129,3 +129,67 @@ FROM (
 ) AS s
 INNER JOIN publications p ON p.title = s.title
 INNER JOIN users u ON u.email = s.user_email;
+
+
+SET @publication_image_ddl = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'publications' AND COLUMN_NAME = 'image') = 0,
+    'ALTER TABLE publications ADD COLUMN image VARCHAR(255) NULL AFTER content',
+    'SELECT 1'
+);
+PREPARE publication_image_stmt FROM @publication_image_ddl;
+EXECUTE publication_image_stmt;
+DEALLOCATE PREPARE publication_image_stmt;
+
+CREATE TABLE IF NOT EXISTS publication_likes (
+    publication_id INT NOT NULL,
+    user_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (publication_id, user_id),
+    CONSTRAINT fk_likes_publication FOREIGN KEY (publication_id)
+        REFERENCES publications(id) ON DELETE CASCADE,
+    CONSTRAINT fk_likes_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS publication_comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    publication_id INT NOT NULL,
+    user_id INT NOT NULL,
+    content VARCHAR(1000) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_comments_publication_created (publication_id, created_at),
+    INDEX idx_comments_user_created (user_id, created_at),
+    CONSTRAINT fk_comments_publication FOREIGN KEY (publication_id)
+        REFERENCES publications(id) ON DELETE CASCADE,
+    CONSTRAINT fk_comments_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO publication_likes (publication_id, user_id)
+SELECT p.id, u.id
+FROM (
+    SELECT 'Se garer aux Berges du Lac le samedi' AS title, 'nour.ayari@gmail.com' AS user_email
+    UNION ALL SELECT 'Se garer aux Berges du Lac le samedi', 'proprietaire@parkshare.tn'
+    UNION ALL SELECT 'Se garer aux Berges du Lac le samedi', 'amine.jlassi@gmail.com'
+    UNION ALL SELECT 'Stationnement pour le match au stade de Radès', 'nour.ayari@gmail.com'
+    UNION ALL SELECT 'Quel tarif horaire à Ennasr ?', 'amine.jlassi@gmail.com'
+    UNION ALL SELECT 'Bienvenue sur le forum ParkShare', 'client@parkshare.tn'
+) AS s
+INNER JOIN publications p ON p.title = s.title
+INNER JOIN users u ON u.email = s.user_email;
+
+INSERT INTO publication_comments (publication_id, user_id, content, created_at)
+SELECT p.id, u.id, s.content, s.created_at
+FROM (
+    SELECT 'Se garer aux Berges du Lac le samedi' AS title, 'nour.ayari@gmail.com' AS user_email,
+        'Merci pour l’astuce, je vais essayer samedi prochain !' AS content, NOW() - INTERVAL 11 DAY AS created_at
+    UNION ALL SELECT 'Se garer aux Berges du Lac le samedi', 'proprietaire@parkshare.tn',
+        'J’ai deux places couvertes au Lac 2, elles sont sur ParkShare.', NOW() - INTERVAL 10 DAY
+    UNION ALL SELECT 'Quel tarif horaire à Ennasr ?', 'amine.jlassi@gmail.com',
+        'À La Marsa je loue à 2 dinars de l’heure, ça part bien.', NOW() - INTERVAL 5 DAY
+) AS s
+INNER JOIN publications p ON p.title = s.title
+INNER JOIN users u ON u.email = s.user_email
+LEFT JOIN publication_comments c ON c.publication_id = p.id AND c.user_id = u.id AND c.content = s.content
+WHERE c.id IS NULL;

@@ -1,19 +1,16 @@
 <?php
 
-
-
-
 $statusLabels = PublicationController::STATUSES;
 ?>
 <link rel="stylesheet" href="<?= asset('css/forum.css') ?>">
-<div class="wrap page forum-page">
-    <nav class="forum-breadcrumb" aria-label="Fil d’Ariane">
-        <a href="<?= url('forum') ?>">Forum</a><span>/</span>
-        <a href="<?= url('forum_show', ['id' => $publication->getForumId()]) ?>"><?= e($publication->getForumName()) ?></a>
-        <span>/</span><span>Publication</span>
-    </nav>
+<div class="fb-page fb-page-single">
+    <main class="fb-main">
+        <nav class="forum-breadcrumb" aria-label="Fil d’Ariane">
+            <a href="<?= url('forum') ?>">Forum</a><span>/</span>
+            <a href="<?= url('forum_show', ['id' => $publication->getForumId()]) ?>"><?= e($publication->getForumName()) ?></a>
+            <span>/</span><span>Publication</span>
+        </nav>
 
-    <article class="forum-publication">
         <?php if (!$publication->isPublished()): ?>
             <div class="forum-notice is-<?= e($publication->getStatus()) ?>">
                 <?= icon($publication->getStatus() === 'pending' ? 'clock' : 'eye-off') ?>
@@ -22,36 +19,14 @@ $statusLabels = PublicationController::STATUSES;
             </div>
         <?php endif; ?>
 
-        <div class="forum-post-meta">
-            <a class="forum-category" href="<?= url('forum_show', ['id' => $publication->getForumId()]) ?>"><?= e($publication->getForumName()) ?></a>
-            <time datetime="<?= e($publication->getCreatedAt()) ?>"><?= e(format_date($publication->getCreatedAt(), true)) ?>
-                <?php if ($publication->getUpdatedAt() !== ''): ?> · modifiée le <?= e(format_date($publication->getUpdatedAt(), true)) ?><?php endif; ?>
-            </time>
-        </div>
-        <h1><?= e($publication->getTitle()) ?></h1>
-        <div class="forum-author"><span class="avatar soft"><?= e(initials($publication->getAuthorName(), '')) ?></span>
-            <?= e($publication->getAuthorName()) ?> <small>@<?= e($publication->getAuthorUsername()) ?></small>
-        </div>
-        <div class="forum-publication-body"><?= nl2br(e($publication->getContent())) ?></div>
+        <?php $full = true; require __DIR__ . '/_publication_card.php'; ?>
 
-        <?php if ($isOwner): ?>
-            <div class="forum-publication-actions">
-                <?php if ($canEdit): ?>
-                    <a class="btn btn-sm" href="<?= url('publication_edit', ['id' => $publication->getId()]) ?>"><?= icon('edit', 14) ?> Modifier</a>
-                <?php else: ?>
-                    <span class="muted forum-small">Modification impossible : délai de <?= PublicationController::EDIT_WINDOW_HOURS ?> h dépassé ou publication masquée.</span>
-                <?php endif; ?>
-                <form class="js-confirm" method="POST" action="<?= url('publication_delete') ?>"
-                      data-confirm="Supprimer définitivement cette publication ?" data-confirm-label="Supprimer" data-danger="1">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="id" value="<?= $publication->getId() ?>">
-                    <button class="btn btn-sm btn-danger" type="submit"><?= icon('trash', 14) ?> Supprimer</button>
-                </form>
-            </div>
+        <?php if ($isOwner && !$canEdit): ?>
+            <p class="fb-muted-note">Modification impossible : délai de <?= PublicationController::EDIT_WINDOW_HOURS ?> h dépassé ou publication masquée.</p>
         <?php endif; ?>
 
         <?php if ($canReport): ?>
-            <div class="forum-report">
+            <div class="fb-card forum-report">
                 <?php if ($alreadyReported): ?>
                     <p class="muted forum-small"><?= icon('check', 14) ?> Vous avez signalé cette publication.</p>
                 <?php else: ?>
@@ -73,6 +48,8 @@ $statusLabels = PublicationController::STATUSES;
                 <?php endif; ?>
             </div>
         <?php endif; ?>
-    </article>
-    <a class="btn forum-back-link" href="<?= url('forum_show', ['id' => $publication->getForumId()]) ?>"><?= icon('arrow-left') ?> Retour aux discussions</a>
+
+        <a class="btn forum-back-link" href="<?= url('forum_show', ['id' => $publication->getForumId()]) ?>"><?= icon('arrow-left') ?> Retour au fil du thème</a>
+    </main>
 </div>
+<?php require __DIR__ . '/_chatbot.php'; ?>

@@ -16,6 +16,7 @@ $statusLabels = PublicationController::STATUSES;
         <?php foreach ($publications as $publication): ?>
             <tr>
                 <td>
+                    <?php if ($publication->getImage()): ?><img class="forum-thumb" src="<?= e($publication->getImage()) ?>" alt=""><?php endif; ?>
                     <a class="forum-admin-title" href="<?= url('publication_show', ['id' => $publication->getId()]) ?>"><?= e($publication->getTitle()) ?></a><br>
                     <small class="muted"><?= e(mb_strimwidth($publication->getContent(), 0, 100, '…')) ?></small>
                     <?php if ($publication->getModerationReason()): ?><br><small class="forum-reason"><?= icon('info', 13) ?> <?= e($publication->getModerationReason()) ?></small><?php endif; ?>
@@ -26,6 +27,7 @@ $statusLabels = PublicationController::STATUSES;
                 <td>
                     <span class="forum-status is-<?= e($publication->getStatus()) ?>"><?= e($statusLabels[$publication->getStatus()] ?? '') ?></span>
                     <?php if ($publication->getReportCount()): ?><br><small class="forum-pending-hint"><?= $publication->getReportCount() ?> signalement(s)</small><?php endif; ?>
+                    <br><small class="muted"><?= $publication->getLikeCount() ?> J’aime · <?= $publication->getCommentCount() ?> comm.</small>
                 </td>
                 <td>
                     <div class="actions">

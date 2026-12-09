@@ -23,6 +23,9 @@ class PublicationController extends Controller
     public const FLOOD_MINUTES = 10;
     public const REPORT_THRESHOLD = 3;
     public const PER_PAGE_ADMIN = 15;
+    public const IMAGE_MAX_BYTES = 2097152;
+    public const IMAGE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+    public const IMAGE_DIR = 'uploads/forum';
 
     public const STATUSES = ['published' => 'Publiée', 'pending' => 'En attente', 'hidden' => 'Masquée'];
     public const REPORT_REASONS = [
@@ -40,6 +43,8 @@ class PublicationController extends Controller
         'SELECT p.*, f.name AS forum_name, f.status AS forum_status,
                 CONCAT(u.prenom, \' \', u.nom) AS author_name, u.username AS author_username,
                 (SELECT COUNT(*) FROM publication_reports r WHERE r.publication_id = p.id) AS report_count,
+                (SELECT COUNT(*) FROM publication_likes l WHERE l.publication_id = p.id) AS like_count,
+                (SELECT COUNT(*) FROM publication_comments c WHERE c.publication_id = p.id) AS comment_count,
                 TIMESTAMPDIFF(MINUTE, p.created_at, NOW()) AS age_minutes
          FROM publications p
          INNER JOIN forums f ON f.id = p.forum_id
@@ -60,9 +65,12 @@ class PublicationController extends Controller
             $this->abort(404, 'Cette publication n’existe pas ou n’est plus visible.');
         }
 
+        $this->attachInteractions([$publication], 0);
+
         $this->render('front/forum/publication', [
             'title'          => $publication->getTitle(),
             'publication'    => $publication,
+            'canInteract'    => $me > 0 && $this->canPost() && $publication->isPublished(),
             'isOwner'        => $isOwner,
             'canEdit'        => $isOwner && $this->authorCanEdit($publication),
             'canReport'      => $me > 0 && !$isOwner && $publication->isPublished() && $this->canPost(),
@@ -98,8 +106,9 @@ class PublicationController extends Controller
             $old = $this->keepOld($_POST);
             $userId = (int) $_SESSION['user_id'];
             $errors = $this->validate($old, true);
+            $imageExt = $this->checkImage($_FILES['image'] ?? null, $errors);
 
-            if (!$errors && $this->isDuplicate($userId, (int) $old['forum_id'], $old['title'], 0)) {
+            if (!$errors && $this->isDuplicate($userId, $this->targetForumId($old), $old['title'], 0)) {
                 $errors['title'] = 'Vous avez déjà publié une discussion avec ce titre dans ce thème.';
             }
             if (!$errors && !AuthController::can('forum.moderate') && $this->isFlooding($userId)) {
@@ -110,15 +119,18 @@ class PublicationController extends Controller
             if (!$errors) {
 
                 $reason = AuthController::can('forum.moderate') ? null : $this->detectContactDetails($old['title'] . ' ' . $old['content']);
+                $old['forum_id'] = (string) $this->resolveForumId($old);
+                $image = $imageExt ? $this->storeImage($_FILES['image'], $imageExt) : null;
                 $stmt = $this->db->prepare(
-                    'INSERT INTO publications (forum_id, user_id, title, content, status, moderation_reason)
-                     VALUES (:forum_id, :user_id, :title, :content, :status, :reason)'
+                    'INSERT INTO publications (forum_id, user_id, title, content, image, status, moderation_reason)
+                     VALUES (:forum_id, :user_id, :title, :content, :image, :status, :reason)'
                 );
                 $stmt->execute([
                     'forum_id' => (int) $old['forum_id'],
                     'user_id'  => $userId,
                     'title'    => $old['title'],
                     'content'  => $old['content'],
+                    'image'    => $image,
                     'status'   => $reason ? 'pending' : 'published',
                     'reason'   => $reason,
                 ]);
@@ -129,6 +141,13 @@ class PublicationController extends Controller
                     redirect('forum_mine');
                 }
                 flash('success', 'Votre publication a été ajoutée au forum.');
+                $from = $this->text($_POST, 'from');
+                if ($from === 'feed') {
+                    redirect('forum');
+                }
+                if ($from === 'topic') {
+                    redirect('forum_show', ['id' => (int) $old['forum_id']]);
+                }
                 redirect('publication_show', ['id' => $id]);
             }
         }
@@ -166,22 +185,26 @@ class PublicationController extends Controller
             $this->requireCsrf();
             $old = $this->keepOld($_POST);
             $errors = $this->validate($old, (int) $old['forum_id'] !== $publication->getForumId());
+            $imageExt = $this->checkImage($_FILES['image'] ?? null, $errors);
 
-            if (!$errors && $this->isDuplicate($publication->getUserId(), (int) $old['forum_id'], $old['title'], $publication->getId())) {
+            if (!$errors && $this->isDuplicate($publication->getUserId(), $this->targetForumId($old), $old['title'], $publication->getId())) {
                 $errors['title'] = 'Vous avez déjà publié une discussion avec ce titre dans ce thème.';
             }
 
             if (!$errors) {
+                $old['forum_id'] = (string) $this->resolveForumId($old);
+                $image = $this->replaceImage($publication->getImage(), $imageExt, !empty($_POST['remove_image']));
                 $reason = AuthController::can('forum.moderate') ? null : $this->detectContactDetails($old['title'] . ' ' . $old['content']);
                 $stmt = $this->db->prepare(
                     'UPDATE publications
-                     SET forum_id = :forum_id, title = :title, content = :content, status = :status, moderation_reason = :reason
+                     SET forum_id = :forum_id, title = :title, content = :content, image = :image, status = :status, moderation_reason = :reason
                      WHERE id = :id'
                 );
                 $stmt->execute([
                     'forum_id' => (int) $old['forum_id'],
                     'title'    => $old['title'],
                     'content'  => $old['content'],
+                    'image'    => $image,
                     'status'   => $reason ? 'pending' : 'published',
                     'reason'   => $reason,
                     'id'       => $publication->getId(),
@@ -214,6 +237,7 @@ class PublicationController extends Controller
         $this->requireOwner($publication);
 
         $this->deleteById($publication->getId());
+        $this->deleteImage($publication->getImage());
         flash('success', 'La publication « ' . $publication->getTitle() . ' » a été supprimée.');
         redirect('forum_mine');
     }
@@ -255,6 +279,72 @@ class PublicationController extends Controller
 
 
 
+
+    public function like(): void
+    {
+        $this->requirePostPermission();
+        $this->requirePost();
+        $this->requireCsrf();
+        $publication = $this->findOr404($this->requestId($_POST['id'] ?? null));
+        $userId = (int) $_SESSION['user_id'];
+
+        if (!$publication->isPublished()) {
+            $this->respond(false, 'Cette publication n’est pas visible : impossible d’y réagir.', [], $publication);
+        }
+
+        $stmt = $this->db->prepare('DELETE FROM publication_likes WHERE publication_id = :pid AND user_id = :uid');
+        $stmt->execute(['pid' => $publication->getId(), 'uid' => $userId]);
+        $liked = $stmt->rowCount() === 0;
+        if ($liked) {
+            $stmt = $this->db->prepare('INSERT INTO publication_likes (publication_id, user_id) VALUES (:pid, :uid)');
+            $stmt->execute(['pid' => $publication->getId(), 'uid' => $userId]);
+        }
+
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM publication_likes WHERE publication_id = :pid');
+        $stmt->execute(['pid' => $publication->getId()]);
+        $this->respond(true, $liked ? 'Vous aimez cette publication.' : 'Mention « J’aime » retirée.',
+            ['liked' => $liked, 'count' => (int) $stmt->fetchColumn()], $publication);
+    }
+
+
+
+
+
+
+    public function attachInteractions(array $publications, int $commentLimit): void
+    {
+        if (!$publications) {
+            return;
+        }
+        $ids = array_map(fn(PublicationModel $p) => $p->getId(), $publications);
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $me = (int) ($_SESSION['user_id'] ?? 0);
+
+        $liked = [];
+        if ($me > 0) {
+            $stmt = $this->db->prepare("SELECT publication_id FROM publication_likes WHERE user_id = ? AND publication_id IN ($placeholders)");
+            $stmt->execute(array_merge([$me], $ids));
+            $liked = array_flip(array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
+        }
+
+        $stmt = $this->db->prepare(
+            CommentController::SELECT_WITH_JOINS . " WHERE c.publication_id IN ($placeholders) ORDER BY c.created_at DESC, c.id DESC"
+        );
+        $stmt->execute($ids);
+        $comments = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $comments[(int) $row['publication_id']][] = CommentModel::fromArray($row);
+        }
+
+        foreach ($publications as $publication) {
+            $list = $comments[$publication->getId()] ?? [];
+            if ($commentLimit > 0) {
+                $list = array_slice($list, 0, $commentLimit);
+            }
+            $publication->setComments(array_reverse($list));
+            $publication->setLikedByMe(isset($liked[$publication->getId()]));
+        }
+    }
 
     public function adminIndex(): void
     {
@@ -322,19 +412,22 @@ class PublicationController extends Controller
             $this->requireCsrf();
             $old = $this->keepOld($_POST, true);
             $errors = $this->validate($old, false, true);
-            if (!$errors && $this->isDuplicate((int) $_SESSION['user_id'], (int) $old['forum_id'], $old['title'], 0)) {
+            $imageExt = $this->checkImage($_FILES['image'] ?? null, $errors);
+            if (!$errors && $this->isDuplicate((int) $_SESSION['user_id'], $this->targetForumId($old), $old['title'], 0)) {
                 $errors['title'] = 'Vous avez déjà publié une discussion avec ce titre dans ce thème.';
             }
 
             if (!$errors) {
+                $old['forum_id'] = (string) $this->resolveForumId($old);
                 $stmt = $this->db->prepare(
-                    'INSERT INTO publications (forum_id, user_id, title, content, status) VALUES (:forum_id, :user_id, :title, :content, :status)'
+                    'INSERT INTO publications (forum_id, user_id, title, content, image, status) VALUES (:forum_id, :user_id, :title, :content, :image, :status)'
                 );
                 $stmt->execute([
                     'forum_id' => (int) $old['forum_id'],
                     'user_id'  => (int) $_SESSION['user_id'],
                     'title'    => $old['title'],
                     'content'  => $old['content'],
+                    'image'    => $imageExt ? $this->storeImage($_FILES['image'], $imageExt) : null,
                     'status'   => $old['status'],
                 ]);
                 flash('success', 'La publication a été ajoutée.');
@@ -361,14 +454,17 @@ class PublicationController extends Controller
             $this->requireCsrf();
             $old = $this->keepOld($_POST, true);
             $errors = $this->validate($old, false, true);
-            if (!$errors && $this->isDuplicate($publication->getUserId(), (int) $old['forum_id'], $old['title'], $publication->getId())) {
+            $imageExt = $this->checkImage($_FILES['image'] ?? null, $errors);
+            if (!$errors && $this->isDuplicate($publication->getUserId(), $this->targetForumId($old), $old['title'], $publication->getId())) {
                 $errors['title'] = 'L’auteur a déjà une publication avec ce titre dans ce thème.';
             }
 
             if (!$errors) {
+                $old['forum_id'] = (string) $this->resolveForumId($old);
+                $image = $this->replaceImage($publication->getImage(), $imageExt, !empty($_POST['remove_image']));
                 $stmt = $this->db->prepare(
                     'UPDATE publications
-                     SET forum_id = :forum_id, title = :title, content = :content, status = :status,
+                     SET forum_id = :forum_id, title = :title, content = :content, image = :image, status = :status,
                          moderation_reason = IF(:status2 = \'published\', NULL, moderation_reason)
                      WHERE id = :id'
                 );
@@ -376,6 +472,7 @@ class PublicationController extends Controller
                     'forum_id' => (int) $old['forum_id'],
                     'title'    => $old['title'],
                     'content'  => $old['content'],
+                    'image'    => $image,
                     'status'   => $old['status'],
                     'status2'  => $old['status'],
                     'id'       => $publication->getId(),
@@ -421,6 +518,7 @@ class PublicationController extends Controller
         $publication = $this->findOr404($this->requestId($_POST['id'] ?? null));
 
         $this->deleteById($publication->getId());
+        $this->deleteImage($publication->getImage());
         flash('success', 'La publication « ' . $publication->getTitle() . ' » a été supprimée.');
         $this->backToAdmin();
     }
@@ -434,7 +532,9 @@ class PublicationController extends Controller
                     COALESCE(SUM(status = 'published'), 0) AS published,
                     COALESCE(SUM(status = 'pending'), 0) AS pending,
                     COALESCE(SUM(status = 'hidden'), 0) AS hidden,
-                    (SELECT COUNT(DISTINCT publication_id) FROM publication_reports) AS reported
+                    (SELECT COUNT(DISTINCT publication_id) FROM publication_reports) AS reported,
+                    (SELECT COUNT(*) FROM publication_comments) AS comments,
+                    (SELECT COUNT(*) FROM publication_likes) AS likes
              FROM publications"
         )->fetch();
         return array_map('intval', $row);
@@ -454,8 +554,10 @@ class PublicationController extends Controller
         $errors = [];
 
 
-        $forum = $this->findForumById((int) $data['forum_id']);
-        if (!$forum) {
+        $forum = $data['forum_id'] === 'other' ? null : $this->findForumById((int) $data['forum_id']);
+        if ($data['forum_id'] === 'other') {
+            $this->validateNewForum($data['new_forum'] ?? '', $openForumOnly, $errors);
+        } elseif (!$forum) {
             $errors['forum_id'] = 'Choisissez un thème.';
         } elseif ($openForumOnly && !$forum->isOpen()) {
             $errors['forum_id'] = 'Le thème « ' . $forum->getName() . ' » est fermé : choisissez un autre thème.';
@@ -494,6 +596,74 @@ class PublicationController extends Controller
         return $errors;
     }
 
+
+    public const NEW_FORUMS_PER_DAY = 3;
+
+
+    private function validateNewForum(string $name, bool $openForumOnly, array &$errors): void
+    {
+        $length = mb_strlen($name);
+        if ($name === '') {
+            $errors['new_forum'] = 'Écrivez le nom du thème.';
+        } elseif ($length < ForumController::NAME_MIN || $length > ForumController::NAME_MAX) {
+            $errors['new_forum'] = 'Le nom du thème doit contenir entre ' . ForumController::NAME_MIN . ' et ' . ForumController::NAME_MAX . ' caractères.';
+        } elseif (!preg_match(ForumController::NAME_PATTERN, $name)) {
+            $errors['new_forum'] = 'Le nom commence par une lettre ou un chiffre ; seuls & \' , . - ( ) sont acceptés comme symboles.';
+        } else {
+            $existing = $this->findForumByName($name);
+            if ($existing && $openForumOnly && !$existing->isOpen()) {
+                $errors['new_forum'] = 'Le thème « ' . $existing->getName() . ' » existe déjà mais il est fermé.';
+            } elseif (!$existing && !AuthController::can('forum.moderate') && $this->countNewForumsToday() >= self::NEW_FORUMS_PER_DAY) {
+                $errors['new_forum'] = 'Vous avez déjà créé ' . self::NEW_FORUMS_PER_DAY . ' thèmes aujourd’hui : choisissez un thème existant.';
+            }
+        }
+    }
+
+
+    private function targetForumId(array $old): int
+    {
+        if ($old['forum_id'] !== 'other') {
+            return (int) $old['forum_id'];
+        }
+        $existing = $this->findForumByName($old['new_forum']);
+        return $existing ? $existing->getId() : 0;
+    }
+
+
+    private function resolveForumId(array $old): int
+    {
+        if ($old['forum_id'] !== 'other') {
+            return (int) $old['forum_id'];
+        }
+        $existing = $this->findForumByName($old['new_forum']);
+        if ($existing) {
+            return $existing->getId();
+        }
+        $stmt = $this->db->prepare(
+            'INSERT INTO forums (name, description, status, created_by) VALUES (:name, :description, \'open\', :created_by)'
+        );
+        $stmt->execute([
+            'name'        => $old['new_forum'],
+            'description' => 'Thème proposé par un membre de la communauté.',
+            'created_by'  => (int) $_SESSION['user_id'],
+        ]);
+        return (int) $this->db->lastInsertId();
+    }
+
+    private function findForumByName(string $name): ?ForumModel
+    {
+        $stmt = $this->db->prepare('SELECT * FROM forums WHERE name = :name LIMIT 1');
+        $stmt->execute(['name' => $name]);
+        $row = $stmt->fetch();
+        return $row ? ForumModel::fromArray($row) : null;
+    }
+
+    private function countNewForumsToday(): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM forums WHERE created_by = :uid AND created_at >= NOW() - INTERVAL 1 DAY');
+        $stmt->execute(['uid' => (int) $_SESSION['user_id']]);
+        return (int) $stmt->fetchColumn();
+    }
 
     private function isShouting(string $text): bool
     {
@@ -635,7 +805,88 @@ class PublicationController extends Controller
         ], 'admin');
     }
 
-    private function canPost(): bool
+
+    private function checkImage(?array $file, array &$errors): ?string
+    {
+        if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        if (is_array($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+            $errors['image'] = in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                ? 'L’image ne doit pas dépasser 2 Mo.'
+                : 'L’image n’a pas pu être envoyée, réessayez.';
+            return null;
+        }
+        if ($file['size'] > self::IMAGE_MAX_BYTES) {
+            $errors['image'] = 'L’image ne doit pas dépasser 2 Mo.';
+            return null;
+        }
+        $info = is_uploaded_file($file['tmp_name']) ? @getimagesize($file['tmp_name']) : false;
+        if (!$info || !isset(self::IMAGE_TYPES[$info['mime']])) {
+            $errors['image'] = 'Formats acceptés : JPG, PNG, WEBP ou GIF.';
+            return null;
+        }
+        if ($info[0] < 50 || $info[1] < 50 || $info[0] > 6000 || $info[1] > 6000) {
+            $errors['image'] = 'L’image doit mesurer entre 50 et 6000 pixels de côté.';
+            return null;
+        }
+        return self::IMAGE_TYPES[$info['mime']];
+    }
+
+    private function storeImage(array $file, string $ext): string
+    {
+        $dir = $this->rootPath() . '/' . self::IMAGE_DIR;
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+        $name = bin2hex(random_bytes(16)) . '.' . $ext;
+        if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+            $this->abort(500, 'L’image n’a pas pu être enregistrée.');
+        }
+        return self::IMAGE_DIR . '/' . $name;
+    }
+
+    private function replaceImage(?string $current, ?string $newExt, bool $remove): ?string
+    {
+        if ($newExt) {
+            $this->deleteImage($current);
+            return $this->storeImage($_FILES['image'], $newExt);
+        }
+        if ($remove) {
+            $this->deleteImage($current);
+            return null;
+        }
+        return $current;
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if ($path && preg_match('#^' . self::IMAGE_DIR . '/[a-f0-9]{32}\.(jpg|png|webp|gif)$#', $path)) {
+            $file = $this->rootPath() . '/' . $path;
+            if (is_file($file)) {
+                unlink($file);
+            }
+        }
+    }
+
+    private function rootPath(): string
+    {
+        return dirname(__DIR__, 2);
+    }
+
+
+    private function respond(bool $ok, string $message, array $data, PublicationModel $publication): never
+    {
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => $ok, 'message' => $message] + $data);
+            exit;
+        }
+        flash($ok ? 'success' : 'error', $message);
+        redirect('publication_show', ['id' => $publication->getId()]);
+    }
+
+    public function canPost(): bool
     {
         return AuthController::can('forum.post') || AuthController::can('forum.moderate');
     }
@@ -670,9 +921,10 @@ class PublicationController extends Controller
     private function keepOld(array $post, bool $withStatus = false): array
     {
         $old = [
-            'forum_id' => (string) $this->requestId($post['forum_id'] ?? 0),
-            'title'    => $this->text($post, 'title'),
-            'content'  => $this->text($post, 'content'),
+            'forum_id'  => $this->text($post, 'forum_id') === 'other' ? 'other' : (string) $this->requestId($post['forum_id'] ?? 0),
+            'new_forum' => $this->text($post, 'new_forum'),
+            'title'     => $this->text($post, 'title'),
+            'content'   => $this->text($post, 'content'),
         ];
         if ($withStatus) {
             $old['status'] = $this->text($post, 'status');

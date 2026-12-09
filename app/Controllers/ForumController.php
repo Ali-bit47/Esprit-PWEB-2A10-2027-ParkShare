@@ -31,28 +31,27 @@ class ForumController extends Controller
 
     public function index(): void
     {
-        $q = $this->readSearch($_GET);
-
-        $this->render('front/forum/index', [
-            'title'        => 'Forum',
-            'forums'       => $this->findForums(['q' => $q, 'status' => ''], false),
-            'publications' => $q === '' ? $this->findRecentPublications(6) : [],
-            'q'            => $q,
-            'extraScripts' => ['js/forum.js'],
-        ]);
+        $this->renderFeed(null);
     }
-
 
     public function show(): void
     {
-        $forum = $this->findForumOr404($this->requestId($_GET['id'] ?? null));
-        $q = $this->readSearch($_GET);
+        $this->renderFeed($this->findForumOr404($this->requestId($_GET['id'] ?? null)));
+    }
 
-        $where = "p.forum_id = :forum_id AND p.status = 'published'";
-        $params = ['forum_id' => $forum->getId()];
+
+    private function renderFeed(?ForumModel $forum): void
+    {
+        $q = $this->readSearch($_GET);
+        $where = "p.status = 'published'";
+        $params = [];
+        if ($forum) {
+            $where .= ' AND p.forum_id = :forum_id';
+            $params['forum_id'] = $forum->getId();
+        }
         if ($q !== '') {
-            $where .= ' AND (p.title LIKE :q1 OR p.content LIKE :q2)';
-            $params['q1'] = $params['q2'] = '%' . $q . '%';
+            $where .= ' AND (p.title LIKE :q1 OR p.content LIKE :q2 OR p.user_id IN (SELECT id FROM users WHERE CONCAT(prenom, \' \', nom) LIKE :q3))';
+            $params['q1'] = $params['q2'] = $params['q3'] = '%' . $q . '%';
         }
 
         $stmt = $this->db->prepare('SELECT COUNT(*) FROM publications p WHERE ' . $where);
@@ -67,15 +66,27 @@ class ForumController extends Controller
              LIMIT ' . self::PUBLICATIONS_PER_PAGE . ' OFFSET ' . (($page - 1) * self::PUBLICATIONS_PER_PAGE)
         );
         $stmt->execute($params);
+        $publications = array_map(fn(array $row) => PublicationModel::fromArray($row), $stmt->fetchAll());
 
-        $this->render('front/forum/show', [
-            'title'        => $forum->getName(),
+        $publicationController = new PublicationController();
+        $publicationController->attachInteractions($publications, 2);
+        $forums = $this->findForums(['q' => '', 'status' => ''], false);
+        $canPost = isset($_SESSION['user_id']) && $publicationController->canPost();
+
+        $this->render($forum ? 'front/forum/show' : 'front/forum/index', [
+            'title'        => $forum ? $forum->getName() : 'Forum',
             'forum'        => $forum,
-            'publications' => array_map(fn(array $row) => PublicationModel::fromArray($row), $stmt->fetchAll()),
+            'forums'       => $forums,
+            'openForums'   => array_values(array_filter($forums, fn(ForumModel $f) => $f->isOpen())),
+            'publications' => $publications,
+            'canPost'      => $canPost,
             'q'            => $q,
+            'compose'      => $q === '' ? $this->readSearch(['q' => $_GET['compose'] ?? '']) : '',
+            'suggestions'  => ['Radès', 'Berges du Lac', 'Ennasr', 'tarif', 'place couverte'],
             'page'         => $page,
             'pages'        => $pages,
             'total'        => $total,
+            'bannedWords'  => PublicationController::BANNED_WORDS,
             'extraScripts' => ['js/forum.js'],
         ]);
     }
@@ -302,13 +313,6 @@ class ForumController extends Controller
     }
 
 
-    private function findRecentPublications(int $limit): array
-    {
-        $stmt = $this->db->query(
-            PublicationController::SELECT_WITH_JOINS . " WHERE p.status = 'published' ORDER BY p.created_at DESC LIMIT " . $limit
-        );
-        return array_map(fn(array $row) => PublicationModel::fromArray($row), $stmt->fetchAll());
-    }
 
     private function findForumOr404(int $id): ForumModel
     {

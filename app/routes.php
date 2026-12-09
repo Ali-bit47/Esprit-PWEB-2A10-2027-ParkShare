@@ -1,29 +1,29 @@
 <?php
-/**
- * app/routes.php
- * Table de routage : index.php?action=CLE  =>  [Contrôleur, méthode, paramètre optionnel]
- * Le contrôle d'accès est fait dans chaque méthode de contrôleur (requireAuth / requirePermission).
- */
+
+
+
+
+
 
 return [
-    // ---------- Front Office (public) ----------
+
     'home'             => ['HomeController', 'index'],
 
-    // ---------- Authentification ----------
+
     'login'            => ['AuthController', 'login'],
     'register'         => ['AuthController', 'register'],
     'logout'           => ['AuthController', 'logout'],
 
-    // ---------- Espace personnel (tout utilisateur connecté) ----------
+
     'profile'          => ['ProfileController', 'show'],
     'profile_edit'     => ['ProfileController', 'edit'],
     'password'         => ['ProfileController', 'password'],
     'profile_delete'   => ['ProfileController', 'delete'],
 
-    // ---------- Back Office : tableau de bord ----------
+
     'admin'            => ['DashboardController', 'index'],
 
-    // ---------- Back Office : gestion des utilisateurs (CRUD) ----------
+
     'users'            => ['UserController', 'index'],
     'user_create'      => ['UserController', 'create'],
     'user_show'        => ['UserController', 'show'],
@@ -40,6 +40,10 @@ return [
     'publication_edit'         => ['PublicationController', 'edit'],
     'publication_delete'       => ['PublicationController', 'delete'],
     'publication_report'       => ['PublicationController', 'report'],
+    'publication_like'         => ['PublicationController', 'like'],
+    'comment_create'           => ['CommentController', 'create'],
+    'comment_delete'           => ['CommentController', 'delete'],
+    'forum_chatbot'            => ['ChatbotController', 'ask'],
 
     'admin_forum'              => ['ForumController', 'adminIndex'],
     'admin_forum_show'         => ['ForumController', 'adminShow'],
@@ -52,10 +56,10 @@ return [
     'admin_publication_edit'   => ['PublicationController', 'adminEdit'],
     'admin_publication_delete' => ['PublicationController', 'adminDelete'],
     'publication_moderate'     => ['PublicationController', 'moderate'],
+    'admin_comments'           => ['CommentController', 'adminIndex'],
+    'admin_comment_delete'     => ['CommentController', 'adminDelete'],
 
-    // ---------- Modules des autres membres (pages d'attente) ----------
-    // Chaque membre remplace la ligne de son module par son propre contrôleur, par exemple :
-    // 'places' => ['PlaceController', 'index'],
+
     'places'           => ['ModuleController', 'front', 'places'],
     'evenements'       => ['ModuleController', 'front', 'evenements'],
     'materiel'         => ['ModuleController', 'front', 'materiel'],
