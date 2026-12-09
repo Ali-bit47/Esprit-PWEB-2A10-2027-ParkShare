@@ -176,6 +176,8 @@ function icon(string $name, int $size = 16): string
         'zap'       => '<path d="M13 2 3 14h9l-1 8 10-12h-9Z"/>',
         'star'      => '<path d="m12 3 2.8 5.6 6.2.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.2-.9Z"/>',
         'reset'     => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
+        'building'  => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',
+        'tag'       => '<path d="M12.6 2H2v10.6L9.4 20a2 2 0 0 0 2.8 0l8.2-8.2a2 2 0 0 0 0-2.8Z"/><circle cx="7" cy="7" r="1.5"/>',
         'alert'     => '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
         'info'      => '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
         'check-circle' => '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',

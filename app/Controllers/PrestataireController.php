@@ -14,7 +14,7 @@ class PrestataireController extends Controller
     private const NOM_RE     = "/^[\p{L}0-9][\p{L}0-9 '\-\.]{1,119}$/u";
     private const EMAIL_RE   = "/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/";
     private const TEL_RE     = "/^[234579]\d{7}$/";
-    private const URL_RE     = "/^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-._~:/?#[\]@!$&'()*+,;%=]*)?$/i";
+    private const URL_RE     = "/^(https?:\\/\\/)?([\\w\\-]+\\.)+[\\w\\-]+(\\/[\\w\\-._~:\\/?#[\\]@!\$&'()*+,;%=]*)?$/i";
 
     // ==============================================================
     // BACK OFFICE — Liste

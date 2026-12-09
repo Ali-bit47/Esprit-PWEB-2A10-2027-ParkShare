@@ -113,7 +113,7 @@
 var prestataireNameRe = /^[\p{L}0-9][\p{L}0-9 '\-\.]{1,119}$/u;
 var emailRe = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
 var phoneTNRe = /^[234579]\d{7}$/;
-var urlRe = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-._~:/?#[\]@!$&'()*+,;%=]*)?$/i;
+var urlRe = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-._~:\/?#[\]@!$&'()*+,;%=]*)?$/i;
 
 if (window.PSValidator) {
   PSValidator.attach('form-prestataire', {
