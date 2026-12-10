@@ -32,19 +32,4 @@ return [
     'user_toggle'      => ['UserController', 'toggleStatus'],
     'users_export'     => ['UserController', 'export'],
 
-    // ---------- Modules des autres membres (pages d'attente) ----------
-    // Chaque membre remplace la ligne de son module par son propre contrôleur, par exemple :
-    // 'places' => ['PlaceController', 'index'],
-    'places'           => ['ModuleController', 'front', 'places'],
-    'evenements'       => ['ModuleController', 'front', 'evenements'],
-    'forum'            => ['ModuleController', 'front', 'forum'],
-    'materiel'         => ['ModuleController', 'front', 'materiel'],
-    'reservations'     => ['ModuleController', 'front', 'reservations'],
-    'signalement'      => ['ModuleController', 'front', 'entretiens'],
-
-    'admin_places'     => ['ModuleController', 'back', 'places'],
-    'admin_evenements' => ['ModuleController', 'back', 'evenements'],
-    'admin_forum'      => ['ModuleController', 'back', 'forum'],
-    'admin_materiel'   => ['ModuleController', 'back', 'materiel'],
-    'admin_entretiens' => ['ModuleController', 'back', 'entretiens'],
 ];

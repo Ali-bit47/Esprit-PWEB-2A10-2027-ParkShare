@@ -8,10 +8,8 @@
         <div>
             <h4>ParkShare</h4>
             <ul>
-                <li><a href="<?= url('home') ?>">Trouver une place</a></li>
-                <li><a href="<?= url('evenements') ?>">Événements</a></li>
-                <li><a href="<?= url('forum') ?>">Forum</a></li>
-                <li><a href="<?= url('materiel') ?>">Matériel</a></li>
+                <li><a href="<?= url('home') ?>">Accueil</a></li>
+                <li><a href="evenements/public/index.php?page=evenements">Événements</a></li>
             </ul>
         </div>
         <div>
@@ -19,8 +17,7 @@
             <ul>
                 <?php if (current_user()): ?>
                     <li><a href="<?= url('profile') ?>">Mon profil</a></li>
-                    <li><a href="<?= url('reservations') ?>">Mes réservations</a></li>
-                    <li><a href="<?= url('signalement') ?>">Signaler une panne</a></li>
+                    <li><a href="evenements/public/index.php?page=reservations">Mes réservations</a></li>
                 <?php else: ?>
                     <li><a href="<?= url('login') ?>">Connexion</a></li>
                     <li><a href="<?= url('register') ?>">Créer un compte</a></li>

@@ -12,13 +12,6 @@ $menu = [
         ['admin', 'Tableau de bord', 'dashboard.view', ['admin'], 'dashboard'],
         ['users', 'Utilisateurs', 'users.view', ['users', 'user_create', 'user_show', 'user_edit'], 'users'],
     ],
-    'MODULES' => [
-        ['admin_places', 'Places & réservations', 'places.manage', ['admin_places'], 'parking'],
-        ['admin_evenements', 'Événements', 'evenements.manage', ['admin_evenements'], 'calendar'],
-        ['admin_forum', 'Forum & publications', 'forum.moderate', ['admin_forum'], 'message'],
-        ['admin_materiel', 'Matériel & catégories', 'materiel.manage', ['admin_materiel'], 'box'],
-        ['admin_entretiens', 'Entretiens & traitements', 'entretiens.manage', ['admin_entretiens'], 'wrench'],
-    ],
     'MON COMPTE' => [
         ['profile', 'Mon profil', 'backoffice', ['profile', 'profile_edit', 'password'], 'user'],
         ['home', 'Voir le site', 'backoffice', [], 'globe'],

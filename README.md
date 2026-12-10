@@ -30,11 +30,7 @@ Projet Technologies Web 2A · 2026-2027 · PHP natif, architecture **MVC**, MySQ
 | Module | Entités | État |
 |---|---|---|
 | Gestion des utilisateurs (commun) | Utilisateur | ✅ Intégré |
-| Gestion des places de parking et des réservations | PlaceParking – Reservation | Page d’attente |
-| Gestion du forum et des publications | Forum – Publication | Page d’attente |
-| Gestion de l’entretien du matériel | Entretien – Traitement | Page d’attente |
-| Gestion des événements et des réservations | Evenement – ReservationEvenement | Page d’attente |
-| Gestion des catégories de matériel | CategorieMateriel – Materiel | Page d’attente |
+| Gestion des événements et des réservations | Événement – Réservation | [Démo autonome](evenements/README.md) |
 
 ### Module Gestion des utilisateurs
 
@@ -53,7 +49,7 @@ Projet Technologies Web 2A · 2026-2027 · PHP natif, architecture **MVC**, MySQ
 - Confirmation des actions sensibles (blocage, suppression) dans une fenêtre intégrée à la page, sans pop-up du navigateur
 - Règles métier : un administrateur ne peut ni se supprimer, ni se bloquer, ni changer son propre rôle ; la plateforme garde toujours au moins un administrateur
 
-**Back Office (technicien)** : accès limité au tableau de bord et au module Entretiens & traitements.
+**Back Office (technicien)** : accès limité au tableau de bord.
 
 ---
 
@@ -91,7 +87,6 @@ parkshare/
 │   │   ├── ProfileController.php
 │   │   ├── DashboardController.php
 │   │   ├── HomeController.php
-│   │   └── ModuleController.php  # Pages d'attente des autres modules
 │   ├── Models/
 │   │   └── UserModel.php      # Attributs privés + getters/setters + fromArray() (aucun SQL)
 │   └── Views/                 # Affichage uniquement (htmlspecialchars), aucune requête SQL
@@ -185,11 +180,9 @@ Les droits sont centralisés dans `config/permissions.php`. Chaque action sensib
 | Permission | Automobiliste | Propriétaire | Technicien | Admin |
 |---|:-:|:-:|:-:|:-:|
 | Front Office, réserver, forum, signaler une panne | ✅ | ✅ | | |
-| Publier ses places | | ✅ | | |
 | Back Office + tableau de bord | | | ✅ | ✅ |
 | Entretiens & traitements | | | ✅ | ✅ |
 | Utilisateurs : voir, ajouter, modifier, supprimer, bloquer, changer le rôle, exporter | | | | ✅ |
-| Places, événements, forum, matériel (Back Office) | | | | ✅ |
 
 Un accès refusé renvoie une page **403** ; un visiteur non connecté est redirigé vers la connexion.
 
@@ -264,7 +257,7 @@ Exemple pour le module Places de parking :
 2. Créer `app/Controllers/PlaceController.php` qui `extends Controller` ; en tête de chaque méthode : `AuthController::requireAuth()` ou `AuthController::requirePermission('places.manage')`.
 3. Créer les vues dans `app/Views/pages/front/places/` et `app/Views/pages/back/places/` (HTML pur, `e()` pour tout affichage).
 4. Afficher avec `$this->render('back/places/index', [...], 'admin')` : le layout et les partials sont ajoutés automatiquement.
-5. Dans `app/routes.php`, remplacer la ligne `'places' => ['ModuleController', ...]` par `'places' => ['PlaceController', 'index']`.
+5. Ajouter la route du module dans la table de routage.
 6. Ajouter le script SQL des nouvelles tables dans `database/` (clé étrangère vers `users(id)` pour la jointure avec Utilisateur).
 
 ---

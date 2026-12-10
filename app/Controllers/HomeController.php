@@ -12,7 +12,7 @@ class HomeController extends Controller
     public function index(): void
     {
         $this->render('front/home', [
-            'title'        => 'Trouvez une place de parking à Tunis',
+            'title'        => 'Accueil',
             
         ]);
     }

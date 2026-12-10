@@ -8,7 +8,6 @@
         <a class="<?= isActive('profile', $currentPage) ?>" href="<?= url('profile') ?>"><?= icon('user') ?> Mon profil</a>
         <a class="<?= isActive('profile_edit', $currentPage) ?>" href="<?= url('profile_edit') ?>"><?= icon('edit') ?> Modifier mes informations</a>
         <a class="<?= isActive('password', $currentPage) ?>" href="<?= url('password') ?>"><?= icon('key') ?> Changer mon mot de passe</a>
-        <a href="<?= url('reservations') ?>"><?= icon('calendar') ?> Mes réservations</a>
-        <?php if (can('places.publish')): ?><a href="<?= url('places') ?>"><?= icon('parking') ?> Mes places en location</a><?php endif; ?>
+        <a href="evenements/public/index.php?page=reservations"><?= icon('calendar') ?> Mes réservations</a>
     </nav>
 </div>

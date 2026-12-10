@@ -12,12 +12,10 @@ $me = current_user();
         <a class="logo" href="<?= url('home') ?>"><img src="<?= asset('img/logo.png') ?>" alt="ParkShare"></a>
 
         <nav class="links" aria-label="Navigation principale">
-            <a class="<?= isActive('home', $currentPage) ?>" href="<?= url('home') ?>">Trouver une place</a>
-            <a class="<?= isActive('evenements', $currentPage) ?>" href="<?= url('evenements') ?>">Événements</a>
-            <a class="<?= isActive('forum', $currentPage) ?>" href="<?= url('forum') ?>">Forum</a>
-            <a class="<?= isActive('materiel', $currentPage) ?>" href="<?= url('materiel') ?>">Matériel</a>
+            <a class="<?= isActive('home', $currentPage) ?>" href="<?= url('home') ?>">Accueil</a>
+            <a class="<?= isActive('evenements', $currentPage) ?>" href="evenements/public/index.php?page=evenements">Événements</a>
             <?php if ($me): ?>
-                <a class="<?= isActive('reservations', $currentPage) ?>" href="<?= url('reservations') ?>">Mes réservations</a>
+                <a class="<?= isActive('reservations', $currentPage) ?>" href="evenements/public/index.php?page=reservations">Mes réservations</a>
             <?php endif; ?>
         </nav>
 
