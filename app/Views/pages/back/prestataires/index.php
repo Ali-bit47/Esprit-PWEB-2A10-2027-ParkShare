@@ -1,7 +1,9 @@
 <?php
 /**
- * pages/back/prestataires/index.php — liste des prestataires.
+ * pages/back/prestataires/index.php — liste des prestataires avec RECHERCHE DYNAMIQUE.
  * Attend : $prestataires (PrestataireModel[]), $stats, $filters
+ * Les résultats sont dans _results.php : la même vue sert au premier affichage
+ * et aux réponses de la recherche dynamique (index.php?action=admin_prestataires&partial=1).
  */
 $totalAssoc = 0;
 foreach ($prestataires as $p) { $totalAssoc += $p->getNbServices(); }
@@ -13,7 +15,9 @@ foreach ($prestataires as $p) { $totalAssoc += $p->getNbServices(); }
         <p><?= $stats['total'] ?> prestataire(s) · <?= $stats['actif'] ?> actif(s)</p>
     </div>
     <div class="top-actions">
-        <a class="btn btn-primary" href="<?= url('admin_prestataire_create') ?>"><?= icon('plus') ?> Nouveau prestataire</a>
+        <?php if (can('prestataires.manage')): ?>
+            <a class="btn btn-primary" href="<?= url('admin_prestataire_create') ?>"><?= icon('plus') ?> Nouveau prestataire</a>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -25,55 +29,29 @@ foreach ($prestataires as $p) { $totalAssoc += $p->getNbServices(); }
 </div>
 
 <div class="p">
-    <form class="toolbar" method="GET" action="index.php" autocomplete="off">
+    <!-- Sans JavaScript, la touche Entrée envoie ce formulaire normalement (GET) -->
+    <form class="toolbar" id="form-filters" method="GET" action="index.php" data-live="prestataires-results" autocomplete="off">
         <input type="hidden" name="action" value="admin_prestataires">
+        <div class="field grow">
+            <label for="q">Recherche</label>
+            <div class="search-input">
+                <?= icon('search') ?>
+                <input class="input" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Nom, email, téléphone…">
+            </div>
+            <small class="field-error" data-for="q"></small>
+        </div>
         <div class="field">
             <label for="f-statut">Statut</label>
-            <select class="select" id="f-statut" name="statut" onchange="this.form.submit()">
+            <select class="select" id="f-statut" name="statut">
                 <option value="">Tous</option>
                 <option value="actif" <?= $filters['statut'] === 'actif' ? 'selected' : '' ?>>Actif</option>
                 <option value="inactif" <?= $filters['statut'] === 'inactif' ? 'selected' : '' ?>>Inactif</option>
             </select>
         </div>
+        <button type="reset" class="btn btn-icon js-reset" title="Réinitialiser" aria-label="Réinitialiser les filtres"><?= icon('reset') ?></button>
     </form>
 
-    <div class="table-wrap">
-        <table class="data">
-            <thead>
-                <tr><th>Prestataire</th><th>Contact</th><th>Services</th><th>Statut</th><th>Créé le</th><th></th></tr>
-            </thead>
-            <tbody>
-            <?php if (!$prestataires): ?>
-                <tr><td colspan="6" class="empty"><?= icon('search', 20) ?><br>Aucun prestataire trouvé.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($prestataires as $p): /** @var PrestataireModel $p */ ?>
-                <?php $actif = $p->getStatut() === 'actif'; ?>
-                <tr>
-                    <td>
-                        <a class="who-cell" href="<?= url('admin_prestataire_show', ['id' => $p->getId()]) ?>">
-                            <span class="avatar"><?= e(initials('', $p->getNom())) ?></span>
-                            <span><b><?= e($p->getNom()) ?></b><small><?= e($p->getEmail()) ?></small></span>
-                        </a>
-                    </td>
-                    <td><?= e($p->getTelephone()) ?><?php if ($p->getSiteWeb()): ?><br><a href="<?= e($p->getSiteWeb()) ?>" target="_blank" rel="noopener"><small><?= e($p->getSiteWeb()) ?></small></a><?php endif; ?></td>
-                    <td><span class="badge badge-client"><?= $p->getNbServices() ?> service<?= $p->getNbServices() > 1 ? 's' : '' ?></span></td>
-                    <td><span class="badge <?= $actif ? 'badge-actif' : 'badge-bloque' ?>"><?= PrestataireModel::statutLabel($p->getStatut()) ?></span></td>
-                    <td class="nowrap"><?= e(format_date($p->getCreatedAt())) ?></td>
-                    <td>
-                        <div class="actions">
-                            <a class="btn btn-icon" href="<?= url('admin_prestataire_show', ['id' => $p->getId()]) ?>" title="Voir la fiche" aria-label="Voir <?= e($p->getNom()) ?>"><?= icon('eye') ?></a>
-                            <a class="btn btn-icon" href="<?= url('admin_prestataire_edit', ['id' => $p->getId()]) ?>" title="Modifier" aria-label="Modifier <?= e($p->getNom()) ?>"><?= icon('edit') ?></a>
-                            <form class="inline js-confirm" method="POST" action="<?= url('admin_prestataire_delete') ?>"
-                                  data-confirm="Supprimer définitivement le prestataire « <?= e($p->getNom()) ?> » ?" data-confirm-label="Supprimer" data-danger="1">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= $p->getId() ?>">
-                                <button type="submit" class="btn btn-icon btn-danger" title="Supprimer" aria-label="Supprimer <?= e($p->getNom()) ?>"><?= icon('trash') ?></button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+    <div id="prestataires-results" aria-live="polite">
+        <?php require __DIR__ . '/_results.php'; ?>
     </div>
 </div>

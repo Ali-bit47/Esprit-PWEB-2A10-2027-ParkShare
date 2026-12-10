@@ -15,18 +15,78 @@ class ServiceController extends Controller
     private const PRIX_RE  = "/^\d+(\.\d{1,2})?$/";
 
     // ==============================================================
+    // FRONT OFFICE — Catalogue public (lecture seule, services actifs)
+    // ==============================================================
+    public function frontIndex(): void
+    {
+        $stmt = $this->db->query(
+            'SELECT s.*, (SELECT COUNT(*) FROM prestataire_service ps WHERE ps.service_id = s.id) AS nb_prestataires
+             FROM service s WHERE s.statut = "actif" ORDER BY s.nom ASC'
+        );
+        $services = array_map(function (array $r) {
+            $s = ServiceModel::fromArray($r);
+            $s->setNbPrestataires((int) $r['nb_prestataires']);
+            return $s;
+        }, $stmt->fetchAll());
+
+        $this->render('front/services/index', [
+            'title'       => 'Nos services',
+            'currentPage' => 'services',
+            'services'    => $services,
+        ], 'front');
+    }
+
+    public function frontShow(): void
+    {
+        $id = (int) ($_GET['id'] ?? 0);
+        $service = null;
+        if ($id > 0) {
+            $stmt = $this->db->prepare('SELECT * FROM service WHERE id = :id AND statut = "actif" LIMIT 1');
+            $stmt->execute(['id' => $id]);
+            $row = $stmt->fetch();
+            $service = $row ? ServiceModel::fromArray($row) : null;
+        }
+        if (!$service) {
+            $this->abort(404, 'Ce service n’existe pas ou n’est plus disponible.');
+        }
+
+        $stmt = $this->db->prepare(
+            'SELECT p.*
+             FROM prestataire p
+             JOIN prestataire_service ps ON ps.prestataire_id = p.id
+             WHERE ps.service_id = :sid AND p.statut = "actif"
+             ORDER BY p.nom ASC'
+        );
+        $stmt->execute(['sid' => $service->getId()]);
+        $prestataires = array_map(fn(array $r) => PrestataireModel::fromArray($r), $stmt->fetchAll());
+        $service->setPrestataires($prestataires);
+        $service->setNbPrestataires(count($prestataires));
+
+        $this->render('front/services/show', [
+            'title'       => $service->getNom(),
+            'currentPage' => 'services',
+            'service'     => $service,
+        ], 'front');
+    }
+
+    // ==============================================================
     // BACK OFFICE — Liste
     // ==============================================================
     public function adminIndex(): void
     {
-        AuthController::requirePermission('services.manage');
+        AuthController::requirePermission('services.view');
 
         $statut = (string) ($_GET['statut'] ?? '');
         $statut = in_array($statut, ServiceModel::STATUTS, true) ? $statut : '';
+        $q = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
 
         $where = [];
         $params = [];
         if ($statut !== '') { $where[] = 's.statut = :statut'; $params['statut'] = $statut; }
+        if ($q !== '') {
+            $where[] = '(s.nom LIKE :q1 OR s.description LIKE :q2)';
+            $params['q1'] = $params['q2'] = '%' . $q . '%';
+        }
         $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 
         $stmt = $this->db->prepare(
@@ -46,13 +106,21 @@ class ServiceController extends Controller
             'SELECT COUNT(*) AS total, SUM(statut = "actif") AS actif, SUM(statut = "inactif") AS inactif FROM service'
         )->fetch();
 
-        $this->render('back/services/index', [
-            'title'      => 'Services',
-            'currentPage'=> 'admin_services',
-            'services'   => $services,
-            'stats'      => array_map('intval', $stats),
-            'filters'    => ['statut' => $statut],
-        ], 'admin');
+        $data = [
+            'title'       => 'Services',
+            'currentPage' => 'admin_services',
+            'services'    => $services,
+            'filters'     => ['statut' => $statut, 'q' => $q],
+        ];
+
+        // Recherche dynamique : seul le bloc des résultats est renvoyé (pas de layout)
+        if (($_GET['partial'] ?? '') === '1') {
+            $this->partial('back/services/_results', $data);
+            return;
+        }
+
+        $data['stats'] = array_map('intval', $stats);
+        $this->render('back/services/index', $data, 'admin');
     }
 
     // ==============================================================
@@ -99,7 +167,7 @@ class ServiceController extends Controller
     // ==============================================================
     public function adminShow(): void
     {
-        AuthController::requirePermission('services.manage');
+        AuthController::requirePermission('services.view');
         $service = $this->findOr404();
 
         $prestataires = $this->getPrestatairesForService($service->getId());
@@ -137,7 +205,7 @@ class ServiceController extends Controller
         if ($this->isPost()) {
             $this->requireCsrf();
             $old = $this->keepOld($_POST);
-            [$errors, $data] = $this->validate($_POST);
+            [$errors, $data] = $this->validate($_POST, $service->getId());
 
             if (empty($errors)) {
                 $stmt = $this->db->prepare(
@@ -260,7 +328,7 @@ class ServiceController extends Controller
         }
     }
 
-    private function validate(array $post): array
+    private function validate(array $post, int $excludeId = 0): array
     {
         $nom = preg_replace('/\s+/u', ' ', trim((string) ($post['nom'] ?? '')));
         $description = trim((string) ($post['description'] ?? ''));
@@ -274,7 +342,7 @@ class ServiceController extends Controller
             $errors['nom'] = 'Le nom du service est obligatoire.';
         } elseif (!preg_match(self::NOM_RE, $nom)) {
             $errors['nom'] = 'Nom invalide (2 à 120 caractères : lettres, chiffres, espaces, - . et apostrophes).';
-        } elseif ($this->nomTaken($nom)) {
+        } elseif ($this->nomTaken($nom, $excludeId)) {
             $errors['nom'] = 'Ce nom de service existe déjà.';
         }
 

@@ -16,6 +16,7 @@ $me = current_user();
             <a class="<?= isActive('evenements', $currentPage) ?>" href="<?= url('evenements') ?>">Événements</a>
             <a class="<?= isActive('forum', $currentPage) ?>" href="<?= url('forum') ?>">Forum</a>
             <a class="<?= isActive('materiel', $currentPage) ?>" href="<?= url('materiel') ?>">Matériel</a>
+            <a class="<?= isActive(['services', 'service_show'], $currentPage) ?>" href="<?= url('services') ?>">Services</a>
             <?php if ($me): ?>
                 <a class="<?= isActive('reservations', $currentPage) ?>" href="<?= url('reservations') ?>">Mes réservations</a>
             <?php endif; ?>

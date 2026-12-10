@@ -17,7 +17,7 @@ $services = $prestataire->getServices();
 <div class="two">
     <div>
         <div class="p">
-            <h2>Informations <a href="<?= url('admin_prestataire_edit', ['id' => $prestataire->getId()]) ?>">Modifier</a></h2>
+            <h2>Informations<?php if (can('prestataires.manage')): ?> <a href="<?= url('admin_prestataire_edit', ['id' => $prestataire->getId()]) ?>">Modifier</a><?php endif; ?></h2>
             <dl class="dl">
                 <dt>Nom</dt><dd><?= e($prestataire->getNom()) ?></dd>
                 <dt>Adresse email</dt><dd><a href="mailto:<?= e($prestataire->getEmail()) ?>"><?= e($prestataire->getEmail()) ?></a></dd>
@@ -31,7 +31,7 @@ $services = $prestataire->getServices();
         </div>
 
         <div class="p" style="margin-top:14px">
-            <h2>Services proposés <a href="<?= url('admin_prestataire_edit', ['id' => $prestataire->getId()]) ?>">Gérer</a></h2>
+            <h2>Services proposés<?php if (can('prestataires.manage')): ?> <a href="<?= url('admin_prestataire_edit', ['id' => $prestataire->getId()]) ?>">Gérer</a><?php endif; ?></h2>
             <?php if (!$services): ?>
                 <p class="empty" style="padding:18px 10px"><?= icon('tag', 20) ?><br>Aucun service associé pour le moment.</p>
             <?php else: ?>
@@ -64,12 +64,14 @@ $services = $prestataire->getServices();
                 <span class="badge badge-client"><?= $prestataire->getNbServices() ?> service<?= $prestataire->getNbServices() > 1 ? 's' : '' ?></span>
             </div>
             <div class="stack">
-                <a class="btn btn-primary btn-block" href="<?= url('admin_prestataire_edit', ['id' => $prestataire->getId()]) ?>"><?= icon('edit') ?> Modifier</a>
-                <form class="js-confirm" method="POST" action="<?= url('admin_prestataire_delete') ?>" data-confirm="Supprimer définitivement ce prestataire ?" data-confirm-label="Supprimer" data-danger="1">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="id" value="<?= $prestataire->getId() ?>">
-                    <button type="submit" class="btn btn-danger btn-block"><?= icon('trash') ?> Supprimer</button>
-                </form>
+                <?php if (can('prestataires.manage')): ?>
+                    <a class="btn btn-primary btn-block" href="<?= url('admin_prestataire_edit', ['id' => $prestataire->getId()]) ?>"><?= icon('edit') ?> Modifier</a>
+                    <form class="js-confirm" method="POST" action="<?= url('admin_prestataire_delete') ?>" data-confirm="Supprimer définitivement ce prestataire ?" data-confirm-label="Supprimer" data-danger="1">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="id" value="<?= $prestataire->getId() ?>">
+                        <button type="submit" class="btn btn-danger btn-block"><?= icon('trash') ?> Supprimer</button>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>

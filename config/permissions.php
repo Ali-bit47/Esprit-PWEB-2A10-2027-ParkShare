@@ -17,11 +17,14 @@ return [
         'backoffice', 'dashboard.view',
         'users.view', 'users.create', 'users.edit', 'users.delete', 'users.block', 'users.role', 'users.export',
         'places.manage', 'evenements.manage', 'forum.moderate', 'materiel.manage', 'entretiens.manage',
-        'prestataires.manage', 'services.manage',
+        'prestataires.view', 'prestataires.manage', 'services.view', 'services.manage',
+        'recommandations.manage',
     ],
     'technicien' => [
         'backoffice', 'dashboard.view',
         'entretiens.manage',
+        'prestataires.view', 'services.view',
+        'recommandations.manage',
     ],
     'proprietaire' => [
         'frontoffice',

@@ -17,7 +17,7 @@ $prestataires = $service->getPrestataires();
 <div class="two">
     <div>
         <div class="p">
-            <h2>Informations <a href="<?= url('admin_service_edit', ['id' => $service->getId()]) ?>">Modifier</a></h2>
+            <h2>Informations<?php if (can('services.manage')): ?> <a href="<?= url('admin_service_edit', ['id' => $service->getId()]) ?>">Modifier</a><?php endif; ?></h2>
             <dl class="dl">
                 <dt>Nom</dt><dd><?= e($service->getNom()) ?></dd>
                 <dt>Description</dt><dd><?= $service->getDescription() ? nl2br(e($service->getDescription())) : '<span class="muted">—</span>' ?></dd>
@@ -29,7 +29,7 @@ $prestataires = $service->getPrestataires();
         </div>
 
         <div class="p" style="margin-top:14px">
-            <h2>Prestataires proposant ce service <a href="<?= url('admin_service_edit', ['id' => $service->getId()]) ?>">Gérer</a></h2>
+            <h2>Prestataires proposant ce service<?php if (can('services.manage')): ?> <a href="<?= url('admin_service_edit', ['id' => $service->getId()]) ?>">Gérer</a><?php endif; ?></h2>
             <?php if (!$prestataires): ?>
                 <p class="empty" style="padding:18px 10px"><?= icon('users', 20) ?><br>Aucun prestataire ne propose ce service pour le moment.</p>
             <?php else: ?>
@@ -66,12 +66,14 @@ $prestataires = $service->getPrestataires();
                 <span class="badge badge-client"><?= $service->getNbPrestataires() ?> prestataire<?= $service->getNbPrestataires() > 1 ? 's' : '' ?></span>
             </div>
             <div class="stack">
-                <a class="btn btn-primary btn-block" href="<?= url('admin_service_edit', ['id' => $service->getId()]) ?>"><?= icon('edit') ?> Modifier</a>
-                <form class="js-confirm" method="POST" action="<?= url('admin_service_delete') ?>" data-confirm="Supprimer définitivement ce service ?" data-confirm-label="Supprimer" data-danger="1">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="id" value="<?= $service->getId() ?>">
-                    <button type="submit" class="btn btn-danger btn-block"><?= icon('trash') ?> Supprimer</button>
-                </form>
+                <?php if (can('services.manage')): ?>
+                    <a class="btn btn-primary btn-block" href="<?= url('admin_service_edit', ['id' => $service->getId()]) ?>"><?= icon('edit') ?> Modifier</a>
+                    <form class="js-confirm" method="POST" action="<?= url('admin_service_delete') ?>" data-confirm="Supprimer définitivement ce service ?" data-confirm-label="Supprimer" data-danger="1">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="id" value="<?= $service->getId() ?>">
+                        <button type="submit" class="btn btn-danger btn-block"><?= icon('trash') ?> Supprimer</button>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>

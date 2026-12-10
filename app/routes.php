@@ -60,4 +60,19 @@ return [
     'admin_service_show'      => ['ServiceController', 'adminShow'],
     'admin_service_edit'      => ['ServiceController', 'adminEdit'],
     'admin_service_delete'    => ['ServiceController', 'adminDelete'],
+
+    // ---------- Front Office : catalogue des services + recommandations (Mehdi) ----------
+    'services'                 => ['ServiceController', 'frontIndex'],
+    'service_show'             => ['ServiceController', 'frontShow'],
+    'mes_recommandations'      => ['RecommandationController', 'mesRecommandations'],
+    'recommandation_create'    => ['RecommandationController', 'creer'],
+    'recommandation_edit'      => ['RecommandationController', 'modifier'],
+    'recommandation_delete'    => ['RecommandationController', 'supprimer'],
+
+    // ---------- Back Office : modération des recommandations (Mehdi) ----------
+    'admin_recommandations'         => ['RecommandationController', 'adminIndex'],
+    'admin_recommandation_show'     => ['RecommandationController', 'adminShow'],
+    'admin_recommandation_review'   => ['RecommandationController', 'adminReview'],
+    'admin_recommandation_link_service' => ['RecommandationController', 'adminLinkService'],
+    'admin_recommandation_create_service' => ['RecommandationController', 'adminCreateService'],
 ];

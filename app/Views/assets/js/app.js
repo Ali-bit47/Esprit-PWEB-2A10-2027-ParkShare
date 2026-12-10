@@ -50,7 +50,7 @@
   // 3. Fenêtre de confirmation dans la page (aucune alerte du navigateur)
   //    <form class="js-confirm" data-confirm="Message ?" data-confirm-label="Supprimer" data-danger="1">
   // ---------------------------------------------------------------
-  var modal = null, pendingForm = null;
+  var modal = null, pendingForm = null, pendingSubmitter = null;
 
   function buildModal() {
     modal = document.createElement('div');
@@ -70,8 +70,20 @@
     $('.js-modal-cancel', modal).addEventListener('click', closeModal);
     $('.js-modal-ok', modal).addEventListener('click', function () {
       var form = pendingForm;
+      var submitter = pendingSubmitter;
       closeModal();
-      if (form) { form.submit(); } // submit() ne redéclenche pas l'événement : pas de boucle
+      if (form) {
+        // form.submit() n'inclut pas le bouton déclencheur : on transmet sa valeur
+        // (ex. <button name="decision" value="approuvee">) via un champ caché.
+        if (submitter && submitter.name) {
+          var hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.name = submitter.name;
+          hidden.value = submitter.value || '';
+          form.appendChild(hidden);
+        }
+        form.submit(); // submit() ne redéclenche pas l'événement : pas de boucle
+      }
     });
     modal.addEventListener('click', function (e) { if (e.target === modal) { closeModal(); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { closeModal(); } });
@@ -93,6 +105,7 @@
   function closeModal() {
     modal.hidden = true;
     pendingForm = null;
+    pendingSubmitter = null;
   }
 
   // Délégation sur document : fonctionne aussi pour les lignes chargées par la recherche dynamique.
@@ -101,6 +114,7 @@
     var form = event.target;
     if (!form.matches('form.js-confirm') || event.defaultPrevented) { return; }
     event.preventDefault();
+    pendingSubmitter = event.submitter || null;
     openModal(form);
   });
 
@@ -192,13 +206,15 @@
     if (reset) {
       reset.addEventListener('click', function (event) {
         event.preventDefault();
-        liveForm.elements.q.value = '';
-        liveForm.elements.role.value = '';
-        liveForm.elements.statut.value = '';
-        liveForm.elements.sort.value = 'recent';
+        // Réinitialisation générique : seuls les champs présents dans le formulaire sont vidés
+        // (la page Utilisateurs a q/role/statut/sort, les autres modules seulement q/statut).
+        ['q', 'role', 'statut'].forEach(function (name) {
+          if (liveForm.elements[name]) { liveForm.elements[name].value = ''; }
+        });
+        if (liveForm.elements.sort) { liveForm.elements.sort.value = 'recent'; }
         syncChips();
         load();
-        liveForm.elements.q.focus();
+        if (liveForm.elements.q) { liveForm.elements.q.focus(); }
       });
     }
 

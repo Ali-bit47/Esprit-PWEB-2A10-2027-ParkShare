@@ -167,6 +167,19 @@ if (window.PSValidator) {
       ['optional']
     ]
   });
+
+  // ---------- Front Office : recommandation de service ----------
+  PSValidator.attach('form-recommandation', {
+    titre: [
+      ['required', 'Le titre du service souhaité est obligatoire.'],
+      ['pattern', serviceNameRe, 'Titre invalide (2 à 120 caractères : lettres, chiffres, espaces, - . et apostrophes).']
+    ],
+    description: [
+      ['required', 'Décrivez le service souhaité.'],
+      ['minLen', 10, 'La description doit contenir au moins 10 caractères.'],
+      ['maxLen', 2000, '2000 caractères maximum.']
+    ]
+  });
 }
 
 // ---------- Recherche rapide (barre du haut du Back Office) ----------

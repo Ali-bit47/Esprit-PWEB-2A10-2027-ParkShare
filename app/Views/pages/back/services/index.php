@@ -1,7 +1,9 @@
 <?php
 /**
- * pages/back/services/index.php — liste des services.
+ * pages/back/services/index.php — liste des services avec RECHERCHE DYNAMIQUE.
  * Attend : $services (ServiceModel[]), $stats, $filters
+ * Les résultats sont dans _results.php : la même vue sert au premier affichage
+ * et aux réponses de la recherche dynamique (index.php?action=admin_services&partial=1).
  */
 $totalAssoc = 0;
 foreach ($services as $s) { $totalAssoc += $s->getNbPrestataires(); }
@@ -13,7 +15,9 @@ foreach ($services as $s) { $totalAssoc += $s->getNbPrestataires(); }
         <p><?= $stats['total'] ?> service(s) · <?= $stats['actif'] ?> actif(s)</p>
     </div>
     <div class="top-actions">
-        <a class="btn btn-primary" href="<?= url('admin_service_create') ?>"><?= icon('plus') ?> Nouveau service</a>
+        <?php if (can('services.manage')): ?>
+            <a class="btn btn-primary" href="<?= url('admin_service_create') ?>"><?= icon('plus') ?> Nouveau service</a>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -25,55 +29,29 @@ foreach ($services as $s) { $totalAssoc += $s->getNbPrestataires(); }
 </div>
 
 <div class="p">
-    <form class="toolbar" method="GET" action="index.php" autocomplete="off">
+    <!-- Sans JavaScript, la touche Entrée envoie ce formulaire normalement (GET) -->
+    <form class="toolbar" id="form-filters" method="GET" action="index.php" data-live="services-results" autocomplete="off">
         <input type="hidden" name="action" value="admin_services">
+        <div class="field grow">
+            <label for="q">Recherche</label>
+            <div class="search-input">
+                <?= icon('search') ?>
+                <input class="input" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Nom, description…">
+            </div>
+            <small class="field-error" data-for="q"></small>
+        </div>
         <div class="field">
             <label for="f-statut">Statut</label>
-            <select class="select" id="f-statut" name="statut" onchange="this.form.submit()">
+            <select class="select" id="f-statut" name="statut">
                 <option value="">Tous</option>
                 <option value="actif" <?= $filters['statut'] === 'actif' ? 'selected' : '' ?>>Actif</option>
                 <option value="inactif" <?= $filters['statut'] === 'inactif' ? 'selected' : '' ?>>Inactif</option>
             </select>
         </div>
+        <button type="reset" class="btn btn-icon js-reset" title="Réinitialiser" aria-label="Réinitialiser les filtres"><?= icon('reset') ?></button>
     </form>
 
-    <div class="table-wrap">
-        <table class="data">
-            <thead>
-                <tr><th>Service</th><th>Prix de base</th><th>Prestataires</th><th>Statut</th><th>Créé le</th><th></th></tr>
-            </thead>
-            <tbody>
-            <?php if (!$services): ?>
-                <tr><td colspan="6" class="empty"><?= icon('search', 20) ?><br>Aucun service trouvé.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($services as $s): /** @var ServiceModel $s */ ?>
-                <?php $actif = $s->getStatut() === 'actif'; ?>
-                <tr>
-                    <td>
-                        <a class="who-cell" href="<?= url('admin_service_show', ['id' => $s->getId()]) ?>">
-                            <span class="avatar"><?= e(initials('', $s->getNom())) ?></span>
-                            <span><b><?= e($s->getNom()) ?></b><small><?= ServiceModel::uniteLabel($s->getUnite()) ?></small></span>
-                        </a>
-                    </td>
-                    <td class="nowrap"><?= number_format($s->getPrix(), 2, ',', ' ') ?> €</td>
-                    <td><span class="badge badge-client"><?= $s->getNbPrestataires() ?> prestataire<?= $s->getNbPrestataires() > 1 ? 's' : '' ?></span></td>
-                    <td><span class="badge <?= $actif ? 'badge-actif' : 'badge-bloque' ?>"><?= ServiceModel::statutLabel($s->getStatut()) ?></span></td>
-                    <td class="nowrap"><?= e(format_date($s->getCreatedAt())) ?></td>
-                    <td>
-                        <div class="actions">
-                            <a class="btn btn-icon" href="<?= url('admin_service_show', ['id' => $s->getId()]) ?>" title="Voir la fiche" aria-label="Voir <?= e($s->getNom()) ?>"><?= icon('eye') ?></a>
-                            <a class="btn btn-icon" href="<?= url('admin_service_edit', ['id' => $s->getId()]) ?>" title="Modifier" aria-label="Modifier <?= e($s->getNom()) ?>"><?= icon('edit') ?></a>
-                            <form class="inline js-confirm" method="POST" action="<?= url('admin_service_delete') ?>"
-                                  data-confirm="Supprimer définitivement le service « <?= e($s->getNom()) ?> » ?" data-confirm-label="Supprimer" data-danger="1">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= $s->getId() ?>">
-                                <button type="submit" class="btn btn-icon btn-danger" title="Supprimer" aria-label="Supprimer <?= e($s->getNom()) ?>"><?= icon('trash') ?></button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+    <div id="services-results" aria-live="polite">
+        <?php require __DIR__ . '/_results.php'; ?>
     </div>
 </div>
