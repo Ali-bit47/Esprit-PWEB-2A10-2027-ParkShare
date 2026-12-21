@@ -1,10 +1,16 @@
-<?php /* Forum moderation: expects $forums and $publications. */ ?>
+<?php
+
+
+
+
+$activeTab = 'forums';
+?>
 <link rel="stylesheet" href="<?= asset('css/forum.css') ?>">
 <div class="top">
     <div>
         <div class="crumb"><a href="<?= url('admin') ?>">Tableau de bord</a> / Forum &amp; publications</div>
-        <h1>Modération du forum</h1>
-        <p>Gérez les thèmes et contrôlez les publications de la communauté.</p>
+        <h1>Forum &amp; publications</h1>
+        <p>Gérez les thèmes du forum et modérez les publications de la communauté.</p>
     </div>
     <div class="top-actions">
         <a class="btn" href="<?= url('forum') ?>"><?= icon('globe') ?> Voir le forum</a>
@@ -12,76 +18,75 @@
     </div>
 </div>
 
-<section class="p forum-admin-section">
-    <h2>Thèmes du forum <span class="forum-admin-count"><?= count($forums) ?></span></h2>
-    <?php if (!$forums): ?>
-        <p class="muted">Aucun thème de forum créé.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table class="data">
-                <thead><tr><th>Thème</th><th>Publications</th><th>Créé le</th><th></th></tr></thead>
-                <tbody>
-                <?php foreach ($forums as $forum): ?>
-                    <tr>
-                        <td><strong><?= e($forum->getName()) ?></strong><br><small class="muted"><?= e($forum->getDescription()) ?></small></td>
-                        <td><?= $forum->getPublicationCount() ?></td>
-                        <td><?= e(format_date($forum->getCreatedAt())) ?></td>
-                        <td><div class="actions">
-                            <a class="btn btn-icon" title="Voir le thème" href="<?= url('forum_show', ['id' => $forum->getId()]) ?>"><?= icon('eye') ?></a>
-                            <a class="btn btn-icon" title="Modifier le thème" href="<?= url('forum_edit', ['id' => $forum->getId()]) ?>"><?= icon('edit') ?></a>
-                            <?php if ($forum->getPublicationCount() === 0): ?>
-                                <form class="inline" method="POST" action="<?= url('forum_delete') ?>"
-                                      data-confirm="Supprimer le thème « <?= e($forum->getName()) ?> » ?" data-confirm-label="Supprimer" data-danger="1">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="id" value="<?= $forum->getId() ?>">
-                                    <button class="btn btn-icon btn-danger" type="submit" title="Supprimer le thème"><?= icon('trash') ?></button>
-                                </form>
-                            <?php endif; ?>
-                        </div></td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
-</section>
+<?php require __DIR__ . '/_tabs.php'; ?>
 
-<section class="p forum-admin-section">
-    <h2>Publications récentes <span class="forum-admin-count"><?= count($publications) ?></span></h2>
-    <?php if (!$publications): ?>
-        <p class="muted">Aucune publication à modérer.</p>
-    <?php else: ?>
-        <div class="table-wrap">
-            <table class="data">
-                <thead><tr><th>Publication</th><th>Auteur</th><th>Thème</th><th>Date</th><th>État</th><th>Actions</th></tr></thead>
-                <tbody>
-                <?php foreach ($publications as $publication): ?>
-                    <tr>
-                        <td><a class="forum-admin-title" href="<?= url('publication_show', ['id' => $publication->getId()]) ?>"><?= e($publication->getTitle()) ?></a><br><small class="muted"><?= e(mb_strimwidth($publication->getContent(), 0, 110, '…')) ?></small></td>
-                        <td><?= e($publication->getAuthorName()) ?><br><small class="muted">@<?= e($publication->getAuthorUsername()) ?></small></td>
-                        <td><?= e($publication->getForumName()) ?></td>
-                        <td><?= e(format_date($publication->getCreatedAt(), true)) ?></td>
-                        <td><span class="forum-status <?= $publication->getStatus() === 'published' ? 'is-published' : 'is-hidden' ?>"><?= $publication->getStatus() === 'published' ? 'Visible' : 'Masquée' ?></span></td>
-                        <td>
-                            <div class="actions">
-                                <form class="inline" method="POST" action="<?= url('publication_moderate') ?>">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="id" value="<?= $publication->getId() ?>">
-                                    <input type="hidden" name="status" value="<?= $publication->getStatus() === 'published' ? 'hidden' : 'published' ?>">
-                                    <button class="btn btn-sm" type="submit"><?= $publication->getStatus() === 'published' ? 'Masquer' : 'Rendre visible' ?></button>
-                                </form>
-                                <form class="inline" method="POST" action="<?= url('publication_delete') ?>"
-                                      data-confirm="Supprimer définitivement cette publication ?" data-confirm-label="Supprimer" data-danger="1">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="id" value="<?= $publication->getId() ?>">
-                                    <button class="btn btn-icon btn-danger" type="submit" title="Supprimer la publication"><?= icon('trash') ?></button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
+<div class="p">
+    <form class="toolbar" id="form-forum-filters" method="GET" action="index.php" autocomplete="off">
+        <input type="hidden" name="action" value="admin_forum">
+        <div class="field grow">
+            <label for="q">Recherche</label>
+            <div class="search-input">
+                <?= icon('search') ?>
+                <input class="input" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Nom ou description du thème…">
+            </div>
+            <small class="field-error" data-for="q"></small>
         </div>
-    <?php endif; ?>
-</section>
+        <div class="field">
+            <label for="f-status">Statut</label>
+            <select class="select" id="f-status" name="status">
+                <option value="">Tous</option>
+                <?php foreach (ForumController::STATUSES as $value => $label): ?>
+                    <option value="<?= $value ?>" <?= $filters['status'] === $value ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button class="btn" type="submit"><?= icon('search') ?> Filtrer</button>
+        <a class="btn btn-icon" href="<?= url('admin_forum') ?>" title="Réinitialiser" aria-label="Réinitialiser les filtres"><?= icon('reset') ?></a>
+    </form>
+
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>Thème</th><th>Statut</th><th>Publications</th><th>Dernière activité</th><th>Créé par</th><th></th></tr></thead>
+            <tbody>
+            <?php if (!$forums): ?>
+                <tr><td colspan="6" class="empty"><?= icon('search', 20) ?><br>Aucun thème ne correspond à ces filtres.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($forums as $forum): ?>
+                <tr>
+                    <td>
+                        <a class="forum-admin-title" href="<?= url('admin_forum_show', ['id' => $forum->getId()]) ?>"><?= e($forum->getName()) ?></a><br>
+                        <small class="muted"><?= e(mb_strimwidth($forum->getDescription(), 0, 90, '…')) ?></small>
+                    </td>
+                    <td><span class="forum-status is-<?= e($forum->getStatus()) ?>"><?= e(ForumController::STATUSES[$forum->getStatus()] ?? '') ?></span></td>
+                    <td>
+                        <?= $forum->getPublicationCount() ?>
+                        <?php if ($forum->getPendingCount()): ?><br><small class="forum-pending-hint"><?= $forum->getPendingCount() ?> en attente</small><?php endif; ?>
+                    </td>
+                    <td class="nowrap"><?= e(format_date($forum->getLastPublicationAt(), true)) ?></td>
+                    <td><?= e($forum->getCreatorName() ?: '—') ?><br><small class="muted"><?= e(format_date($forum->getCreatedAt())) ?></small></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-icon" title="Voir le thème" aria-label="Voir <?= e($forum->getName()) ?>" href="<?= url('admin_forum_show', ['id' => $forum->getId()]) ?>"><?= icon('eye') ?></a>
+                            <a class="btn btn-icon" title="Modifier le thème" aria-label="Modifier <?= e($forum->getName()) ?>" href="<?= url('forum_edit', ['id' => $forum->getId()]) ?>"><?= icon('edit') ?></a>
+                            <form class="inline js-confirm" method="POST" action="<?= url('forum_toggle') ?>"
+                                  data-confirm="<?= $forum->isOpen() ? 'Fermer' : 'Rouvrir' ?> le thème « <?= e($forum->getName()) ?> » ?"
+                                  data-confirm-label="<?= $forum->isOpen() ? 'Fermer' : 'Rouvrir' ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= $forum->getId() ?>">
+                                <button class="btn btn-icon" type="submit" title="<?= $forum->isOpen() ? 'Fermer le thème' : 'Rouvrir le thème' ?>"
+                                        aria-label="<?= $forum->isOpen() ? 'Fermer' : 'Rouvrir' ?> <?= e($forum->getName()) ?>"><?= icon($forum->isOpen() ? 'lock' : 'unlock') ?></button>
+                            </form>
+                            <form class="inline js-confirm" method="POST" action="<?= url('forum_delete') ?>"
+                                  data-confirm="Supprimer le thème « <?= e($forum->getName()) ?> » ?" data-confirm-label="Supprimer" data-danger="1">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= $forum->getId() ?>">
+                                <button class="btn btn-icon btn-danger" type="submit" title="Supprimer le thème" aria-label="Supprimer <?= e($forum->getName()) ?>"><?= icon('trash') ?></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

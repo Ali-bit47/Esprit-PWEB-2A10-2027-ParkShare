@@ -1,4 +1,4 @@
-# Fichiers à ne pas versionner
+
 .DS_Store
 Thumbs.db
 .idea/
@@ -6,3 +6,7 @@ Thumbs.db
 *.log
 /vendor/
 /node_modules/
+
+
+/uploads/forum/*
+!/uploads/forum/.htaccess
