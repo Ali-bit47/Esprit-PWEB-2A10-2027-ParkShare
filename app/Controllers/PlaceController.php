@@ -1,343 +1,266 @@
 <?php
-/**
- * Parking place discovery, owner listings, and administrator moderation.
- */
-require_once __DIR__ . '/../Models/PlaceModel.php';
 
 class PlaceController extends Controller
 {
-    protected string $page = 'places';
+    use AllowsMap;
+
+    protected string $page = 'home';
 
     public function index(): void
     {
-        $q = trim((string) ($_GET['q'] ?? $_GET['lieu'] ?? ''));
-        if (mb_strlen($q) > 100) {
-            $q = mb_substr($q, 0, 100);
-        }
+        $this->allowMap();
 
-        $dateText = trim((string) ($_GET['date'] ?? ''));
-        $durationText = trim((string) ($_GET['duree'] ?? ''));
+        $lieu = trim((string) (is_scalar($_GET['lieu'] ?? null) ? $_GET['lieu'] : ''));
         $errors = [];
-        $searchDate = null;
-        $durationHours = 0;
-        if ($dateText !== '' || $durationText !== '') {
-            $searchDate = DateTimeImmutable::createFromFormat(
-                '!d/m/Y',
-                $dateText,
-                new DateTimeZone(date_default_timezone_get())
+        if ($lieu !== '' && (mb_strlen($lieu) > 100 || !preg_match("/^[\p{L}\p{N} '’\-,.]+$/u", $lieu))) {
+            $errors['lieu'] = 'Lieu invalide (100 caractères max : lettres, chiffres et ponctuation simple).';
+        }
+
+        $slot = ReservationModel::creneau($_GET);
+        $errors += $slot['errors'];
+
+        $tri = ($_GET['tri'] ?? 'prix') === 'distance' ? 'distance' : 'prix';
+        $filters = $this->readFilters();
+        $nbFilters = count($filters['types']) + (int) $filters['couvert'] + (int) $filters['garde'] + ($filters['prix_max'] !== null ? 1 : 0);
+        $userPoint = $this->readPoint($_GET['lat'] ?? null, $_GET['lng'] ?? null);
+
+        $results = [];
+        if (!$errors) {
+            $results = PlaceModel::search(
+                $lieu, $slot['debut']->format('Y-m-d H:i:s'), $slot['fin']->format('Y-m-d H:i:s'), $filters, $tri, $userPoint
             );
-            $dateErrors = DateTimeImmutable::getLastErrors();
-            if (!$searchDate || ($dateErrors !== false && ($dateErrors['warning_count'] || $dateErrors['error_count']))
-                || $searchDate->format('d/m/Y') !== $dateText
-                || $searchDate < new DateTimeImmutable('today')) {
-                $errors['date'] = 'Saisissez une date valide, aujourd’hui ou ultérieure.';
-                $searchDate = null;
-            }
-            if (!in_array($durationText, ['1', '2', '3', '4', '6', '8', '12', '24'], true)) {
-                $errors['duree'] = 'Choisissez une durée valide.';
-            } else {
-                $durationHours = (int) $durationText;
-            }
-            if ($dateText === '' && !isset($errors['date'])) {
-                $errors['date'] = 'Choisissez une date.';
-            }
-        }
-
-        $dayStart = $searchDate?->setTime(0, 0);
-        $dayEnd = $dayStart?->modify('+1 day');
-        $reservationJoin = $dayStart
-            ? "LEFT JOIN parking_reservations r
-                 ON r.place_id = p.id AND r.status = 'confirmed'
-                AND r.starts_at < :day_end AND r.ends_at > :day_start"
-            : '';
-        $reservationSelect = $dayStart
-            ? 'r.starts_at AS reserved_start, r.ends_at AS reserved_end'
-            : 'NULL AS reserved_start, NULL AS reserved_end';
-        $stmt = $this->db->prepare(
-            "SELECT p.*, $reservationSelect
-             FROM (
-                 SELECT * FROM parking_places
-                 WHERE status = 'active'
-                   AND (:q = '' OR title LIKE :title_q OR address LIKE :address_q OR city LIKE :city_q)
-                 ORDER BY created_at DESC, id DESC
-                 LIMIT 100
-             ) p
-             $reservationJoin
-             ORDER BY p.created_at DESC, p.id DESC, reserved_start"
-        );
-        $wildcard = '%' . $q . '%';
-        $params = ['q' => $q, 'title_q' => $wildcard, 'address_q' => $wildcard, 'city_q' => $wildcard];
-        if ($dayStart && $dayEnd) {
-            $params['day_start'] = $dayStart->format('Y-m-d H:i:s');
-            $params['day_end'] = $dayEnd->format('Y-m-d H:i:s');
-        }
-        $stmt->execute($params);
-
-        $grouped = [];
-        foreach ($stmt->fetchAll() as $row) {
-            $id = (int) $row['id'];
-            if (!isset($grouped[$id])) {
-                $grouped[$id] = ['place' => PlaceModel::fromArray($row), 'reservations' => []];
-            }
-            if ($row['reserved_start'] !== null) {
-                $grouped[$id]['reservations'][] = [
-                    'starts_at' => $row['reserved_start'],
-                    'ends_at' => $row['reserved_end'],
-                ];
-            }
-        }
-
-        $places = [];
-        foreach ($grouped as $group) {
-            if ($dayStart && $dayEnd
-                && !$this->hasAvailableWindow($group['reservations'], $dayStart, $dayEnd, $durationHours * 3600)) {
-                continue;
-            }
-            $places[] = $group['place'];
-        }
-        if ($errors) {
-            $places = [];
         }
 
         $this->render('front/places/index', [
-            'title' => 'Places de parking',
-            'currentPage' => 'places',
-            'places' => $places,
-            'q' => $q,
-            'dateText' => $dateText,
-            'durationText' => $durationText,
-            'errors' => $errors,
-        ]);
-    }
-
-    public function show(): void
-    {
-        $place = $this->findPlace((int) ($_GET['id'] ?? 0));
-        if (!$place || ($place->getStatus() !== 'active'
-            && $place->getOwnerId() !== (int) ($_SESSION['user_id'] ?? 0)
-            && !AuthController::can('places.manage'))) {
-            $this->abort(404, 'Cette place n’est pas disponible.');
-        }
-
-        $this->render('front/places/show', [
-            'title' => $place->getTitle(),
-            'currentPage' => 'places',
-            'place' => $place,
+            'title' => 'Trouver une place', 'currentPage' => 'home',
+            'lieu' => $lieu, 'slot' => $slot, 'errors' => $errors, 'results' => $results,
+            'tri' => $tri, 'filters' => $filters, 'nbFilters' => $nbFilters,
+            'durees' => ReservationModel::DUREES, 'userPoint' => $userPoint, 'showDistance' => $tri === 'distance' || $userPoint !== null,
+            'extraScripts' => ['js/places-forms.js', 'js/places-map.js'],
         ]);
     }
 
     public function mine(): void
     {
-        AuthController::requirePermission('places.publish');
-        $stmt = $this->db->prepare('SELECT * FROM parking_places WHERE owner_id = :owner_id ORDER BY created_at DESC, id DESC');
-        $stmt->execute(['owner_id' => (int) $_SESSION['user_id']]);
-        $places = array_map([PlaceModel::class, 'fromArray'], $stmt->fetchAll());
+        $this->requireManager();
+        $this->listPage($this->ownerScope());
+    }
 
-        $this->render('front/places/mine', [
-            'title' => 'Mes places',
-            'currentPage' => 'places',
-            'places' => $places,
-        ]);
+    public function admin(): void
+    {
+        AuthController::requirePermission('places.manage');
+        $this->listPage(null);
     }
 
     public function create(): void
     {
-        AuthController::requirePermission('places.publish');
-        $errors = [];
-        $old = [];
-
-        if ($this->isPost()) {
-            $this->requireCsrf();
-            $old = $this->placeInput($_POST);
-            [$errors, $data] = $this->validatePlace($old);
-            if (!$errors) {
-                $stmt = $this->db->prepare(
-                    "INSERT INTO parking_places (owner_id, title, description, address, city, hourly_rate, status)
-                     VALUES (:owner_id, :title, :description, :address, :city, :hourly_rate, 'active')"
-                );
-                $stmt->execute($data + ['owner_id' => (int) $_SESSION['user_id']]);
-                flash('success', 'Votre place est maintenant publiée.');
-                redirect('my_places');
-            }
-        }
-
-        $this->render('front/places/form', [
-            'title' => 'Publier une place',
-            'currentPage' => 'places',
-            'mode' => 'create',
-            'errors' => $errors,
-            'old' => $old,
-        ]);
+        $this->requireManager();
+        $this->handleForm(null);
     }
 
     public function edit(): void
     {
-        AuthController::requirePermission('places.publish');
-        $place = $this->findPlace((int) ($_GET['id'] ?? 0));
-        if (!$place) {
-            $this->abort(404, 'Cette place n’existe pas.');
-        }
-        $this->requirePlaceOwner($place);
-
-        $errors = [];
-        $old = $this->placeInput([
-            'title' => $place->getTitle(),
-            'description' => $place->getDescription(),
-            'address' => $place->getAddress(),
-            'city' => $place->getCity(),
-            'hourly_rate' => number_format($place->getHourlyRate(), 3, '.', ''),
-        ]);
-
-        if ($this->isPost()) {
-            $this->requireCsrf();
-            $old = $this->placeInput($_POST);
-            [$errors, $data] = $this->validatePlace($old);
-            if (!$errors) {
-                $stmt = $this->db->prepare(
-                    'UPDATE parking_places
-                     SET title = :title, description = :description, address = :address,
-                         city = :city, hourly_rate = :hourly_rate
-                     WHERE id = :id'
-                );
-                $stmt->execute($data + ['id' => $place->getId()]);
-                flash('success', 'Les informations de votre place ont été mises à jour.');
-                redirect('my_places');
-            }
-        }
-
-        $this->render('front/places/form', [
-            'title' => 'Modifier une place',
-            'currentPage' => 'places',
-            'mode' => 'edit',
-            'place' => $place,
-            'errors' => $errors,
-            'old' => $old,
-        ]);
+        $this->requireManager();
+        $this->handleForm($this->loadOwned());
     }
 
-    public function toggle(): void
+    public function delete(): void
     {
-        AuthController::requireAuth();
-        if (!AuthController::can('places.publish') && !AuthController::can('places.manage')) {
-            $this->abort(403, 'Vous ne pouvez pas gérer les annonces de places.');
-        }
+        $this->requireManager();
         $this->requirePost();
         $this->requireCsrf();
-        $place = $this->findPlace((int) ($_POST['id'] ?? 0));
-        if (!$place) {
-            $this->abort(404, 'Cette place n’existe pas.');
-        }
-        $this->requirePlaceOwner($place);
-
-        $newStatus = $place->getStatus() === 'active' ? 'inactive' : 'active';
-        $stmt = $this->db->prepare('UPDATE parking_places SET status = :status WHERE id = :id');
-        $stmt->execute(['status' => $newStatus, 'id' => $place->getId()]);
-        flash('success', $newStatus === 'active' ? 'Votre place est de nouveau publiée.' : 'Votre place a été désactivée.');
-
-        if (AuthController::can('places.manage') && ($_POST['back'] ?? '') === 'admin_places') {
-            redirect('admin_places');
-        }
-        redirect('my_places');
+        $parking = $this->loadOwned((int) ($_POST['id'] ?? 0));
+        PlaceModel::remove($parking->getId());
+        PhotoModel::delete($parking->getPhoto());
+        flash('success', 'Parking supprimé (ses places et ses réservations aussi).');
+        redirect($this->listAction());
     }
 
-    public function adminIndex(): void
+    public function plan(): void
     {
-        AuthController::requirePermission('places.manage');
-        $stmt = $this->db->query(
-            'SELECT p.*, CONCAT(u.prenom, \' \', u.nom) AS owner_name,
-                    (SELECT COUNT(*) FROM parking_reservations r
-                     WHERE r.place_id = p.id AND r.status = \'confirmed\') AS reservation_count
-             FROM parking_places p
-             INNER JOIN users u ON u.id = p.owner_id
-             ORDER BY p.created_at DESC, p.id DESC'
-        );
-        $places = array_map([PlaceModel::class, 'fromArray'], $stmt->fetchAll());
+        $this->requireManager();
+        $parking = $this->loadOwned();
+        $errors = [];
+        $plan = PlanModel::load($parking);
 
-        $this->render('back/places/index', [
-            'title' => 'Gestion des places',
-            'currentPage' => 'admin_places',
-            'places' => $places,
-        ], 'admin');
-    }
-
-    private function findPlace(int $id): ?PlaceModel
-    {
-        if ($id < 1) {
-            return null;
-        }
-        $stmt = $this->db->prepare('SELECT * FROM parking_places WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch();
-        return $row ? PlaceModel::fromArray($row) : null;
-    }
-
-    private function hasAvailableWindow(array $reservations, DateTimeImmutable $dayStart, DateTimeImmutable $dayEnd, int $durationSeconds): bool
-    {
-        usort($reservations, static fn(array $a, array $b): int => strcmp($a['starts_at'], $b['starts_at']));
-        $dayStartTimestamp = $dayStart->getTimestamp();
-        $dayEndTimestamp = $dayEnd->getTimestamp();
-        $nextAvailable = $dayStartTimestamp;
-
-        foreach ($reservations as $reservation) {
-            $reservedStart = max($dayStartTimestamp, strtotime($reservation['starts_at']));
-            $reservedEnd = min($dayEndTimestamp, strtotime($reservation['ends_at']));
-            if ($reservedStart - $nextAvailable >= $durationSeconds) {
-                return true;
+        if ($this->isPost()) {
+            $this->requireCsrfOrOversize();
+            $raw = is_string($_POST['plan'] ?? null) ? $_POST['plan'] : '';
+            [$errors, $parsed] = PlanModel::parse($raw);
+            if ($parsed !== null) {
+                $plan = $parsed;
             }
-            $nextAvailable = max($nextAvailable, $reservedEnd);
+            if (!$errors && $parsed !== null) {
+                try {
+                    $n = PlanModel::save($parking, $parsed);
+                    flash('success', "Plan enregistré : $n place" . ($n > 1 ? 's' : '') . '.');
+                    redirect($this->listAction());
+                } catch (RuntimeException $e) {
+                    $errors['plan'] = $e->getMessage();
+                }
+            }
         }
 
-        return $dayEndTimestamp - $nextAvailable >= $durationSeconds;
+        $this->render('back/places/plan', [
+            'title' => 'Plan de ' . $parking->getNom(), 'currentPage' => $this->listAction(),
+            'parking' => $parking, 'plan' => $plan, 'errors' => $errors, 'layout' => $this->layoutName(),
+            'gridMax' => PlanModel::GRID_MAX, 'maxPlaces' => PlanModel::MAX_PLACES, 'spotTypes' => PlaceSpot::TYPES,
+            'extraScripts' => ['js/places-plan.js'],
+        ], $this->layoutName());
     }
 
-    private function requirePlaceOwner(PlaceModel $place): void
+    private function listPage(?int $ownerId): void
     {
-        if ($place->getOwnerId() !== (int) ($_SESSION['user_id'] ?? 0)
-            && !AuthController::can('places.manage')) {
-            $this->abort(403, 'Vous ne pouvez pas gérer cette place.');
+        $this->render('back/places/index', [
+            'title' => $ownerId === null ? 'Places et réservations' : 'Mes parkings',
+            'currentPage' => $ownerId === null ? 'admin_places' : 'mes_places',
+            'parkings' => PlaceModel::listFor($ownerId), 'showOwner' => $ownerId === null,
+            'layout' => $this->layoutName(),
+            'extraScripts' => [],
+        ], $this->layoutName());
+    }
+
+    private function handleForm(?PlaceModel $parking): void
+    {
+        $this->allowMap();
+        $isEdit = $parking !== null;
+        $errors = [];
+        $old = $isEdit ? [
+            'nom' => $parking->getNom(), 'adresse' => $parking->getAdresse(), 'quartier' => $parking->getQuartier(),
+            'ville' => $parking->getVille(), 'type' => $parking->getType(), 'prix_heure' => (string) $parking->getPrixHeure(),
+            'latitude' => $parking->getLatitude() !== null ? (string) $parking->getLatitude() : '',
+            'longitude' => $parking->getLongitude() !== null ? (string) $parking->getLongitude() : '',
+            'garde' => $parking->isGarde() ? '1' : '0', 'description' => $parking->getDescription(),
+        ] : ['ville' => 'Tunis', 'type' => 'exterieur', 'garde' => '0'];
+
+        if ($this->isPost()) {
+            $this->requireCsrfOrOversize();
+            $old = $this->keepOld($_POST);
+            [$errors, $data] = PlaceModel::validate($_POST);
+
+            $newPhoto = null;
+            if (!$errors) {
+                [$newPhoto, $photoError] = PhotoModel::fromRequest('photo');
+                if ($photoError !== null) {
+                    $errors['photo'] = $photoError;
+                }
+            }
+
+            if (!$errors) {
+                $oldPhoto = $isEdit ? $parking->getPhoto() : null;
+                $photo = $oldPhoto;
+                if ($newPhoto !== null) {
+                    $photo = $newPhoto;
+                } elseif (($_POST['remove_photo'] ?? '') === '1') {
+                    $photo = null;
+                }
+                $data['photo'] = $photo;
+                try {
+                    if ($isEdit) {
+                        PlaceModel::update($parking->getId(), $data);
+                    } else {
+                        $newId = PlaceModel::insert($this->ownerScope(), $data);
+                    }
+                } catch (Throwable $e) {
+                    PhotoModel::delete($newPhoto);
+                    throw $e;
+                }
+                if ($photo !== $oldPhoto) {
+                    PhotoModel::delete($oldPhoto);
+                }
+                if ($isEdit) {
+                    flash('success', 'Parking mis à jour.');
+                    redirect($this->listAction());
+                }
+                flash('success', 'Parking créé. Dessinez maintenant son plan : places, entrée et sortie.');
+                redirect('place_plan', ['id' => $newId]);
+            }
         }
+
+        $this->render('back/places/form', [
+            'title' => $isEdit ? 'Modifier le parking' : 'Nouveau parking', 'currentPage' => $this->listAction(),
+            'errors' => $errors, 'old' => $old, 'parking' => $parking, 'layout' => $this->layoutName(), 'types' => PlaceModel::TYPES,
+            'extraScripts' => ['js/places-forms.js', 'js/places-map.js'],
+        ], $this->layoutName());
     }
 
-    private function placeInput(array $input): array
+    private function readFilters(): array
     {
+        $raw = $_GET['types'] ?? [];
+        $types = is_array($raw) ? array_values(array_intersect(array_keys(PlaceSpot::TYPES), array_filter($raw, 'is_string'))) : [];
+        $pmax = str_replace(',', '.', trim((string) (is_scalar($_GET['pmax'] ?? null) ? $_GET['pmax'] : '')));
         return [
-            'title' => trim((string) ($input['title'] ?? '')),
-            'description' => trim((string) ($input['description'] ?? '')),
-            'address' => trim((string) ($input['address'] ?? '')),
-            'city' => trim((string) ($input['city'] ?? '')),
-            'hourly_rate' => trim(str_replace(',', '.', (string) ($input['hourly_rate'] ?? ''))),
+            'types'    => $types,
+            'prix_max' => (is_numeric($pmax) && (float) $pmax >= 0.1 && (float) $pmax <= 100) ? round((float) $pmax, 2) : null,
+            'couvert'  => ($_GET['couvert'] ?? '') === '1',
+            'garde'    => ($_GET['garde'] ?? '') === '1',
         ];
     }
 
-    private function validatePlace(array $input): array
+    private function readPoint(mixed $lat, mixed $lng): ?array
     {
-        $errors = [];
-        if (mb_strlen($input['title']) < 3 || mb_strlen($input['title']) > 100) {
-            $errors['title'] = 'Le titre doit contenir entre 3 et 100 caractères.';
+        $a = is_string($lat) ? str_replace(',', '.', trim($lat)) : '';
+        $b = is_string($lng) ? str_replace(',', '.', trim($lng)) : '';
+        if (!is_numeric($a) || !is_numeric($b) || abs((float) $a) > 90 || abs((float) $b) > 180) {
+            return null;
         }
-        if ($input['description'] === '' || mb_strlen($input['description']) > 5000) {
-            $errors['description'] = 'La description est obligatoire (5 000 caractères maximum).';
-        }
-        if (mb_strlen($input['address']) < 5 || mb_strlen($input['address']) > 255) {
-            $errors['address'] = 'L’adresse doit contenir entre 5 et 255 caractères.';
-        }
-        if (mb_strlen($input['city']) < 2 || mb_strlen($input['city']) > 100) {
-            $errors['city'] = 'La ville doit contenir entre 2 et 100 caractères.';
-        }
-        if (!preg_match('/^\d{1,5}(?:\.\d{1,3})?$/', $input['hourly_rate'])
-            || (float) $input['hourly_rate'] <= 0) {
-            $errors['hourly_rate'] = 'Saisissez un tarif positif, avec au plus trois décimales.';
-        }
+        return [(float) $a, (float) $b];
+    }
 
-        if ($errors) {
-            return [$errors, []];
+    private function ownerScope(): ?int
+    {
+        return can('places.manage') ? null : (int) $_SESSION['user_id'];
+    }
+
+    private function requireManager(): void
+    {
+        AuthController::requireAuth();
+        if (!can('places.publish') && !can('places.manage')) {
+            $this->abort(403, 'Seuls les propriétaires et l’administrateur peuvent gérer des parkings.');
         }
-        return [$errors, [
-            'title' => $input['title'],
-            'description' => $input['description'],
-            'address' => $input['address'],
-            'city' => $input['city'],
-            'hourly_rate' => number_format((float) $input['hourly_rate'], 3, '.', ''),
-        ]];
+    }
+
+    private function layoutName(): string
+    {
+        return can('backoffice') ? 'admin' : 'front';
+    }
+
+    private function listAction(): string
+    {
+        return can('places.manage') ? 'admin_places' : 'mes_places';
+    }
+
+    private function loadOwned(?int $id = null): PlaceModel
+    {
+        $id ??= (int) ($_GET['id'] ?? 0);
+        $parking = $id > 0 ? PlaceModel::find($id) : null;
+        if ($parking === null) {
+            $this->abort(404, 'Ce parking n’existe pas.');
+        }
+        if (!can('places.manage') && $parking->getOwnerId() !== (int) $_SESSION['user_id']) {
+            $this->abort(403, 'Ce parking ne vous appartient pas.');
+        }
+        return $parking;
+    }
+
+    private function keepOld(array $post): array
+    {
+        $old = [];
+        foreach ($post as $k => $v) {
+            if (is_string($v) && $k !== 'csrf_token' && $k !== 'plan') {
+                $old[$k] = trim($v);
+            }
+        }
+        return $old;
+    }
+
+    private function requireCsrfOrOversize(): void
+    {
+        if (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            flash('error', 'Envoi trop volumineux : la photo ne doit pas dépasser 2 Mo.');
+            header('Location: ' . $_SERVER['REQUEST_URI']);
+            exit;
+        }
+        $this->requireCsrf();
     }
 }
