@@ -1,205 +1,287 @@
 <?php
-/**
- * Parking-only reservations. Event reservations are handled by their own module.
- */
-require_once __DIR__ . '/../Models/PlaceModel.php';
-require_once __DIR__ . '/../Models/ReservationModel.php';
 
 class ReservationController extends Controller
 {
     protected string $page = 'reservations';
 
-    public function index(): void
+    public function form(): void
     {
         AuthController::requirePermission('reservations.make');
-        $stmt = $this->db->prepare(
-            'SELECT r.*, p.title AS place_title, p.address, p.city
-             FROM parking_reservations r
-             INNER JOIN parking_places p ON p.id = r.place_id
-             WHERE r.user_id = :user_id
-             ORDER BY r.starts_at DESC, r.id DESC'
-        );
-        $stmt->execute(['user_id' => (int) $_SESSION['user_id']]);
-        $reservations = array_map([ReservationModel::class, 'fromArray'], $stmt->fetchAll());
-
-        $this->render('front/reservations/index', [
-            'title' => 'Mes réservations de parking',
-            'currentPage' => 'reservations',
-            'reservations' => $reservations,
-        ]);
+        $parking = $this->parkingOr404((int) ($_GET['id'] ?? 0));
+        $slot = ReservationModel::creneau($_GET);
+        $this->renderForm($parking, $slot, [], ReservationModel::coordonnees((int) $_SESSION['user_id']));
     }
 
-    public function create(): void
-    {
-        AuthController::requirePermission('reservations.make');
-        $place = $this->findActivePlace((int) ($_GET['place_id'] ?? $_POST['place_id'] ?? 0));
-        if (!$place) {
-            $this->abort(404, 'Cette place n’est pas disponible à la réservation.');
-        }
-
-        $errors = [];
-        $old = ['starts_at' => '', 'ends_at' => ''];
-        if ($this->isPost()) {
-            $this->requireCsrf();
-            $old = [
-                'starts_at' => trim((string) ($_POST['starts_at'] ?? '')),
-                'ends_at' => trim((string) ($_POST['ends_at'] ?? '')),
-            ];
-            [$errors, $startsAt, $endsAt] = $this->validatePeriod($old);
-            if (!$errors && $place->getOwnerId() === (int) $_SESSION['user_id']) {
-                $errors['_global'] = 'Vous ne pouvez pas réserver votre propre place.';
-            }
-
-            if (!$errors) {
-                $userId = (int) $_SESSION['user_id'];
-                $this->db->beginTransaction();
-                try {
-                    $lock = $this->db->prepare(
-                        'SELECT owner_id, status, hourly_rate FROM parking_places WHERE id = :id FOR UPDATE'
-                    );
-                    $lock->execute(['id' => $place->getId()]);
-                    $lockedPlace = $lock->fetch();
-
-                    if (!$lockedPlace || $lockedPlace['status'] !== 'active') {
-                        $this->db->rollBack();
-                        $errors['_global'] = 'Cette place n’est plus disponible.';
-                    } elseif ((int) $lockedPlace['owner_id'] === $userId) {
-                        $this->db->rollBack();
-                        $errors['_global'] = 'Vous ne pouvez pas réserver votre propre place.';
-                    } else {
-                        $conflict = $this->db->prepare(
-                            "SELECT id FROM parking_reservations
-                             WHERE place_id = :place_id AND status = 'confirmed'
-                               AND starts_at < :ends_at AND ends_at > :starts_at
-                             LIMIT 1"
-                        );
-                        $conflict->execute([
-                            'place_id' => $place->getId(),
-                            'starts_at' => $startsAt,
-                            'ends_at' => $endsAt,
-                        ]);
-
-                        if ($conflict->fetch()) {
-                            $this->db->rollBack();
-                            $errors['_global'] = 'Cette place est déjà réservée sur tout ou partie de cette période.';
-                        } else {
-                            $durationHours = (strtotime($endsAt) - strtotime($startsAt)) / 3600;
-                            $price = round((float) $lockedPlace['hourly_rate'] * $durationHours, 3);
-                            $insert = $this->db->prepare(
-                                "INSERT INTO parking_reservations
-                                    (place_id, user_id, starts_at, ends_at, total_price, status)
-                                 VALUES (:place_id, :user_id, :starts_at, :ends_at, :total_price, 'confirmed')"
-                            );
-                            $insert->execute([
-                                'place_id' => $place->getId(),
-                                'user_id' => $userId,
-                                'starts_at' => $startsAt,
-                                'ends_at' => $endsAt,
-                                'total_price' => number_format($price, 3, '.', ''),
-                            ]);
-                            $this->db->commit();
-                            flash('success', 'Votre réservation de parking est confirmée.');
-                            redirect('reservations');
-                        }
-                    }
-                } catch (Throwable $exception) {
-                    if ($this->db->inTransaction()) {
-                        $this->db->rollBack();
-                    }
-                    throw $exception;
-                }
-            }
-        }
-
-        $this->render('front/reservations/form', [
-            'title' => 'Réserver une place',
-            'currentPage' => 'reservations',
-            'place' => $place,
-            'errors' => $errors,
-            'old' => $old,
-        ]);
-    }
-
-    public function cancel(): void
+    public function store(): void
     {
         AuthController::requirePermission('reservations.make');
         $this->requirePost();
         $this->requireCsrf();
-        $id = (int) ($_POST['id'] ?? 0);
-        $stmt = $this->db->prepare('SELECT user_id, starts_at, status FROM parking_reservations WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => $id]);
-        $reservation = $stmt->fetch();
-        if (!$reservation) {
-            $this->abort(404, 'Cette réservation n’existe pas.');
-        }
-        if ((int) $reservation['user_id'] !== (int) $_SESSION['user_id']) {
-            $this->abort(403, 'Vous ne pouvez pas annuler cette réservation.');
+
+        $parking = $this->parkingOr404((int) ($_POST['parking_id'] ?? 0));
+        $slot = ReservationModel::creneau($_POST);
+        [$errors, $data] = ReservationModel::validate($_POST);
+        $errors += $slot['errors'];
+
+        if ($errors) {
+            $this->renderForm($parking, $slot, $errors, [
+                'nom_client' => $data['nom'], 'email' => $data['email'], 'telephone' => $data['telephone'], 'plaque' => $data['plaque'],
+            ]);
+            return;
         }
 
-        if ($reservation['status'] !== 'confirmed' || strtotime($reservation['starts_at']) <= time()) {
-            flash('error', 'Cette réservation ne peut plus être annulée.');
-        } else {
-            $update = $this->db->prepare(
-                "UPDATE parking_reservations SET status = 'cancelled'
-                 WHERE id = :id AND user_id = :user_id AND status = 'confirmed' AND starts_at > NOW()"
-            );
-            $update->execute(['id' => $id, 'user_id' => (int) $_SESSION['user_id']]);
-            flash(
-                $update->rowCount() === 1 ? 'success' : 'error',
-                $update->rowCount() === 1 ? 'Votre réservation a été annulée.' : 'Cette réservation ne peut plus être annulée.'
-            );
+        try {
+            $ref = ReservationModel::book($parking, $data['place_id'], $slot['debut'], $slot['fin'], (int) $_SESSION['user_id'], $data);
+        } catch (RuntimeException $e) {
+            flash('error', $e->getMessage());
+            redirect('reservation_new', ['id' => $parking->getId(), 'date' => $slot['date'], 'heure' => $slot['heure'], 'duree' => $slot['duree']]);
         }
-        redirect('reservations');
+        flash('success', 'Réservation confirmée !');
+        redirect('reservation_show', ['ref' => $ref]);
     }
 
-    private function findActivePlace(int $id): ?PlaceModel
+    public function show(): void
     {
-        if ($id < 1) {
-            return null;
+        AuthController::requireAuth();
+        $r = $this->loadAllowed((string) ($_GET['ref'] ?? ''));
+        $isClient = $r->getUserId() === (int) $_SESSION['user_id'];
+        $qr = null;
+        if ($isClient && $r->hasQr()) {
+            $qr = QrCode::svg($this->absoluteUrl('reservation_scan', ['ref' => $r->getReference()]));
         }
-        $stmt = $this->db->prepare("SELECT * FROM parking_places WHERE id = :id AND status = 'active' LIMIT 1");
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch();
-        return $row ? PlaceModel::fromArray($row) : null;
+        $this->render('front/reservations/show', [
+            'title' => 'Réservation ' . $r->getShortRef(), 'currentPage' => can('places.manage') ? 'admin_places' : 'reservations',
+            'r' => $r, 'parking' => PlaceModel::find($r->getParkingId()),
+            'canCancel' => $r->canCancel(), 'qr' => $qr, 'canScan' => $this->canScan($r),
+            'canEdit' => $r->isEditableBy((int) $_SESSION['user_id'], can('places.manage')),
+            'canDelete' => $r->isDeletableBy((int) $_SESSION['user_id'], can('places.manage')),
+        ], can('backoffice') ? 'admin' : 'front');
     }
 
-    private function validatePeriod(array $period): array
+    public function edit(): void
     {
+        AuthController::requireAuth();
+        $r = $this->loadAllowed((string) ($this->isPost() ? ($_POST['ref'] ?? '') : ($_GET['ref'] ?? '')));
+        $admin = can('places.manage');
+        if (!$r->isEditableBy((int) $_SESSION['user_id'], $admin)) {
+            flash('error', 'Cette réservation ne peut plus être modifiée.');
+            redirect('reservation_show', ['ref' => $r->getReference()]);
+        }
+
+        $started = $r->hasStarted();
+        $debut = new DateTimeImmutable($r->getDebut(), ReservationModel::tz());
+        $slot = [
+            'debut' => $debut, 'fin' => $debut->modify('+' . $r->getDureeHeures() . ' hours'), 'date' => $debut->format('d/m/Y'),
+            'heure' => $debut->format('H:i'), 'duree' => $r->getDureeHeures(), 'errors' => [],
+        ];
+        $old = ['nom_client' => $r->getNomClient(), 'email' => $r->getEmail(), 'telephone' => $r->getTelephone(), 'plaque' => $r->getPlaque()];
         $errors = [];
-        $startsAt = $this->parseDateTime($period['starts_at']);
-        $endsAt = $this->parseDateTime($period['ends_at']);
 
-        if (!$startsAt || $startsAt->getTimestamp() <= time()) {
-            $errors['starts_at'] = 'Choisissez une date et une heure futures.';
-        }
-        if (!$endsAt) {
-            $errors['ends_at'] = 'Saisissez une date et une heure valides.';
-        }
-        if ($startsAt && $endsAt) {
-            $duration = $endsAt->getTimestamp() - $startsAt->getTimestamp();
-            if ($duration < 1800 || $duration > 86400) {
-                $errors['ends_at'] = 'La durée doit être comprise entre 30 minutes et 24 heures.';
+        if ($this->isPost()) {
+            $this->requireCsrf();
+            [$errors, $data] = ReservationModel::validate(['place_id' => $r->getPlaceId()] + $_POST);
+            if (!$started) {
+                $slot = ReservationModel::creneau($_POST);
+                $errors += $slot['errors'];
+            }
+            $old = ['nom_client' => $data['nom'], 'email' => $data['email'], 'telephone' => $data['telephone'], 'plaque' => $data['plaque']];
+            if (!$errors) {
+                try {
+                    ReservationModel::modifier($r, $started ? null : $slot['debut'], $started ? null : $slot['fin'], $data);
+                    flash('success', 'Réservation modifiée.');
+                    redirect('reservation_show', ['ref' => $r->getReference()]);
+                } catch (RuntimeException $e) {
+                    $errors['date'] = $e->getMessage();
+                }
             }
         }
-        if ($errors) {
-            return [$errors, '', ''];
-        }
 
-        return [$errors, $startsAt->format('Y-m-d H:i:s'), $endsAt->format('Y-m-d H:i:s')];
+        $this->render('front/reservations/edit', [
+            'title' => 'Modifier la réservation ' . $r->getShortRef(), 'currentPage' => $admin ? 'admin_places' : 'reservations',
+            'r' => $r, 'slot' => $slot, 'old' => $old, 'errors' => $errors, 'started' => $started,
+            'durees' => ReservationModel::DUREES, 'times' => $this->timeChoices($slot['heure']),
+            'extraScripts' => ['js/places-forms.js'],
+        ], can('backoffice') ? 'admin' : 'front');
     }
 
-    private function parseDateTime(string $value): ?DateTimeImmutable
+    public function delete(): void
     {
-        $date = DateTimeImmutable::createFromFormat(
-            '!Y-m-d\TH:i',
-            $value,
-            new DateTimeZone(date_default_timezone_get())
-        );
-        $dateErrors = DateTimeImmutable::getLastErrors();
-        if (!$date || ($dateErrors !== false && ($dateErrors['warning_count'] || $dateErrors['error_count']))
-            || $date->format('Y-m-d\TH:i') !== $value) {
-            return null;
+        AuthController::requireAuth();
+        $this->requirePost();
+        $this->requireCsrf();
+        $r = $this->loadAllowed((string) ($_POST['ref'] ?? ''));
+        $admin = can('places.manage');
+        if (!$r->isDeletableBy((int) $_SESSION['user_id'], $admin)) {
+            flash('error', 'Une réservation en cours ne peut pas être supprimée : annulez-la d’abord.');
+            redirect('reservation_show', ['ref' => $r->getReference()]);
         }
-        return $date;
+        ReservationModel::supprimer($r->getId());
+        flash('success', 'Réservation supprimée.');
+        redirect($admin ? 'admin_reservations' : 'reservations');
+    }
+
+    public function scan(): void
+    {
+        AuthController::requireAuth();
+        $r = ReservationModel::findByRef((string) ($_GET['ref'] ?? ''));
+        if ($r === null) {
+            $this->abort(404, 'Cette réservation n’existe pas.');
+        }
+        if (!$this->canScan($r)) {
+            if ($r->getUserId() === (int) $_SESSION['user_id']) {
+                redirect('reservation_show', ['ref' => $r->getReference()]);
+            }
+            $this->abort(403, 'Seul le propriétaire du parking peut valider une arrivée.');
+        }
+        $this->render('front/reservations/scan', [
+            'title' => 'Valider une arrivée', 'currentPage' => can('places.manage') ? 'admin_places' : 'reservations',
+            'r' => $r, 'etat' => $r->getEtatArrivee(),
+        ], can('backoffice') ? 'admin' : 'front');
+    }
+
+    public function arrival(): void
+    {
+        AuthController::requireAuth();
+        $this->requirePost();
+        $this->requireCsrf();
+        $r = ReservationModel::findByRef((string) ($_POST['ref'] ?? ''));
+        if ($r === null) {
+            $this->abort(404, 'Cette réservation n’existe pas.');
+        }
+        if (!$this->canScan($r)) {
+            $this->abort(403, 'Seul le propriétaire du parking peut valider une arrivée.');
+        }
+        if (ReservationModel::validerArrivee($r->getId())) {
+            flash('success', 'Arrivée validée : le client peut entrer.');
+        } else {
+            flash('error', $r->getMessageRefus());
+        }
+        redirect('reservation_scan', ['ref' => $r->getReference()]);
+    }
+
+    public function check(): void
+    {
+        AuthController::requireAuth();
+        $this->requirePost();
+        $this->requireCsrf();
+        if (!can('places.publish') && !can('places.manage')) {
+            $this->abort(403, 'Seul le propriétaire du parking peut valider une arrivée.');
+        }
+        $ref = ReservationModel::referenceFromCode(is_string($_POST['code'] ?? null) ? $_POST['code'] : '');
+        $r = $ref !== null ? ReservationModel::findByRef($ref) : null;
+        if ($r === null || !$this->canScan($r)) {
+            flash('error', 'Code inconnu : vérifiez les 16 caractères du code sous le QR code du client.');
+            redirect(can('places.manage') ? 'admin_reservations' : 'reservations_recues');
+        }
+        redirect('reservation_scan', ['ref' => $r->getReference()]);
+    }
+
+    public function cancel(): void
+    {
+        AuthController::requireAuth();
+        $this->requirePost();
+        $this->requireCsrf();
+        $r = $this->loadAllowed((string) ($_POST['ref'] ?? ''));
+        ReservationModel::cancel($r->getId())
+            ? flash('success', 'Réservation annulée. La place est de nouveau disponible.')
+            : flash('error', 'Cette réservation ne peut plus être annulée.');
+        redirect('reservation_show', ['ref' => $r->getReference()]);
+    }
+
+    public function mine(): void
+    {
+        AuthController::requireAuth();
+        $this->render('front/reservations/mine', [
+            'title' => 'Mes réservations', 'currentPage' => 'reservations',
+            'reservations' => ReservationModel::forUser((int) $_SESSION['user_id']),
+            'me' => (int) $_SESSION['user_id'], 'isAdmin' => can('places.manage'),
+        ]);
+    }
+
+    public function received(): void
+    {
+        AuthController::requirePermission('places.publish');
+        $this->render('front/reservations/received', [
+            'title' => 'Réservations reçues', 'currentPage' => 'reservations', 'layout' => 'front', 'showOwner' => false,
+            'reservations' => ReservationModel::forOwner((int) $_SESSION['user_id']), 'me' => (int) $_SESSION['user_id'], 'isAdmin' => false,
+            'extraScripts' => ['js/places-forms.js'],
+        ]);
+    }
+
+    public function admin(): void
+    {
+        AuthController::requirePermission('places.manage');
+        $this->render('front/reservations/received', [
+            'title' => 'Réservations de parking', 'currentPage' => 'admin_places', 'layout' => 'admin', 'showOwner' => true,
+            'reservations' => ReservationModel::all(), 'me' => (int) $_SESSION['user_id'], 'isAdmin' => true,
+            'extraScripts' => ['js/places-forms.js'],
+        ], 'admin');
+    }
+
+    private function renderForm(PlaceModel $parking, array $slot, array $errors, array $old): void
+    {
+        $plan = null;
+        if ($parking->hasPlan() && $slot['debut'] !== null && !isset($slot['errors']['date'], $slot['errors']['heure'])) {
+            $plan = PlanModel::cells($parking, $slot['debut']->format('Y-m-d H:i:s'), $slot['fin']->format('Y-m-d H:i:s'));
+        }
+        $this->render('front/reservations/form', [
+            'title' => 'Réserver · ' . $parking->getNom(), 'currentPage' => 'home',
+            'parking' => $parking, 'slot' => $slot, 'plan' => $plan, 'errors' => $errors, 'old' => $old,
+            'durees' => ReservationModel::DUREES, 'times' => $this->timeChoices($slot['heure']),
+            'extraScripts' => ['js/places-forms.js', 'js/places-seats.js'],
+        ]);
+    }
+
+    private function timeChoices(string $selected): array
+    {
+        $times = [];
+        for ($h = 0; $h < 24; $h++) {
+            foreach (['00', '30'] as $m) {
+                $times[] = sprintf('%02d:%s', $h, $m);
+            }
+        }
+        if (!in_array($selected, $times, true) && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $selected)) {
+            $times[] = $selected;
+            sort($times);
+        }
+        return $times;
+    }
+
+    private function loadAllowed(string $ref): ReservationModel
+    {
+        $m = ReservationModel::findByRef($ref);
+        if ($m === null) {
+            $this->abort(404, 'Cette réservation n’existe pas.');
+        }
+        $me = (int) $_SESSION['user_id'];
+        if (!$m->isVisibleBy($me, can('places.manage'))) {
+            $this->abort(403, 'Cette réservation ne vous concerne pas.');
+        }
+        return $m;
+    }
+
+    private function canScan(ReservationModel $r): bool
+    {
+        return $r->isScannableBy((int) $_SESSION['user_id'], can('places.manage'));
+    }
+
+    private function absoluteUrl(string $action, array $params): string
+    {
+        $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        if (!preg_match('/^[A-Za-z0-9.\-]+(:\d{1,5})?$/', $host)) {
+            $host = 'localhost';
+        }
+        $dir = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? ''))), '/');
+        return ($https ? 'https' : 'http') . '://' . $host . $dir . '/' . url($action, $params);
+    }
+
+    private function parkingOr404(int $id): PlaceModel
+    {
+        $p = $id > 0 ? PlaceModel::find($id) : null;
+        if ($p === null) {
+            $this->abort(404, 'Ce parking n’existe pas.');
+        }
+        return $p;
     }
 }

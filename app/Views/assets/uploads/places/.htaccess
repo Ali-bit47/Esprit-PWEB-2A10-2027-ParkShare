@@ -1,4 +1,3 @@
-# Dossier des photos : jamais d'exécution de script, uniquement des images.
 Options -Indexes -ExecCGI
 <FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh)$">
     Require all denied
