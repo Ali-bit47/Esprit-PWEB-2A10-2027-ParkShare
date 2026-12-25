@@ -60,7 +60,7 @@ return [
     'admin_comment_delete'     => ['CommentController', 'adminDelete'],
 
 
-    'places'           => ['ModuleController', 'front', 'places'],
+    'places'              => ['PlaceController', 'index'],
     'mes_places'          => ['PlaceController', 'mine'],
     'place_create'        => ['PlaceController', 'create'],
     'place_edit'          => ['PlaceController', 'edit'],
@@ -78,10 +78,10 @@ return [
     'reservations_recues' => ['ReservationController', 'received'],
     'evenements'       => ['ModuleController', 'front', 'evenements'],
     'materiel'         => ['ModuleController', 'front', 'materiel'],
-    'reservations'     => ['ModuleController', 'front', 'reservations'],
+    'reservations'        => ['ReservationController', 'mine'],
     'signalement'      => ['ModuleController', 'front', 'entretiens'],
 
-    'admin_places'     => ['ModuleController', 'back', 'places'],
+    'admin_places'        => ['PlaceController', 'admin'],
     'admin_reservations'  => ['ReservationController', 'admin'],
     'admin_evenements' => ['ModuleController', 'back', 'evenements'],
     'admin_materiel'   => ['ModuleController', 'back', 'materiel'],
