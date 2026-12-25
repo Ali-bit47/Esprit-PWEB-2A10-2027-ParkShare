@@ -146,6 +146,12 @@ class ReservationModel
     public function getPlaceTypeLabel(): string { return PlaceSpot::TYPES[$this->placeType] ?? $this->placeType; }
     public function getPrixTotalFormate(): string { return PlaceModel::money($this->prixTotal); }
 
+    private static function normalizePhone(string $phone): string
+    {
+        $phone = preg_replace('/[\s.\-]/', '', trim($phone));
+        return preg_replace('/^(\+216|00216)/', '', $phone);
+    }
+
     private static function timestamp(string $datetime): int
     {
         return (new DateTimeImmutable($datetime, self::tz()))->getTimestamp();
@@ -222,7 +228,7 @@ class ReservationModel
         if ($email === '' || mb_strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Adresse email invalide (exemple : nom@domaine.tn).';
         }
-        $tel = UserModel::normalizePhone($v('telephone'));
+        $tel = self::normalizePhone($v('telephone'));
         if (!preg_match('/^[234579]\d{7}$/', $tel)) {
             $errors['telephone'] = 'Numéro tunisien invalide : 8 chiffres (exemple : 22 123 456).';
         }
