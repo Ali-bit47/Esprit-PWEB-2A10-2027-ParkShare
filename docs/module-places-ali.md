@@ -82,3 +82,10 @@ avec carte, et uniquement pour unpkg (Leaflet) et OpenStreetMap · toutes les va
 - Modèles : SQL, validation, règles métier, formatage des valeurs (prix, distance, URL de photo, libellés).
 - Contrôleurs : lecture de la requête, droits, CSRF, appel des modèles, choix de la vue et des données transmises (listes de durées, d'heures, de types).
 - Vues : affichage uniquement ; aucun appel statique à une classe modèle, aucun SQL.
+
+## Architecture MVC de tout le projet
+
+- Aucun SQL en dehors des modèles ; `UserModel` contient désormais l'accès à la table `users`, la validation et les règles métier des comptes.
+- Les contrôleurs ne contiennent ni SQL ni HTML.
+- Les vues n'appellent aucune classe modèle ni contrôleur et ne lisent aucune superglobale.
+- Aucun commentaire dans le code (PHP, JS, CSS, SQL).

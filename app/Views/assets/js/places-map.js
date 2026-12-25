@@ -140,18 +140,44 @@
     if (f) { f.value = value; f.dispatchEvent(new Event('input', { bubbles: true })); }
   };
   var token = 0;
+  var getJson = function (url) {
+    return fetch(url, { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.json(); });
+  };
+  var applyAddress = function (road, suburb, city) {
+    fill('adresse', road);
+    fill('quartier', suburb);
+    fill('ville', city);
+  };
+  var reverseNominatim = function (ll) {
+    return getJson('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=fr&lat='
+      + encodeURIComponent(ll.lat) + '&lon=' + encodeURIComponent(ll.lng)).then(function (data) {
+      var a = (data && data.address) || {};
+      return {
+        road: [a.house_number, a.road || a.pedestrian || a.footway].filter(Boolean).join(' ') || (data && data.name) || '',
+        suburb: a.suburb || a.neighbourhood || a.quarter || a.city_district || '',
+        city: a.city || a.town || a.village || a.municipality || a.state || ''
+      };
+    });
+  };
+  var reversePhoton = function (ll) {
+    return getJson('https://photon.komoot.io/reverse?lang=fr&lat=' + encodeURIComponent(ll.lat) + '&lon=' + encodeURIComponent(ll.lng)).then(function (data) {
+      var f = data && data.features && data.features[0];
+      var a = (f && f.properties) || {};
+      return {
+        road: [a.housenumber, a.street].filter(Boolean).join(' ') || a.name || '',
+        suburb: a.district || a.locality || '',
+        city: a.city || a.county || a.state || ''
+      };
+    });
+  };
   var reverse = function (ll) {
     var mine = ++token;
     say('Recherche de l’adresse…');
-    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=fr&lat='
-      + encodeURIComponent(ll.lat) + '&lon=' + encodeURIComponent(ll.lng), { headers: { 'Accept': 'application/json' } })
-      .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.json(); })
-      .then(function (data) {
+    reverseNominatim(ll).catch(function () { return reversePhoton(ll); })
+      .then(function (r) {
         if (mine !== token) { return; }
-        var a = (data && data.address) || {};
-        fill('adresse', [a.house_number, a.road || a.pedestrian || a.footway].filter(Boolean).join(' ') || (data && data.name) || '');
-        fill('quartier', a.suburb || a.neighbourhood || a.quarter || a.city_district || '');
-        fill('ville', a.city || a.town || a.village || a.municipality || a.state || '');
+        applyAddress(r.road, r.suburb, r.city);
         say('Adresse remplie depuis la carte. Vérifiez-la et corrigez-la si besoin.');
       })
       .catch(function () { if (mine === token) { say('Position enregistrée, mais l’adresse n’a pas pu être récupérée : saisissez-la à la main.', true); } });
@@ -170,16 +196,22 @@
     var q = input ? input.value.trim() : '';
     if (q.length < 3) { say('Tapez au moins 3 caractères pour rechercher une adresse.', true); return; }
     say('Recherche…');
-    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=tn&accept-language=fr&q=' + encodeURIComponent(q),
-      { headers: { 'Accept': 'application/json' } })
-      .then(function (r) { if (!r.ok) { throw new Error('http'); } return r.json(); })
-      .then(function (list) {
-        if (!list || !list.length) { say('Adresse introuvable en Tunisie. Essayez un autre nom ou cliquez sur la carte.', true); return; }
-        var ll = L.latLng(parseFloat(list[0].lat), parseFloat(list[0].lon));
+    var viaNominatim = getJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=tn&accept-language=fr&q=' + encodeURIComponent(q))
+      .then(function (list) { return list && list.length ? L.latLng(parseFloat(list[0].lat), parseFloat(list[0].lon)) : null; });
+    var viaPhoton = function () {
+      return getJson('https://photon.komoot.io/api/?lang=fr&limit=1&bbox=7.5,30.2,11.6,37.6&q=' + encodeURIComponent(q))
+        .then(function (data) {
+          var f = data && data.features && data.features[0];
+          return f ? L.latLng(f.geometry.coordinates[1], f.geometry.coordinates[0]) : null;
+        });
+    };
+    viaNominatim.catch(viaPhoton)
+      .then(function (ll) {
+        if (!ll) { say('Adresse introuvable en Tunisie. Essayez un autre nom ou cliquez sur la carte.', true); return; }
         pmap.setView(ll, 17);
         pick(ll);
       })
-      .catch(function () { say('Recherche indisponible pour le moment. Cliquez directement sur la carte.', true); });
+      .catch(function () { say('Recherche indisponible (service de recherche injoignable). Cliquez directement sur la carte.', true); });
   };
   if (btn) { btn.addEventListener('click', search); }
   if (input) { input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } }); }

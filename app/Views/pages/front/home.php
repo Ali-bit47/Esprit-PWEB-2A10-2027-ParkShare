@@ -1,17 +1,9 @@
 <?php
-/**
- * pages/front/home.php — accueil du Front Office, version allégée :
- * 1. recherche + carte  2. trois places recommandées  3. deux appels à l'action.
- * Les places affichées sont des données de démonstration (module Places à brancher).
- */
+
 $me = current_user();
-$places = [
-    ['Résidence Les Jardins du Lac', 'Les Berges du Lac 1', '350 m', '4,8', '2,5', ['zap' => 'Borne de recharge', 'camera' => 'Caméra'], true],
-    ['Parking Centre Urbain Nord', 'Centre Urbain Nord', '1,2 km', '4,6', '3', ['shield' => 'Gardé', 'lock' => 'Barrière auto.'], false],
-    ['Garage privé Ennasr 2', 'Ennasr', '2,4 km', '4,9', '2', ['key' => 'Garage fermé', 'calendar' => 'Au mois'], false],
-];
+$typeIcon = static fn (PlaceModel $p): string => $p->isGarde() ? 'shield' : 'lock';
 ?>
-<!-- 1. Recherche + carte -->
+
 <section class="wrap home-hero">
     <div class="home-intro">
         <span class="eyebrow"><?= icon('map-pin', 14) ?> Smart Parking · Grand Tunis</span>
@@ -47,63 +39,55 @@ $places = [
         </form>
 
         <ul class="trust">
-            <li><b>312</b> places actives</li>
-            <li><b>4,7/5</b> note moyenne</li>
-            <li><b>2 DT</b> l’heure en moyenne</li>
+            <li><b><?= (int) $home['places'] ?></b> places actives</li>
+            <li><b><?= (int) $home['parkings'] ?></b> parking<?= $home['parkings'] > 1 ? 's' : '' ?></li>
+            <li><b><?= e($home['prix_moyen_fmt']) ?></b> l’heure en moyenne</li>
         </ul>
     </div>
 
-    <!-- Carte stylisée : à remplacer par Leaflet + OpenStreetMap (module Places) -->
-    <div class="map" aria-label="Carte des places disponibles">
-        <svg viewBox="0 0 536 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <path d="M260 350 C300 270 400 240 546 250 L546 350Z" fill="#CFE3EE"/>
-            <g stroke="#fff" stroke-linecap="round" fill="none"><path d="M-10 80 L546 50" stroke-width="12"/><path d="M-10 196 L546 170" stroke-width="16"/><path d="M120 -10 L150 350" stroke-width="12"/><path d="M340 -10 L360 260" stroke-width="16"/><path d="M230 -10 L250 350" stroke-width="7"/></g>
-            <g fill="#DDE7D6"><rect x="160" y="96" width="60" height="64" rx="8"/><rect x="380" y="70" width="74" height="70" rx="8"/></g>
-        </svg>
-        <span class="lab" style="left:5%;top:6%">CENTRE URBAIN NORD</span>
-        <span class="lab" style="left:62%;top:88%">LAC DE TUNIS</span>
-        <div class="me" style="left:63%;top:52%"></div>
-        <span class="pin s" style="left:70%;top:36%">2,5 DT</span>
-        <span class="pin" style="left:24%;top:12%">3 DT</span>
-        <span class="pin" style="left:8%;top:44%">2 DT</span>
-        <span class="pin" style="left:30%;top:68%">3,5 DT</span>
-        <div class="mapinfo"><b>6 places</b> libres à moins de 2 km</div>
-    </div>
+    <link rel="stylesheet" href="<?= asset('css/places.css') ?>">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <div class="map pl-home-map" id="pl-home-map" aria-label="Carte des parkings disponibles"
+         data-markers="<?= e(json_encode($home['markers'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"
+         data-empty="Aucun parking n’a encore de position sur la carte."></div>
+    <script src="<?= asset('js/places-home-map.js') ?>"></script>
 </section>
 
-<!-- 2. Places recommandées -->
 <section class="wrap home-section">
     <div class="section-head">
         <h2>Recommandé près de vous <span class="ia">IA</span></h2>
         <a href="<?= url('places') ?>">Voir toutes les places <?= icon('arrow-right', 14) ?></a>
     </div>
     <div class="place-grid">
-        <?php foreach ($places as [$name, $zone, $dist, $note, $prix, $tags, $best]): ?>
-            <article class="place <?= $best ? 'best' : '' ?>">
-                <?php if ($best): ?><span class="best-tag">Meilleur prix proche</span><?php endif; ?>
+        <?php if (!$home['top']): ?>
+            <p class="sub">Aucun parking publié pour le moment.</p>
+        <?php endif; ?>
+        <?php foreach ($home['top'] as $i => $p): ?>
+            <article class="place <?= $i === 0 ? 'best' : '' ?>">
+                <?php if ($i === 0): ?><span class="best-tag">Meilleur prix</span><?php endif; ?>
                 <div class="place-head">
                     <span class="th"><?= icon('parking', 22) ?></span>
                     <div>
-                        <h3><?= e($name) ?></h3>
-                        <p><?= icon('map-pin', 12) ?> <?= e($zone) ?> · <?= e($dist) ?></p>
+                        <h3><?= e($p->getNom()) ?></h3>
+                        <p><?= icon('map-pin', 12) ?> <?= e($p->getQuartier() !== '' ? $p->getQuartier() : $p->getVille()) ?></p>
                     </div>
                 </div>
                 <div class="tags">
-                    <span class="tag"><?= icon('star', 12) ?> <?= e($note) ?></span>
-                    <?php foreach ($tags as $ic => $label): ?>
-                        <span class="tag eq"><?= icon($ic, 12) ?> <?= e($label) ?></span>
-                    <?php endforeach; ?>
+                    <span class="tag"><?= e($p->getPlacesLibres()) ?> place<?= $p->getPlacesLibres() > 1 ? 's' : '' ?></span>
+                    <span class="tag eq"><?= icon($typeIcon($p), 12) ?> <?= e($p->isGarde() ? 'Gardé' : $p->getTypeLabel()) ?></span>
                 </div>
                 <div class="place-foot">
-                    <span class="price"><b><?= e($prix) ?> DT</b> / heure</span>
-                    <a class="btn btn-dark btn-sm" href="<?= url('places') ?>"><?= icon('check', 14) ?> Réserver</a>
+                    <span class="price"><b><?= e($p->getPrixMinFormate()) ?></b> / heure</span>
+                    <a class="btn btn-dark btn-sm" href="<?= url('reservation_new', ['id' => $p->getId()]) ?>"><?= icon('check', 14) ?> Réserver</a>
                 </div>
             </article>
         <?php endforeach; ?>
     </div>
 </section>
 
-<!-- 3. Appels à l'action -->
 <section class="wrap home-section">
     <div class="cta-grid">
         <div class="cta dark">
@@ -112,7 +96,7 @@ $places = [
                 <h3>Vous avez une place libre ?</h3>
                 <p>Louez-la aux heures où vous ne l’utilisez pas et gagnez des dinars.</p>
             </div>
-            <a class="btn btn-primary" href="<?= url($me ? 'places' : 'register') ?>"><?= icon('plus') ?> Louer ma place</a>
+            <a class="btn btn-primary" href="<?= url(!$me ? 'register' : (can('places.publish') || can('places.manage') ? 'place_create' : 'profile')) ?>"><?= icon('plus') ?> Louer ma place</a>
         </div>
         <div class="cta light">
             <span class="cta-icon"><?= icon('calendar', 22) ?></span>

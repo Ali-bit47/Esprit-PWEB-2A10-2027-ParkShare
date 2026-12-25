@@ -16,6 +16,9 @@ $me = current_user();
             <a class="<?= isActive('evenements', $currentPage) ?>" href="<?= url('evenements') ?>">Événements</a>
             <a class="<?= isActive('forum', $currentPage) ?>" href="<?= url('forum') ?>">Forum</a>
             <a class="<?= isActive('materiel', $currentPage) ?>" href="<?= url('materiel') ?>">Matériel</a>
+            <?php if ($me && can('places.publish')): ?>
+                <a class="<?= isActive(['mes_places', 'place_create', 'place_edit', 'place_plan'], $currentPage) ?>" href="<?= url('mes_places') ?>">Mes parkings</a>
+            <?php endif; ?>
             <?php if ($me): ?>
                 <a class="<?= isActive('reservations', $currentPage) ?>" href="<?= url('reservations') ?>">Mes réservations</a>
             <?php endif; ?>
@@ -28,7 +31,8 @@ $me = current_user();
                 <?php endif; ?>
                 <a class="user-chip <?= isActive(['profile', 'profile_edit', 'password'], $currentPage) ?>" href="<?= url('profile') ?>">
                     <span class="avatar"><?= e(initials($me['prenom'], $me['nom'])) ?></span>
-                    <?= e($me['prenom']) ?>
+                    <span class="user-name"><?= e($me['prenom']) ?></span>
+                    <span class="badge badge-<?= e($me['role']) ?> user-role"><?= e(role_label($me['role'])) ?></span>
                 </a>
                 <form class="inline" method="POST" action="<?= url('logout') ?>">
                     <?= csrf_field() ?>
