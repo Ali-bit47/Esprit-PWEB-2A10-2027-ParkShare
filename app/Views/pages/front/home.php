@@ -106,5 +106,13 @@ $typeIcon = static fn (PlaceModel $p): string => $p->isGarde() ? 'shield' : 'loc
             </div>
             <a class="btn" href="<?= url('evenements') ?>"><?= icon('arrow-right') ?> Voir les événements</a>
         </div>
+        <div class="cta light">
+            <span class="cta-icon"><?= icon('tag', 22) ?></span>
+            <div>
+                <h3>Nos services partenaires</h3>
+                <p>Découvrez les services proposés par les prestataires ParkShare.</p>
+            </div>
+            <a class="btn" href="<?= url('services') ?>"><?= icon('arrow-right') ?> Voir les services</a>
+        </div>
     </div>
 </section>
