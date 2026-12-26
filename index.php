@@ -52,7 +52,7 @@ require_once __DIR__ . '/app/helpers.php';
 
 // Chargement automatique des classes : app/Controllers/X.php ou app/Models/X.php
 spl_autoload_register(function (string $class): void {
-    foreach (['Controllers', 'Models'] as $folder) {
+    foreach (['Controllers', 'Models', 'Services'] as $folder) {
         $file = __DIR__ . '/app/' . $folder . '/' . $class . '.php';
         if (is_file($file)) {
             require_once $file;
