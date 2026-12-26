@@ -10,3 +10,5 @@ Thumbs.db
 
 /uploads/forum/*
 !/uploads/forum/.htaccess
+/uploads/materiel/*
+!/uploads/materiel/.htaccess

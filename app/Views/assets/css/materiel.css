@@ -1,0 +1,80 @@
+/* Module Matériel : styles propres au module (les couleurs viennent de base.css) */
+:root { --brand:var(--coral); --crumb:var(--coral-dark); }
+.center { text-align:center; }
+
+.fo-head { margin-bottom:18px; } .fo-head p { color:var(--muted); margin:.3em 0 0; }
+.fo-filters { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; } .fo-filters .grow { flex:1; min-width:220px; } .fo-filters .select { width:auto; min-width:200px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+.card-eq { background:#fff; border-radius:18px; padding:18px; display:flex; flex-direction:column; gap:6px; box-shadow:0 1px 2px rgba(38,50,59,.04); }
+.card-eq-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.eq-cat { font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--crumb); font-weight:700; }
+.card-eq p { margin:0; flex:1; }
+.card-eq-foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:.9rem; }
+.card-eq-foot span { display:inline-flex; align-items:center; gap:6px; color:var(--muted); }
+
+/* ===== Images du matériel ===== */
+.cell-thumb { display:flex; align-items:center; gap:12px; }
+.thumb { width:44px; height:44px; border-radius:10px; object-fit:cover; flex-shrink:0; background:#eeeae4; }
+.thumb-empty { display:inline-flex; align-items:center; justify-content:center; color:#9aa3a9; }
+.show-img { width:100%; max-height:220px; object-fit:cover; border-radius:14px; margin-bottom:12px; }
+a.card-eq { color:inherit; padding:0; overflow:hidden; transition:transform .15s, box-shadow .15s; }
+a.card-eq:hover { transform:translateY(-3px); box-shadow:0 10px 24px rgba(38,50,59,.12); }
+.eq-img { height:170px; background:#eeeae4; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.eq-img img { width:100%; height:100%; object-fit:cover; }
+.eq-img-empty { display:flex; flex-direction:column; align-items:center; gap:6px; color:#9aa3a9; }
+.card-eq-body { padding:16px 18px 18px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.detail { display:grid; grid-template-columns:1.2fr 1fr; gap:20px; align-items:start; }
+.detail-img { background:#eeeae4; border-radius:20px; min-height:320px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.detail-img img { width:100%; height:100%; max-height:480px; object-fit:cover; }
+.detail-info h1 { margin:.2em 0; }
+@media (max-width: 900px) { .detail { grid-template-columns:1fr; } }
+
+[hidden] { display:none !important; }
+
+/* ===== Zone d'envoi d'image ===== */
+.uploader { position:relative; }
+.uploader-input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+.dropzone { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:26px 16px; border:2px dashed #d9cfc3; border-radius:16px; background:#fbf9f6; cursor:pointer; transition:border-color .15s, background .15s; }
+.dropzone:hover, .dropzone.drag { border-color:var(--brand); background:#fff4ee; }
+.uploader-input:focus-visible + .dropzone { border-color:var(--brand); box-shadow:0 0 0 3px rgba(234,101,64,.18); }
+.dropzone.is-invalid { border-color:#d6432f; background:#fff8f6; }
+.dz-ico { width:46px; height:46px; border-radius:50%; background:#fde9df; color:var(--brand); display:flex; align-items:center; justify-content:center; }
+.dz-title b { color:var(--crumb); }
+.dz-hint { font-size:.82rem; color:var(--muted); }
+.dz-preview { display:flex; align-items:center; gap:14px; padding:12px; border:1px solid var(--line); border-radius:16px; background:#fff; flex-wrap:wrap; }
+.dz-preview img { width:96px; height:72px; object-fit:cover; border-radius:12px; background:#eeeae4; flex-shrink:0; }
+.dz-meta { flex:1; min-width:140px; display:flex; flex-direction:column; }
+.dz-meta b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dz-actions { display:flex; gap:8px; }
+.dz-note { margin:10px 0 0; font-size:.85rem; color:#c2410c; }
+
+/* ===== Calendrier du champ date ===== */
+.date-wrap { position:relative; }
+.date-wrap .input { padding-right:48px; }
+.date-btn { position:absolute; right:6px; top:6px; width:34px; height:34px; border:0; border-radius:10px; background:transparent; color:var(--muted); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.date-btn:hover, .date-btn[aria-expanded="true"] { background:#fde9df; color:var(--brand); }
+.cal { position:absolute; top:calc(100% + 8px); left:0; z-index:40; width:304px; max-width:calc(100vw - 32px); background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px; box-shadow:0 16px 40px rgba(38,50,59,.22); }
+.cal-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:10px; }
+.cal-nav { width:32px; height:32px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+.cal-nav:hover:not(:disabled) { background:#fde9df; border-color:var(--brand); color:var(--brand); }
+.cal-nav:disabled { opacity:.35; cursor:not-allowed; }
+.cal-sel { display:flex; gap:6px; flex:1; justify-content:center; }
+.cal-sel select { border:1px solid var(--line); border-radius:10px; padding:6px 6px; font:inherit; font-weight:600; font-size:.88rem; background:#fff; color:var(--ink); cursor:pointer; }
+.cal-sel select:focus { outline:none; border-color:var(--brand); }
+.cal-week, .cal-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; text-align:center; }
+.cal-week span { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding:4px 0; }
+.cal-day { aspect-ratio:1; border:0; border-radius:10px; background:transparent; font:inherit; font-weight:500; color:var(--ink); cursor:pointer; }
+.cal-day:hover:not(:disabled) { background:#fde9df; color:var(--crumb); }
+.cal-day.outside { color:#b4bbc0; }
+.cal-day.today { box-shadow:inset 0 0 0 1.5px var(--brand); }
+.cal-day.selected, .cal-day.selected:hover { background:var(--brand); color:#fff; font-weight:700; }
+.cal-day:disabled { color:#d2d6d9; cursor:not-allowed; }
+.cal-foot { display:flex; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+.cal-link { border:0; background:none; font:inherit; font-weight:600; font-size:.88rem; color:var(--crumb); cursor:pointer; padding:4px 6px; border-radius:8px; }
+.cal-link:hover { background:#fde9df; } .cal-link-muted { color:var(--muted); }
+
+/* ===== Front Office : marges de page et champ de recherche ===== */
+.mat-page { max-width:1180px; margin:0 auto; padding:30px 24px 48px; }
+.fo-filters .search-input { position:relative; }
+.fo-filters .search-input .ic { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); }
+.fo-filters .search-input .input { width:100%; padding-left:40px; }

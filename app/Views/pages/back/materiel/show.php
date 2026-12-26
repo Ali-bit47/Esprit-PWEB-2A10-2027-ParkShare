@@ -1,30 +1,54 @@
+<link rel="stylesheet" href="<?= asset('css/materiel.css') ?>">
 <?php
-$stateLabels = ['en_service' => 'En service', 'en_panne' => 'En panne', 'hors_service' => 'Hors service'];
+/**
+ * pages/back/materiel/show.php — fiche détaillée d'un matériel.
+ * Attend : $item (MaterielModel)
+ */
 ?>
 <div class="top">
     <div>
-        <div class="crumb"><a href="<?= url('admin') ?>">Tableau de bord</a> / <a href="<?= url('materiel') ?>">Matériel</a> / Fiche</div>
-        <h1><?= e($material->getNom()) ?></h1>
-        <p>Référence <?= e($material->getReference()) ?></p>
+        <div class="crumb"><a href="<?= url('admin') ?>">Tableau de bord</a> / <a href="<?= url('admin_materiel') ?>">Matériel</a> / Fiche</div>
+        <h1><?= e($item->getNom()) ?></h1>
+        <p>Référence <?= e($item->getReference()) ?> · ajouté le <?= e(format_date($item->getCreatedAt(), true)) ?></p>
     </div>
-    <div class="top-actions">
-        <a class="btn" href="<?= url('materiel_edit', ['id' => $material->getId()]) ?>"><?= icon('edit') ?> Modifier</a>
-        <a class="btn" href="<?= url('materiel') ?>"><?= icon('arrow-left') ?> Retour au matériel</a>
-    </div>
+    <a class="btn" href="<?= url('admin_materiel') ?>"><?= icon('arrow-left') ?> Retour à la liste</a>
 </div>
 
-<div class="p">
-    <div class="z"><span>Catégorie</span><a href="<?= url('categorie_materiel_show', ['id' => $material->getCategorieId()]) ?>"><?= e($material->getCategorieNom()) ?></a></div>
-    <div class="z"><span>Quantité</span><b><?= $material->getQuantite() ?></b></div>
-    <div class="z"><span>État</span><span class="badge badge-<?= e($material->getEtat()) ?>"><?= e($stateLabels[$material->getEtat()] ?? $material->getEtat()) ?></span></div>
-    <div class="z"><span>Emplacement</span><span><?= e($material->getEmplacement() ?: '—') ?></span></div>
-    <div class="z"><span>Ajouté le</span><span><?= e(format_date($material->getCreatedAt(), true)) ?></span></div>
-    <div class="z"><span>Dernière modification</span><span><?= e(format_date($material->getUpdatedAt(), true)) ?></span></div>
-    <div class="section-title">Description</div>
-    <p><?= nl2br(e($material->getDescription() ?: 'Aucune description.')) ?></p>
-    <form class="inline js-confirm" method="POST" action="<?= url('materiel_delete') ?>" data-confirm="Supprimer <?= e($material->getNom()) ?> ?" data-confirm-label="Supprimer" data-danger="1">
-        <?= csrf_field() ?>
-        <input type="hidden" name="id" value="<?= $material->getId() ?>">
-        <button type="submit" class="btn btn-danger"><?= icon('trash') ?> Supprimer</button>
-    </form>
+<div class="two">
+    <div class="p">
+        <h2>Informations</h2>
+        <dl class="dl">
+            <dt>Référence</dt><dd><?= e($item->getReference()) ?></dd>
+            <dt>Nom</dt><dd><?= e($item->getNom()) ?></dd>
+            <dt>Catégorie</dt><dd><a class="btn-link" href="<?= url('admin_materiel', ['categorie' => $item->getCategorieId()]) ?>"><?= e($item->getCategorieNom()) ?></a></dd>
+            <dt>État</dt><dd><span class="badge <?= e($item->getEtatBadge()) ?>"><?= e($item->getEtatLabel()) ?></span></dd>
+            <dt>Quantité</dt><dd><?= $item->getQuantite() ?></dd>
+            <dt>Prix unitaire</dt><dd><?= $item->getPrixUnitaire() !== null ? e(number_format((float) $item->getPrixUnitaire(), 3, ',', ' ')) . ' TND' : '—' ?></dd>
+            <dt>Emplacement</dt><dd><?= e($item->getEmplacement() ?: '—') ?></dd>
+            <dt>Date d’acquisition</dt><dd><?= e(format_date($item->getDateAcquisition())) ?></dd>
+            <dt>Description</dt><dd><?= e($item->getDescription() ?: '—') ?></dd>
+        </dl>
+    </div>
+
+    <div>
+        <div class="p idcard">
+            <?php if ($item->getImageUrl()): ?>
+                <img class="show-img" src="<?= e($item->getImageUrl()) ?>" alt="<?= e($item->getNom()) ?>">
+            <?php else: ?>
+                <div class="avatar"><?= icon('box', 24) ?></div>
+            <?php endif; ?>
+            <h2><?= e($item->getNom()) ?></h2>
+            <div class="muted"><?= e($item->getCategorieNom()) ?></div>
+            <div class="badges"><span class="badge <?= e($item->getEtatBadge()) ?>"><?= e($item->getEtatLabel()) ?></span></div>
+            <div class="stack">
+                <a class="btn btn-primary btn-block" href="<?= url('materiel_edit', ['id' => $item->getId()]) ?>"><?= icon('edit') ?> Modifier</a>
+                <form class="js-confirm" method="POST" action="<?= url('materiel_delete') ?>"
+                      data-confirm="Supprimer définitivement « <?= e($item->getNom()) ?> » ?" data-confirm-label="Supprimer" data-danger="1">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="id" value="<?= $item->getId() ?>">
+                    <button type="submit" class="btn btn-danger btn-block"><?= icon('trash') ?> Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>

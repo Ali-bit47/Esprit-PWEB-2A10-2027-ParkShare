@@ -34,7 +34,7 @@ Projet Technologies Web 2A · 2026-2027 · PHP natif, architecture **MVC**, MySQ
 | Gestion du forum et des publications | Forum – Publication | ✅ Intégré (Suivi 2 : CRUD + règles métier) |
 | Gestion de l’entretien du matériel | Entretien – Traitement | Page d’attente |
 | Gestion des événements et des réservations | Evenement – ReservationEvenement | Page d’attente |
-| Gestion des catégories de matériel | CategorieMateriel – Materiel | Page d’attente |
+| Gestion des catégories de matériel | CategorieMateriel – Materiel | Intégré (`database/materiel.sql`) |
 
 ### Module Gestion des utilisateurs
 

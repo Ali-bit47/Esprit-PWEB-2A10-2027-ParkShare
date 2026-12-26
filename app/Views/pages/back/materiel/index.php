@@ -1,39 +1,51 @@
+<link rel="stylesheet" href="<?= asset('css/materiel.css') ?>">
 <?php
-$query = array_filter($filters, fn($value) => $value !== '' && $value !== 0);
-$stateLabels = ['en_service' => 'En service', 'en_panne' => 'En panne', 'hors_service' => 'Hors service'];
+/**
+ * pages/back/materiel/index.php — liste du matériel avec RECHERCHE DYNAMIQUE.
+ * Attend : $items, $filters, $total, $page, $pages, $stats, $categories
+ * Les résultats sont dans _results.php : même vue au premier affichage et pour la recherche
+ * dynamique (index.php?action=admin_materiel&partial=1), voir assets/js/materiel.js.
+ */
+$tab = 'materiel';
 ?>
 <div class="top">
     <div>
         <div class="crumb"><a href="<?= url('admin') ?>">Tableau de bord</a> / Matériel</div>
-        <h1>Gestion du matériel</h1>
-        <p><?= $stats['total'] ?> équipement(s) · <?= $stats['en_panne'] ?> en panne</p>
+        <h1>Matériel</h1>
+        <p><?= (int) $stats['total'] ?> équipement(s) · <?= (int) $stats['quantite'] ?> unité(s) au total</p>
     </div>
     <div class="top-actions">
-        <a class="btn" href="<?= url('categories_materiel') ?>"><?= icon('box') ?> Catégories</a>
         <a class="btn btn-primary" href="<?= url('materiel_create') ?>"><?= icon('plus') ?> Ajouter du matériel</a>
     </div>
 </div>
 
+<?php require __DIR__ . '/_tabs.php'; ?>
+
 <div class="chips-stats">
-    <span class="active">Tous <b><?= $stats['total'] ?></b></span>
-    <span>En service <b><?= $stats['en_service'] ?></b></span>
-    <span>En panne <b><?= $stats['en_panne'] ?></b></span>
-    <span>Hors service <b><?= $stats['hors_service'] ?></b></span>
+    <button type="button" class="js-etat-chip <?= $filters['etat'] === '' ? 'active' : '' ?>" data-etat="">Tous <b><?= (int) $stats['total'] ?></b></button>
+    <?php foreach (MaterielModel::ETATS as $key => $label): ?>
+        <button type="button" class="js-etat-chip <?= $filters['etat'] === $key ? 'active' : '' ?>" data-etat="<?= e($key) ?>"><?= e($label) ?> <b><?= (int) $stats[$key] ?></b></button>
+    <?php endforeach; ?>
 </div>
 
 <div class="p">
-    <form class="toolbar" method="GET" action="index.php" autocomplete="off">
-        <input type="hidden" name="action" value="materiel">
+    <!-- Sans JavaScript, la touche Entrée envoie ce formulaire normalement (GET) -->
+    <form class="toolbar" id="form-materiel-filters" method="GET" action="index.php" autocomplete="off" data-results="materiel-results">
+        <input type="hidden" name="action" value="admin_materiel">
         <div class="field grow">
             <label for="q">Recherche</label>
-            <input class="input" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Référence, nom, catégorie, emplacement">
+            <div class="search-input">
+                <?= icon('search') ?>
+                <input class="input" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Nom, référence, emplacement, catégorie…">
+            </div>
+            <small class="field-error" data-for="q"></small>
         </div>
         <div class="field">
             <label for="f-categorie">Catégorie</label>
-            <select class="select" id="f-categorie" name="categorie_id">
+            <select class="select" id="f-categorie" name="categorie">
                 <option value="">Toutes</option>
-                <?php foreach ($categories as $category): ?>
-                    <option value="<?= (int) $category['id'] ?>" <?= $filters['categorie_id'] === (int) $category['id'] ? 'selected' : '' ?>><?= e($category['nom']) ?></option>
+                <?php foreach ($categories as $c): ?>
+                    <option value="<?= (int) $c['id'] ?>" <?= $filters['categorie'] === (string) $c['id'] ? 'selected' : '' ?>><?= e($c['nom']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -41,43 +53,23 @@ $stateLabels = ['en_service' => 'En service', 'en_panne' => 'En panne', 'hors_se
             <label for="f-etat">État</label>
             <select class="select" id="f-etat" name="etat">
                 <option value="">Tous</option>
-                <?php foreach ($stateLabels as $state => $label): ?>
-                    <option value="<?= e($state) ?>" <?= $filters['etat'] === $state ? 'selected' : '' ?>><?= e($label) ?></option>
+                <?php foreach (MaterielModel::ETATS as $key => $label): ?>
+                    <option value="<?= e($key) ?>" <?= $filters['etat'] === $key ? 'selected' : '' ?>><?= e($label) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
-        <button type="submit" class="btn"><?= icon('search') ?> Filtrer</button>
-        <?php if ($query): ?><a class="btn btn-icon" href="<?= url('materiel') ?>" title="Réinitialiser" aria-label="Réinitialiser les filtres"><?= icon('reset') ?></a><?php endif; ?>
+        <div class="field">
+            <label for="f-sort">Trier par</label>
+            <select class="select" id="f-sort" name="sort">
+                <?php foreach (['recent' => 'Plus récents', 'ancien' => 'Plus anciens', 'nom' => 'Nom (A→Z)', 'reference' => 'Référence', 'quantite' => 'Quantité', 'etat' => 'État'] as $k => $label): ?>
+                    <option value="<?= $k ?>" <?= $filters['sort'] === $k ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button type="reset" class="btn btn-icon js-reset" title="Réinitialiser" aria-label="Réinitialiser les filtres"><?= icon('reset') ?></button>
     </form>
 
-    <div class="table-wrap">
-        <table class="data">
-            <thead><tr><th>Équipement</th><th>Catégorie</th><th>Quantité</th><th>État</th><th>Emplacement</th><th></th></tr></thead>
-            <tbody>
-            <?php if (!$materials): ?>
-                <tr><td colspan="6" class="empty"><?= icon('box', 20) ?><br>Aucun matériel ne correspond aux filtres.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($materials as $material): ?>
-                <tr>
-                    <td><a href="<?= url('materiel_show', ['id' => $material->getId()]) ?>"><b><?= e($material->getNom()) ?></b></a><br><small class="muted"><?= e($material->getReference()) ?></small></td>
-                    <td><?= e($material->getCategorieNom()) ?></td>
-                    <td><?= $material->getQuantite() ?></td>
-                    <td><span class="badge badge-<?= e($material->getEtat()) ?>"><?= e($stateLabels[$material->getEtat()] ?? $material->getEtat()) ?></span></td>
-                    <td><?= e($material->getEmplacement() ?: '—') ?></td>
-                    <td>
-                        <div class="actions">
-                            <a class="btn btn-icon" href="<?= url('materiel_show', ['id' => $material->getId()]) ?>" title="Voir la fiche" aria-label="Voir <?= e($material->getNom()) ?>"><?= icon('eye') ?></a>
-                            <a class="btn btn-icon" href="<?= url('materiel_edit', ['id' => $material->getId()]) ?>" title="Modifier" aria-label="Modifier <?= e($material->getNom()) ?>"><?= icon('edit') ?></a>
-                            <form class="inline js-confirm" method="POST" action="<?= url('materiel_delete') ?>" data-confirm="Supprimer <?= e($material->getNom()) ?> ?" data-confirm-label="Supprimer" data-danger="1">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= $material->getId() ?>">
-                                <button type="submit" class="btn btn-icon btn-danger" title="Supprimer" aria-label="Supprimer <?= e($material->getNom()) ?>"><?= icon('trash') ?></button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+    <div id="materiel-results" aria-live="polite">
+        <?php require __DIR__ . '/_results.php'; ?>
     </div>
 </div>

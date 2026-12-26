@@ -1,126 +1,108 @@
 <?php
-/**
- * app/Controllers/CategorieMaterielController.php
- * Back Office : gestion des catégories d'équipement.
- */
-
 class CategorieMaterielController extends Controller
 {
     protected string $page = 'admin_materiel';
+
+    private const PER_PAGE = 10;
+
+    private const SORTS = [
+        'nom'    => 'c.nom ASC',
+        'recent' => 'c.created_at DESC, c.id DESC',
+        'nb'     => 'nb_materiel DESC, c.nom ASC',
+    ];
 
     public function index(): void
     {
         AuthController::requirePermission('materiel.manage');
 
-        $stmt = $this->db->query(
-            'SELECT c.*, COUNT(m.id) AS materiel_count
-             FROM categories_materiel c
-             LEFT JOIN materiel m ON m.categorie_id = c.id
-             GROUP BY c.id
-             ORDER BY c.nom ASC'
-        );
-        $categories = array_map(fn(array $row) => CategorieMaterielModel::fromArray($row), $stmt->fetchAll());
+        $filters = $this->readFilters($_GET);
+        $total   = $this->count($filters);
+        $pages   = max(1, (int) ceil($total / self::PER_PAGE));
+        $page    = min(max(1, (int) ($_GET['page'] ?? 1)), $pages);
 
-        $this->render('back/materiel/categories/index', [
-            'title' => 'Catégories de matériel',
-            'categories' => $categories,
-        ], 'admin');
+        $data = [
+            'title'        => 'Catégories de matériel',
+            'currentPage'  => 'admin_materiel',
+            'categories'   => $this->find($filters, self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'filters'      => $filters,
+            'total'        => $total,
+            'page'         => $page,
+            'pages'        => $pages,
+            'extraScripts' => ['js/materiel.js'],
+        ];
+
+        if (($_GET['partial'] ?? '') === '1') {
+            $this->partial('back/materiel/categories/_results', $data);
+            return;
+        }
+
+        $data['totalMateriel'] = (int) $this->db->query('SELECT COUNT(*) FROM materiel')->fetchColumn();
+        $this->render('back/materiel/categories/index', $data, 'admin');
     }
 
     public function create(): void
     {
         AuthController::requirePermission('materiel.manage');
+
         $errors = [];
-        $old = ['nom' => '', 'description' => ''];
+        $old = [];
 
         if ($this->isPost()) {
-            $this->requirePost();
             $this->requireCsrf();
             $old = $this->keepOld($_POST);
-            [$errors, $data] = $this->validate($old);
+            [$errors, $data] = $this->validate($_POST, null);
 
-            if (!$errors) {
+            if (empty($errors)) {
+                $cat = new CategorieMaterielModel();
+                $this->fill($cat, $data);
                 try {
                     $stmt = $this->db->prepare('INSERT INTO categories_materiel (nom, description) VALUES (:nom, :description)');
-                    $stmt->execute($data);
-                    flash('success', 'La catégorie a été créée.');
-                    redirect('categories_materiel');
-                } catch (PDOException $exception) {
-                    if ($exception->getCode() === '23000') {
-                        $errors['nom'] = 'Cette catégorie existe déjà.';
-                    } else {
-                        throw $exception;
-                    }
+                    $stmt->execute(['nom' => $cat->getNom(), 'description' => $cat->getDescription()]);
+                    flash('success', 'La catégorie « ' . $cat->getNom() . ' » a été créée.');
+                    redirect('admin_categories');
+                } catch (PDOException $e) {
+                    $errors = $this->sqlErrors($e);
                 }
             }
         }
 
         $this->render('back/materiel/categories/form', [
-            'title' => 'Ajouter une catégorie',
-            'mode' => 'create',
-            'category' => null,
-            'old' => $old,
-            'errors' => $errors,
-        ], 'admin');
-    }
-
-    public function show(): void
-    {
-        AuthController::requirePermission('materiel.manage');
-        $category = $this->findOr404();
-        $stmt = $this->db->prepare(
-            'SELECT m.*, c.nom AS categorie_nom
-             FROM materiel m
-             JOIN categories_materiel c ON c.id = m.categorie_id
-             WHERE m.categorie_id = :id
-             ORDER BY m.nom ASC'
-        );
-        $stmt->execute(['id' => $category->getId()]);
-        $materials = array_map(fn(array $row) => MaterielModel::fromArray($row), $stmt->fetchAll());
-
-        $this->render('back/materiel/categories/show', [
-            'title' => $category->getNom(),
-            'category' => $category,
-            'materials' => $materials,
+            'title' => 'Ajouter une catégorie', 'currentPage' => 'admin_materiel',
+            'mode' => 'create', 'errors' => $errors, 'old' => $old, 'categorie' => null,
+            'extraScripts' => ['js/materiel.js'],
         ], 'admin');
     }
 
     public function edit(): void
     {
         AuthController::requirePermission('materiel.manage');
-        $category = $this->findOr404();
+        $cat = $this->findOr404();
+
         $errors = [];
-        $old = ['nom' => $category->getNom(), 'description' => $category->getDescription()];
+        $old = ['nom' => $cat->getNom(), 'description' => (string) $cat->getDescription()];
 
         if ($this->isPost()) {
-            $this->requirePost();
             $this->requireCsrf();
             $old = $this->keepOld($_POST);
-            [$errors, $data] = $this->validate($old, $category->getId());
+            [$errors, $data] = $this->validate($_POST, $cat->getId());
 
-            if (!$errors) {
+            if (empty($errors)) {
+                $this->fill($cat, $data);
                 try {
-                    $data['id'] = $category->getId();
                     $stmt = $this->db->prepare('UPDATE categories_materiel SET nom = :nom, description = :description WHERE id = :id');
-                    $stmt->execute($data);
-                    flash('success', 'La catégorie a été mise à jour.');
-                    redirect('categorie_materiel_show', ['id' => $category->getId()]);
-                } catch (PDOException $exception) {
-                    if ($exception->getCode() === '23000') {
-                        $errors['nom'] = 'Cette catégorie existe déjà.';
-                    } else {
-                        throw $exception;
-                    }
+                    $stmt->execute(['nom' => $cat->getNom(), 'description' => $cat->getDescription(), 'id' => $cat->getId()]);
+                    flash('success', 'La catégorie « ' . $cat->getNom() . ' » a été mise à jour.');
+                    redirect('admin_categories');
+                } catch (PDOException $e) {
+                    $errors = $this->sqlErrors($e);
                 }
             }
         }
 
         $this->render('back/materiel/categories/form', [
-            'title' => 'Modifier une catégorie',
-            'mode' => 'edit',
-            'category' => $category,
-            'old' => $old,
-            'errors' => $errors,
+            'title' => 'Modifier une catégorie', 'currentPage' => 'admin_materiel',
+            'mode' => 'edit', 'errors' => $errors, 'old' => $old, 'categorie' => $cat,
+            'extraScripts' => ['js/materiel.js'],
         ], 'admin');
     }
 
@@ -129,61 +111,132 @@ class CategorieMaterielController extends Controller
         AuthController::requirePermission('materiel.manage');
         $this->requirePost();
         $this->requireCsrf();
-        $category = $this->findOr404((int) ($_POST['id'] ?? 0));
 
-        $stmt = $this->db->prepare('SELECT COUNT(*) FROM materiel WHERE categorie_id = :id');
-        $stmt->execute(['id' => $category->getId()]);
-        if ((int) $stmt->fetchColumn() > 0) {
-            flash('error', 'Cette catégorie contient du matériel et ne peut pas être supprimée.');
+        $cat = $this->findOr404((int) ($_POST['id'] ?? 0));
+
+        // Règle métier : une catégorie qui contient encore du matériel ne peut pas être supprimée
+        if ($cat->getNbMateriel() > 0) {
+            flash('error', 'Impossible de supprimer « ' . $cat->getNom() . ' » : elle contient encore '
+                . $cat->getNbMateriel() . ' matériel(s). Déplacez-les ou supprimez-les d’abord.');
         } else {
-            $stmt = $this->db->prepare('DELETE FROM categories_materiel WHERE id = :id');
-            $stmt->execute(['id' => $category->getId()]);
-            flash('success', 'La catégorie a été supprimée.');
+            try {
+                $stmt = $this->db->prepare('DELETE FROM categories_materiel WHERE id = :id');
+                $stmt->execute(['id' => $cat->getId()]);
+                flash('success', 'La catégorie « ' . $cat->getNom() . ' » a été supprimée.');
+            } catch (PDOException $e) {
+                flash('error', 'Suppression impossible : la catégorie est encore utilisée.');
+            }
         }
-        redirect('categories_materiel');
+        redirect('admin_categories');
     }
 
-    private function findOr404(?int $id = null): CategorieMaterielModel
+    /** @return array{0: array<string,string>, 1: array<string,string>} [erreurs, données nettoyées] */
+    private function validate(array $post, ?int $excludeId): array
     {
-        $id ??= (int) ($_GET['id'] ?? 0);
-        $stmt = $this->db->prepare('SELECT * FROM categories_materiel WHERE id = :id');
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch();
-        if (!$row) {
-            $this->abort(404, 'Cette catégorie n’existe pas ou a été supprimée.');
-        }
-        return CategorieMaterielModel::fromArray($row);
-    }
-
-    private function validate(array $input, ?int $excludeId = null): array
-    {
-        $nom = trim((string) ($input['nom'] ?? ''));
-        $description = trim((string) ($input['description'] ?? ''));
+        $nom = $this->clean((string) ($post['nom'] ?? ''));
+        $description = $this->clean((string) ($post['description'] ?? ''));
         $errors = [];
 
-        if ($nom === '' || mb_strlen($nom) > 80) {
-            $errors['nom'] = 'Le nom est obligatoire et ne peut pas dépasser 80 caractères.';
+        if ($nom === '') {
+            $errors['nom'] = 'Le nom de la catégorie est obligatoire.';
+        } elseif (mb_strlen($nom) < 2 || mb_strlen($nom) > 80
+            || !preg_match("/^[\p{L}0-9][\p{L}0-9 '’&.,\/\-]*$/u", $nom)) {
+            $errors['nom'] = 'Le nom doit contenir de 2 à 80 caractères (lettres, chiffres, espaces et & . , / - \' autorisés).';
+        } elseif ($this->nameExists($nom, $excludeId)) {
+            $errors['nom'] = 'Une catégorie porte déjà ce nom.';
         }
-        if (mb_strlen($description) > 500) {
-            $errors['description'] = 'La description ne peut pas dépasser 500 caractères.';
-        }
-        if ($nom !== '') {
-            $stmt = $this->db->prepare('SELECT id FROM categories_materiel WHERE nom = :nom AND id <> :id LIMIT 1');
-            $stmt->execute(['nom' => $nom, 'id' => $excludeId ?? 0]);
-            if ($stmt->fetch()) {
-                $errors['nom'] = 'Cette catégorie existe déjà.';
-            }
+
+        if ($description !== '' && (mb_strlen($description) > 255 || preg_match('/[<>]/', $description))) {
+            $errors['description'] = 'La description ne doit pas dépasser 255 caractères et ne peut pas contenir < ou >.';
         }
 
         return [$errors, ['nom' => $nom, 'description' => $description]];
     }
 
+    private function nameExists(string $nom, ?int $excludeId): bool
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM categories_materiel WHERE nom = :nom AND id <> :id');
+        $stmt->execute(['nom' => $nom, 'id' => $excludeId ?? 0]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    /** Doublon détecté par la base au dernier moment (deux envois simultanés). */
+    private function sqlErrors(PDOException $e): array
+    {
+        if ($e->getCode() === '23000') {
+            return ['nom' => 'Une catégorie porte déjà ce nom.'];
+        }
+        return ['_global' => 'Une erreur est survenue lors de l’enregistrement.'];
+    }
+
+    private function clean(string $value): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $value));
+    }
+
     private function keepOld(array $post): array
     {
         unset($post['csrf_token']);
-        return [
-            'nom' => trim((string) ($post['nom'] ?? '')),
-            'description' => trim((string) ($post['description'] ?? '')),
-        ];
+        return $post;
+    }
+
+    private function fill(CategorieMaterielModel $cat, array $data): void
+    {
+        $cat->setNom($data['nom']);
+        $cat->setDescription($data['description'] === '' ? null : $data['description']);
+    }
+
+    private function findOr404(?int $id = null): CategorieMaterielModel
+    {
+        $id ??= (int) ($_GET['id'] ?? 0);
+        if ($id > 0) {
+            $stmt = $this->db->prepare(
+                'SELECT c.*, (SELECT COUNT(*) FROM materiel m WHERE m.categorie_id = c.id) AS nb_materiel
+                 FROM categories_materiel c WHERE c.id = :id'
+            );
+            $stmt->execute(['id' => $id]);
+            $row = $stmt->fetch();
+            if ($row) {
+                return CategorieMaterielModel::fromArray($row);
+            }
+        }
+        $this->abort(404, 'Cette catégorie n’existe pas ou a été supprimée.');
+    }
+
+    private function readFilters(array $get): array
+    {
+        $q = mb_substr(trim((string) ($get['q'] ?? '')), 0, 100);
+        $sort = (string) ($get['sort'] ?? 'nom');
+        return ['q' => $q, 'sort' => isset(self::SORTS[$sort]) ? $sort : 'nom'];
+    }
+
+    private function whereClause(array $filters): array
+    {
+        if ($filters['q'] === '') {
+            return ['', []];
+        }
+        $like = '%' . addcslashes($filters['q'], '%_\\') . '%';
+        return [' WHERE (c.nom LIKE :q1 OR c.description LIKE :q2)', ['q1' => $like, 'q2' => $like]];
+    }
+
+    /** @return CategorieMaterielModel[] */
+    private function find(array $filters, int $limit, int $offset): array
+    {
+        [$where, $params] = $this->whereClause($filters);
+        $sql = 'SELECT c.*, (SELECT COUNT(*) FROM materiel m WHERE m.categorie_id = c.id) AS nb_materiel
+                FROM categories_materiel c' . $where
+             . ' ORDER BY ' . self::SORTS[$filters['sort']]
+             . ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset;
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return array_map(fn(array $row) => CategorieMaterielModel::fromArray($row), $stmt->fetchAll());
+    }
+
+    private function count(array $filters): int
+    {
+        [$where, $params] = $this->whereClause($filters);
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM categories_materiel c' . $where);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
     }
 }
