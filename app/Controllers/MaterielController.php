@@ -157,7 +157,8 @@ class MaterielController extends Controller
             'description' => (string) $item->getDescription(), 'quantite' => (string) $item->getQuantite(),
             'etat' => $item->getEtat(), 'emplacement' => (string) $item->getEmplacement(),
             'date_acquisition' => $item->getDateAcquisition() ? date('d/m/Y', strtotime($item->getDateAcquisition())) : '',
-            'prix_unitaire' => (string) $item->getPrixUnitaire() === '' ? '' : rtrim(rtrim((string) $item->getPrixUnitaire(), '0'), '.'),
+            // Même format que l'exemple du champ et la fiche : 45,500
+            'prix_unitaire' => (string) $item->getPrixUnitaire() === '' ? '' : number_format((float) $item->getPrixUnitaire(), 3, ',', ''),
         ];
 
         if ($this->isPost()) {
