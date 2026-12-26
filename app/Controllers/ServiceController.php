@@ -147,6 +147,8 @@ class ServiceController extends Controller
                     'nom' => $data['nom'], 'description' => $data['description'],
                     'prix' => $data['prix'], 'unite' => $data['unite'], 'statut' => $data['statut'],
                 ]);
+                // Prestataires cochés dans le formulaire (comme en modification)
+                $this->syncPrestataires((int) $this->db->lastInsertId(), (array) ($data['prestataire_ids'] ?? []));
                 flash('success', 'Le service « ' . $data['nom'] . ' » a été créé.');
                 redirect('admin_services');
             }
@@ -159,6 +161,7 @@ class ServiceController extends Controller
             'errors'     => $errors,
             'old'        => $old,
             'service'    => null,
+            'prestataires' => $this->getAllPrestataires(),
         ], 'admin');
     }
 

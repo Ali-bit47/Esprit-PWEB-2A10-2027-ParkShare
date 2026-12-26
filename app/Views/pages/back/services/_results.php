@@ -23,7 +23,7 @@
                         <span><b><?= e($s->getNom()) ?></b><small><?= ServiceModel::uniteLabel($s->getUnite()) ?></small></span>
                     </a>
                 </td>
-                <td class="nowrap"><?= number_format($s->getPrix(), 2, ',', ' ') ?> €</td>
+                <td class="nowrap"><?= number_format($s->getPrix(), 2, ',', ' ') ?> TND</td>
                 <td><span class="badge badge-client"><?= $s->getNbPrestataires() ?> prestataire<?= $s->getNbPrestataires() > 1 ? 's' : '' ?></span></td>
                 <td><span class="badge <?= $actif ? 'badge-actif' : 'badge-bloque' ?>"><?= ServiceModel::statutLabel($s->getStatut()) ?></span></td>
                 <td class="nowrap"><?= e(format_date($s->getCreatedAt())) ?></td>

@@ -17,10 +17,6 @@
  *   PHPMailer.php, SMTP.php, Exception.php
  */
 
-require_once __DIR__ . '/../lib/phpmailer/src/Exception.php';
-require_once __DIR__ . '/../lib/phpmailer/src/PHPMailer.php';
-require_once __DIR__ . '/../lib/phpmailer/src/SMTP.php';
-
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
@@ -39,6 +35,12 @@ class EmailNotifier
 
         if ($host === false || $host === '' || $username === false || $username === '' || $password === false || $password === '') {
             return ['ok' => false, 'error' => 'Configuration SMTP incomplète (PS_MAIL_* variables d\'environnement).'];
+        }
+
+        // PHPMailer n'est chargé qu'au moment d'envoyer : s'il manque, l'envoi échoue
+        // proprement au lieu de provoquer une erreur fatale sur la page appelante.
+        if (!self::loadPhpMailer()) {
+            return ['ok' => false, 'error' => 'PHPMailer est introuvable (fichiers attendus dans app/lib/phpmailer/src/).'];
         }
 
         $mail = new PHPMailer(true);
@@ -71,5 +73,20 @@ class EmailNotifier
         } catch (\Throwable $e) {
             return ['ok' => false, 'error' => 'Erreur inattendue : ' . $e->getMessage()];
         }
+    }
+
+    /** Charge les 3 fichiers de PHPMailer ; false si l'un d'eux est absent. */
+    private static function loadPhpMailer(): bool
+    {
+        $dir = __DIR__ . '/../lib/phpmailer/src/';
+        foreach (['Exception.php', 'PHPMailer.php', 'SMTP.php'] as $file) {
+            if (!is_file($dir . $file)) {
+                return false;
+            }
+        }
+        foreach (['Exception.php', 'PHPMailer.php', 'SMTP.php'] as $file) {
+            require_once $dir . $file;
+        }
+        return true;
     }
 }

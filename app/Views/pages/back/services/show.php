@@ -21,7 +21,7 @@ $prestataires = $service->getPrestataires();
             <dl class="dl">
                 <dt>Nom</dt><dd><?= e($service->getNom()) ?></dd>
                 <dt>Description</dt><dd><?= $service->getDescription() ? nl2br(e($service->getDescription())) : '<span class="muted">—</span>' ?></dd>
-                <dt>Prix de base</dt><dd><b><?= number_format($service->getPrix(), 2, ',', ' ') ?> €</b> / <?= ServiceModel::uniteLabel($service->getUnite()) ?></dd>
+                <dt>Prix de base</dt><dd><b><?= number_format($service->getPrix(), 2, ',', ' ') ?> TND</b> / <?= ServiceModel::uniteLabel($service->getUnite()) ?></dd>
                 <dt>Unité</dt><dd><?= ServiceModel::uniteLabel($service->getUnite()) ?></dd>
                 <dt>Statut</dt><dd><span class="badge <?= $service->getStatut() === 'actif' ? 'badge-actif' : 'badge-bloque' ?>"><?= ServiceModel::statutLabel($service->getStatut()) ?></span></dd>
                 <dt>Dernière modification</dt><dd><?= e(format_date($service->getUpdatedAt(), true)) ?></dd>
@@ -60,7 +60,7 @@ $prestataires = $service->getPrestataires();
         <div class="p idcard">
             <div class="avatar"><?= e(initials('', $service->getNom())) ?></div>
             <h2><?= e($service->getNom()) ?></h2>
-            <div class="muted"><?= number_format($service->getPrix(), 2, ',', ' ') ?> € / <?= ServiceModel::uniteLabel($service->getUnite()) ?></div>
+            <div class="muted"><?= number_format($service->getPrix(), 2, ',', ' ') ?> TND / <?= ServiceModel::uniteLabel($service->getUnite()) ?></div>
             <div class="badges">
                 <span class="badge <?= $service->getStatut() === 'actif' ? 'badge-actif' : 'badge-bloque' ?>"><?= ServiceModel::statutLabel($service->getStatut()) ?></span>
                 <span class="badge badge-client"><?= $service->getNbPrestataires() ?> prestataire<?= $service->getNbPrestataires() > 1 ? 's' : '' ?></span>

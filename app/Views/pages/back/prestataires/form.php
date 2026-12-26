@@ -74,7 +74,7 @@ $selectedIds = array_map('intval', (array) ($old['service_ids'] ?? []));
                     <?php foreach ($services as $s): /** @var ServiceModel $s */ ?>
                         <label class="check" for="svc_<?= $s->getId() ?>">
                             <input type="checkbox" id="svc_<?= $s->getId() ?>" name="service_ids[]" value="<?= $s->getId() ?>" <?= in_array($s->getId(), $selectedIds, true) ? 'checked' : '' ?>>
-                            <span><b style="color:var(--ink)"><?= e($s->getNom()) ?></b><br><small class="muted"><?= number_format($s->getPrix(), 2, ',', ' ') ?> € / <?= ServiceModel::uniteLabel($s->getUnite()) ?></small></span>
+                            <span><b style="color:var(--ink)"><?= e($s->getNom()) ?></b><br><small class="muted"><?= number_format($s->getPrix(), 2, ',', ' ') ?> TND / <?= ServiceModel::uniteLabel($s->getUnite()) ?></small></span>
                         </label>
                     <?php endforeach; ?>
                 </div>
