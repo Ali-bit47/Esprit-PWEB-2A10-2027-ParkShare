@@ -1,44 +1,47 @@
+<link rel="stylesheet" href="<?= asset('css/materiel.css') ?>">
+<?php
+/**
+ * pages/back/materiel/categories/index.php — liste des catégories avec RECHERCHE DYNAMIQUE.
+ * Attend : $categories, $filters, $total, $page, $pages, $totalMateriel
+ */
+$tab = 'categories';
+?>
 <div class="top">
     <div>
-        <div class="crumb"><a href="<?= url('admin') ?>">Tableau de bord</a> / <a href="<?= url('materiel') ?>">Matériel</a> / Catégories</div>
+        <div class="crumb"><a href="<?= url('admin') ?>">Tableau de bord</a> / <a href="<?= url('admin_materiel') ?>">Matériel</a> / Catégories</div>
         <h1>Catégories de matériel</h1>
-        <p><?= count($categories) ?> catégorie(s)</p>
+        <p><?= (int) $total ?> catégorie(s) · <?= (int) $totalMateriel ?> matériel(s) classé(s)</p>
     </div>
     <div class="top-actions">
-        <a class="btn" href="<?= url('materiel') ?>"><?= icon('box') ?> Matériel</a>
-        <a class="btn btn-primary" href="<?= url('categorie_materiel_create') ?>"><?= icon('plus') ?> Ajouter une catégorie</a>
+        <a class="btn btn-primary" href="<?= url('categorie_create') ?>"><?= icon('plus') ?> Ajouter une catégorie</a>
     </div>
 </div>
 
+<?php require __DIR__ . '/../_tabs.php'; ?>
+
 <div class="p">
-    <div class="table-wrap">
-        <table class="data">
-            <thead><tr><th>Catégorie</th><th>Description</th><th>Équipements</th><th></th></tr></thead>
-            <tbody>
-            <?php if (!$categories): ?>
-                <tr><td colspan="4" class="empty"><?= icon('box', 20) ?><br>Aucune catégorie n’a encore été créée.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($categories as $category): ?>
-                <tr>
-                    <td><a href="<?= url('categorie_materiel_show', ['id' => $category->getId()]) ?>"><b><?= e($category->getNom()) ?></b></a></td>
-                    <td><?= e($category->getDescription() ?: '—') ?></td>
-                    <td><?= $category->getMaterielCount() ?></td>
-                    <td>
-                        <div class="actions">
-                            <a class="btn btn-icon" href="<?= url('categorie_materiel_show', ['id' => $category->getId()]) ?>" title="Voir la fiche" aria-label="Voir <?= e($category->getNom()) ?>"><?= icon('eye') ?></a>
-                            <a class="btn btn-icon" href="<?= url('categorie_materiel_edit', ['id' => $category->getId()]) ?>" title="Modifier" aria-label="Modifier <?= e($category->getNom()) ?>"><?= icon('edit') ?></a>
-                            <?php if ($category->getMaterielCount() === 0): ?>
-                                <form class="inline js-confirm" method="POST" action="<?= url('categorie_materiel_delete') ?>" data-confirm="Supprimer la catégorie <?= e($category->getNom()) ?> ?" data-confirm-label="Supprimer" data-danger="1">
-                                    <?= csrf_field() ?>
-                                    <input type="hidden" name="id" value="<?= $category->getId() ?>">
-                                    <button type="submit" class="btn btn-icon btn-danger" title="Supprimer" aria-label="Supprimer <?= e($category->getNom()) ?>"><?= icon('trash') ?></button>
-                                </form>
-                            <?php endif; ?>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+    <form class="toolbar" id="form-categories-filters" method="GET" action="index.php" autocomplete="off" data-results="categories-results">
+        <input type="hidden" name="action" value="admin_categories">
+        <div class="field grow">
+            <label for="q">Recherche</label>
+            <div class="search-input">
+                <?= icon('search') ?>
+                <input class="input" type="text" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="Nom ou description…">
+            </div>
+            <small class="field-error" data-for="q"></small>
+        </div>
+        <div class="field">
+            <label for="f-sort">Trier par</label>
+            <select class="select" id="f-sort" name="sort">
+                <?php foreach (['nom' => 'Nom (A→Z)', 'recent' => 'Plus récentes', 'nb' => 'Nombre de matériels'] as $k => $label): ?>
+                    <option value="<?= $k ?>" <?= $filters['sort'] === $k ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button type="reset" class="btn btn-icon js-reset" title="Réinitialiser" aria-label="Réinitialiser les filtres"><?= icon('reset') ?></button>
+    </form>
+
+    <div id="categories-results" aria-live="polite">
+        <?php require __DIR__ . '/_results.php'; ?>
     </div>
 </div>
