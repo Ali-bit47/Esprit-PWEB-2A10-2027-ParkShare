@@ -1,37 +1,37 @@
 <?php
-/**
- * app/Models/CategorieMaterielModel.php
- * Représente une catégorie de matériel, sans accès à la base de données.
- */
 
 class CategorieMaterielModel
 {
+    // ------------------------------------------------------------
+    // ATTRIBUTS
+    // ------------------------------------------------------------
     private int $id = 0;
     private string $nom = '';
-    private string $description = '';
+    private ?string $description = null;
     private string $createdAt = '';
-    private int $materielCount = 0;
+    private int $nbMateriel = 0;
 
+    public function __construct()
+    {
+    }
     public function getId(): int { return $this->id; }
     public function getNom(): string { return $this->nom; }
-    public function getDescription(): string { return $this->description; }
+    public function getDescription(): ?string { return $this->description; }
     public function getCreatedAt(): string { return $this->createdAt; }
-    public function getMaterielCount(): int { return $this->materielCount; }
-
+    public function getNbMateriel(): int { return $this->nbMateriel; }
     public function setId(int $id): void { $this->id = $id; }
     public function setNom(string $nom): void { $this->nom = $nom; }
-    public function setDescription(string $description): void { $this->description = $description; }
+    public function setDescription(?string $description): void { $this->description = $description; }
     public function setCreatedAt(string $createdAt): void { $this->createdAt = $createdAt; }
-    public function setMaterielCount(int $materielCount): void { $this->materielCount = $materielCount; }
-
+    public function setNbMateriel(int $nb): void { $this->nbMateriel = $nb; }
     public static function fromArray(array $row): self
     {
-        $category = new self();
-        $category->setId((int) ($row['id'] ?? 0));
-        $category->setNom((string) ($row['nom'] ?? ''));
-        $category->setDescription((string) ($row['description'] ?? ''));
-        $category->setCreatedAt((string) ($row['created_at'] ?? ''));
-        $category->setMaterielCount((int) ($row['materiel_count'] ?? 0));
-        return $category;
+        $c = new self();
+        $c->setId((int) ($row['id'] ?? 0));
+        $c->setNom((string) ($row['nom'] ?? ''));
+        $c->setDescription(isset($row['description']) ? (string) $row['description'] : null);
+        $c->setCreatedAt((string) ($row['created_at'] ?? ''));
+        $c->setNbMateriel((int) ($row['nb_materiel'] ?? 0));
+        return $c;
     }
 }
