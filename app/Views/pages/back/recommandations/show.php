@@ -76,7 +76,7 @@ $badge = $r->getStatut() === 'approuvee' ? 'badge-actif' : ($r->getStatut() === 
                                 <label for="service_id">Service existant</label>
                                 <select class="select" id="service_id" name="service_id" required>
                                     <?php foreach ($services as $s): /** @var ServiceModel $s */ ?>
-                                        <option value="<?= $s->getId() ?>"><?= e($s->getNom()) ?> — <?= number_format($s->getPrix(), 2, ',', ' ') ?> € / <?= mb_strtolower(ServiceModel::uniteLabel($s->getUnite())) ?></option>
+                                        <option value="<?= $s->getId() ?>"><?= e($s->getNom()) ?> — <?= number_format($s->getPrix(), 2, ',', ' ') ?> TND / <?= mb_strtolower(ServiceModel::uniteLabel($s->getUnite())) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
@@ -96,7 +96,7 @@ $badge = $r->getStatut() === 'approuvee' ? 'badge-actif' : ($r->getStatut() === 
                     <input type="hidden" name="id" value="<?= $r->getId() ?>">
                     <div class="form-grid">
                         <div class="field">
-                            <label for="prix">Prix de base (€)</label>
+                            <label for="prix">Prix de base (TND)</label>
                             <input class="input" type="number" id="prix" name="prix" value="<?= e($old['prix'] ?? '0.00') ?>" step="0.01" min="0" max="999999.99">
                         </div>
                         <div class="field">

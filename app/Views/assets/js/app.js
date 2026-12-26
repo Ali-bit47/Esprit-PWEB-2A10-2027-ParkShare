@@ -50,7 +50,7 @@
   // 3. Fenêtre de confirmation dans la page (aucune alerte du navigateur)
   //    <form class="js-confirm" data-confirm="Message ?" data-confirm-label="Supprimer" data-danger="1">
   // ---------------------------------------------------------------
-  var modal = null, pendingForm = null;
+  var modal = null, pendingForm = null, pendingSubmitter = null;
 
   function buildModal() {
     modal = document.createElement('div');
@@ -69,17 +69,32 @@
     document.body.appendChild(modal);
     $('.js-modal-cancel', modal).addEventListener('click', closeModal);
     $('.js-modal-ok', modal).addEventListener('click', function () {
-      var form = pendingForm;
+      var form = pendingForm, submitter = pendingSubmitter;
       closeModal();
-      if (form) { form.submit(); } // submit() ne redéclenche pas l'événement : pas de boucle
+      if (!form) { return; }
+      // submit() n'envoie pas le bouton cliqué : on recopie son name/value
+      // (ex. <button name="decision" value="approuvee">) dans un champ caché.
+      if (submitter && submitter.name) {
+        var hidden = form.querySelector('input[type="hidden"][data-submitter]');
+        if (!hidden) {
+          hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.setAttribute('data-submitter', '');
+          form.appendChild(hidden);
+        }
+        hidden.name = submitter.name;
+        hidden.value = submitter.value;
+      }
+      form.submit(); // submit() ne redéclenche pas l'événement : pas de boucle
     });
     modal.addEventListener('click', function (e) { if (e.target === modal) { closeModal(); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { closeModal(); } });
   }
 
-  function openModal(form) {
+  function openModal(form, submitter) {
     if (!modal) { buildModal(); }
     pendingForm = form;
+    pendingSubmitter = submitter || null;
     var danger = form.getAttribute('data-danger') === '1';
     $('.modal-text', modal).textContent = form.getAttribute('data-confirm') || 'Confirmer cette action ?';
     var ok = $('.js-modal-ok', modal);
@@ -93,6 +108,7 @@
   function closeModal() {
     modal.hidden = true;
     pendingForm = null;
+    pendingSubmitter = null;
   }
 
   // Délégation sur document : fonctionne aussi pour les lignes chargées par la recherche dynamique.
@@ -101,7 +117,7 @@
     var form = event.target;
     if (!form.matches('form.js-confirm') || event.defaultPrevented) { return; }
     event.preventDefault();
-    openModal(form);
+    openModal(form, event.submitter);
   });
 
   // ---------------------------------------------------------------

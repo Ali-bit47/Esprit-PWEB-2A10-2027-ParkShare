@@ -111,7 +111,6 @@
   // ---------- Back Office : Prestataire ----------
   var prestataireNameRe = /^[\p{L}0-9][\p{L}0-9 '\-\.]{1,119}$/u;
   var emailRe = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
-  var phoneTNRe = /^[234579]\d{7}$/;
   var urlRe = /^(https?:\/\/)?([\w\-]+\.)+[\w\-]+(\/[\w\-._~:\/?#[\]@!$&'()*+,;%=]*)?$/i;
 
   PSValidator.attach('form-prestataire', {
@@ -125,7 +124,8 @@
     ],
     telephone: [
       ['required', 'Le téléphone est obligatoire.'],
-      ['pattern', phoneTNRe, 'Numéro tunisien invalide : 8 chiffres commençant par 2,3,4,5,7 ou 9.']
+      // phoneTN ignore espaces, points et tirets (« 22 123 456 »), comme le serveur
+      ['phoneTN', 'Numéro tunisien invalide : 8 chiffres commençant par 2,3,4,5,7 ou 9.']
     ],
     site_web: [
       ['optional'],
@@ -150,7 +150,7 @@
       ['pattern', serviceNameRe, 'Nom invalide (2 à 120 caractères : lettres, chiffres, espaces, - . et apostrophes).']
     ],
     prix: [
-      ['required', 'Le prix est obligatoire.'],
+      ['optional'], // vide = 0,00 côté serveur
       ['pattern', prixRe, 'Prix invalide (ex: 150.00).']
     ],
     unite: [

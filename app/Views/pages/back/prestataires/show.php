@@ -43,7 +43,7 @@ $services = $prestataire->getServices();
                             <tr>
                                 <td><b><?= e($s->getNom()) ?></b></td>
                                 <td><?= ServiceModel::uniteLabel($s->getUnite()) ?></td>
-                                <td class="nowrap" style="text-align:right"><?= number_format($s->getPrix(), 2, ',', ' ') ?> €</td>
+                                <td class="nowrap" style="text-align:right"><?= number_format($s->getPrix(), 2, ',', ' ') ?> TND</td>
                                 <td><div class="actions"><a class="btn btn-icon" href="<?= url('admin_service_show', ['id' => $s->getId()]) ?>" title="Voir le service" aria-label="Voir <?= e($s->getNom()) ?>"><?= icon('eye') ?></a></div></td>
                             </tr>
                         <?php endforeach; ?>

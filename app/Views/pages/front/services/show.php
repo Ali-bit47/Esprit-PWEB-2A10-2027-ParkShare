@@ -1,7 +1,7 @@
 <?php /* pages/front/services/show.php — détail public d'un service. Attend : $service (ServiceModel, prestataires chargés) */ $currentPage = 'services'; $prestataires = $service->getPrestataires(); ?>
 <div class="wrap page">
     <div class="page-head">
-        <div><h1><?= e($service->getNom()) ?></h1><p>Service proposé par <?= $service->getNbPrestataires() ?> prestataire<?= $service->getNbPrestataires() > 1 ? 's' : '' ?> · à partir de <b><?= number_format($service->getPrix(), 2, ',', ' ') ?> €</b> / <?= mb_strtolower(ServiceModel::uniteLabel($service->getUnite())) ?></p></div>
+        <div><h1><?= e($service->getNom()) ?></h1><p>Service proposé par <?= $service->getNbPrestataires() ?> prestataire<?= $service->getNbPrestataires() > 1 ? 's' : '' ?> · à partir de <b><?= number_format($service->getPrix(), 2, ',', ' ') ?> TND</b> / <?= mb_strtolower(ServiceModel::uniteLabel($service->getUnite())) ?></p></div>
         <a class="btn" href="<?= url('services') ?>"><?= icon('arrow-left') ?> Tous les services</a>
     </div>
 

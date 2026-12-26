@@ -95,6 +95,8 @@ class PrestataireController extends Controller
                     'adresse' => $data['adresse'], 'description' => $data['description'],
                     'site_web' => $data['site_web'], 'statut' => $data['statut'],
                 ]);
+                // Services cochés dans le formulaire (comme en modification)
+                $this->syncServices((int) $this->db->lastInsertId(), (array) ($data['service_ids'] ?? []));
                 flash('success', 'Le prestataire « ' . $data['nom'] . ' » a été créé.');
                 redirect('admin_prestataires');
             }
@@ -282,7 +284,8 @@ class PrestataireController extends Controller
     {
         $nom = preg_replace('/\s+/u', ' ', trim((string) ($post['nom'] ?? '')));
         $email = mb_strtolower(trim((string) ($post['email'] ?? '')));
-        $telephone = preg_replace('/[\s.\-]/', '', trim((string) ($post['telephone'] ?? '')));
+        // Mêmes règles que PSValidator.normalizePhone : espaces . - et préfixe +216 / 00216 retirés
+        $telephone = preg_replace('/^(\+216|00216)/', '', preg_replace('/[\s.\-]/', '', trim((string) ($post['telephone'] ?? ''))));
         $adresse = trim((string) ($post['adresse'] ?? ''));
         $description = trim((string) ($post['description'] ?? ''));
         $siteWeb = trim((string) ($post['site_web'] ?? ''));

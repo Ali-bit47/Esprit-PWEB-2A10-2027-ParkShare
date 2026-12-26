@@ -91,7 +91,7 @@ class RecommandationController extends Controller
         $this->requirePending($reco);
 
         $errors = [];
-        $old = ['titre' => $reco->getTitre(), 'description' => $reco->getDescription()];
+        $old = ['titre' => $reco->getTitre(), 'description' => $reco->getDescription(), 'email' => $reco->getEmail()];
 
         if ($this->isPost()) {
             $this->requireCsrf();
@@ -100,9 +100,12 @@ class RecommandationController extends Controller
 
             if (empty($errors)) {
                 $stmt = $this->db->prepare(
-                    'UPDATE recommandation SET titre = :titre, description = :description WHERE id = :id AND user_id = :uid'
+                    'UPDATE recommandation SET titre = :titre, description = :description, email = :email WHERE id = :id AND user_id = :uid'
                 );
-                $stmt->execute(['titre' => $data['titre'], 'description' => $data['description'], 'id' => $reco->getId(), 'uid' => $this->currentUserId()]);
+                $stmt->execute([
+                    'titre' => $data['titre'], 'description' => $data['description'], 'email' => $data['email'],
+                    'id' => $reco->getId(), 'uid' => $this->currentUserId(),
+                ]);
                 flash('success', 'Votre recommandation a été mise à jour.');
                 redirect('mes_recommandations');
             }
@@ -247,7 +250,7 @@ class RecommandationController extends Controller
             );
             if ($result['ok']) {
                 $this->markEmailNotifie($reco->getId());
-                flash('success', 'La recommandation « ' . $reco->getTitre() . ' » a été approuvée. Un email de confirmation a été envoyé à ' . e($reco->getEmail()) . '.');
+                flash('success', 'La recommandation « ' . $reco->getTitre() . ' » a été approuvée. Un email de confirmation a été envoyé à ' . $reco->getEmail() . '.');
                 redirect('admin_recommandation_show', ['id' => $reco->getId()]);
             }
             $emailSendError = $result['error'];
@@ -257,7 +260,7 @@ class RecommandationController extends Controller
             // L'approbation est conservée : recharge la fiche avec l'erreur (retry possible depuis la page).
             $reco = $this->findOr404($reco->getId());
             $this->renderReviewError($reco,
-                'La recommandation a été approuvée, mais l\'email de confirmation n\'a pas pu être envoyé (' . e($emailSendError) . ').',
+                'La recommandation a été approuvée, mais l\'email de confirmation n\'a pas pu être envoyé (' . $emailSendError . ').',
                 []);
             return;
         }
@@ -514,9 +517,9 @@ class RecommandationController extends Controller
 
         if ($result['ok']) {
             $this->markEmailNotifie($reco->getId());
-            flash('success', 'Email de confirmation renvoyé à ' . e($reco->getEmail()) . '.');
+            flash('success', 'Email de confirmation renvoyé à ' . $reco->getEmail() . '.');
         } else {
-            flash('error', 'Échec de l\'envoi de l\'email : ' . e($result['error']));
+            flash('error', 'Échec de l\'envoi de l\'email : ' . $result['error']);
         }
         redirect('admin_recommandation_show', ['id' => $reco->getId()]);
     }

@@ -24,7 +24,7 @@
                     </div>
                     <?php if ($s->getDescription()): ?><p class="muted" style="font-size:13px;margin-top:8px"><?= e(mb_strimwidth(strip_tags($s->getDescription()), 0, 120, '…')) ?></p><?php endif; ?>
                     <div class="place-foot" style="margin-top:14px">
-                        <span class="price"><b><?= number_format($s->getPrix(), 2, ',', ' ') ?> €</b> / <?= mb_strtolower(ServiceModel::uniteLabel($s->getUnite())) ?></span>
+                        <span class="price"><b><?= number_format($s->getPrix(), 2, ',', ' ') ?> TND</b> / <?= mb_strtolower(ServiceModel::uniteLabel($s->getUnite())) ?></span>
                         <span class="btn btn-dark btn-sm">Voir le détail</span>
                     </div>
                 </a>

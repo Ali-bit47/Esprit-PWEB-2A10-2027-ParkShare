@@ -34,7 +34,7 @@ $selectedIds = array_map('intval', (array) ($old['prestataire_ids'] ?? []));
                     <?= field_error($errors, 'nom') ?>
                 </div>
                 <div class="field">
-                    <label for="prix">Prix de base (€)</label>
+                    <label for="prix">Prix de base (TND)</label>
                     <input class="input <?= invalid($errors, 'prix') ?>" type="number" id="prix" name="prix" value="<?= old($old, 'prix', '0.00') ?>" step="0.01" min="0" max="999999.99">
                     <?= field_error($errors, 'prix') ?>
                 </div>
@@ -87,7 +87,7 @@ $selectedIds = array_map('intval', (array) ($old['prestataire_ids'] ?? []));
     <div class="p">
         <h2>Aide</h2>
         <div class="z"><span>Nom</span><small class="muted">Unique · 2 à 120 caractères</small></div>
-        <div class="z"><span>Prix de base</span><small class="muted">Tarif par défaut (€)</small></div>
+        <div class="z"><span>Prix de base</span><small class="muted">Tarif par défaut (TND)</small></div>
         <div class="z"><span>Unité</span><small class="muted">Forfait · Heure · Jour · Mois</small></div>
         <div class="z"><span>Prestataires</span><small class="muted">Cochez ceux qui le proposent</small></div>
         <p class="note" style="margin-top:14px">Un service <b>inactif</b> ne sera plus proposé aux prestataires. La suppression efface aussi ses associations.</p>
