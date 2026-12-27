@@ -80,7 +80,8 @@ return [
     'materiel'          => ['MaterielController', 'front'],
     'equipement'        => ['MaterielController', 'equipement'],
     'reservations'        => ['ReservationController', 'mine'],
-    'signalement'      => ['ModuleController', 'front', 'entretiens'],
+    'signalement'      => ['EntretienController', 'report'],
+    'mes_signalements' => ['EntretienController', 'mine'],
 
     'admin_places'        => ['PlaceController', 'admin'],
     'admin_reservations'  => ['ReservationController', 'admin'],
@@ -94,7 +95,33 @@ return [
     'categorie_create'  => ['CategorieMaterielController', 'create'],
     'categorie_edit'    => ['CategorieMaterielController', 'edit'],
     'categorie_delete'  => ['CategorieMaterielController', 'delete'],
-    'admin_entretiens' => ['ModuleController', 'back', 'entretiens'],
+    // ---------- Back Office : entretien du matériel (module Entretien – Traitement) ----------
+    'admin_entretiens'      => ['EntretienController', 'index'],
+    'entretien_etat'        => ['EntretienController', 'etat'],
+    'entretien_create'      => ['EntretienController', 'create'],
+    'entretien_show'        => ['EntretienController', 'show'],
+    'entretien_edit'        => ['EntretienController', 'edit'],
+    'entretien_assign'      => ['EntretienController', 'assign'],
+    'entretien_transition'  => ['EntretienController', 'transition'],
+    'entretien_confirm'     => ['EntretienController', 'confirm'],
+    'entretien_delete'      => ['EntretienController', 'delete'],
+    'entretien_piece'       => ['EntretienController', 'usePart'],
+
+    // ---------- Back Office : espace technicien (confirmer une demande, pièces, travaux effectués) ----------
+    'mes_interventions'     => ['EntretienController', 'workspace'],
+    'intervention'          => ['EntretienController', 'intervention'],
+    'entretien_pieces'      => ['EntretienController', 'useParts'],
+    'travail_create'        => ['EntretienController', 'workCreate'],
+    'travail_edit'          => ['EntretienController', 'workEdit'],
+    'travail_delete'        => ['EntretienController', 'workDelete'],
+
+    // ---------- Back Office : pièces de rechange et stock ----------
+    'admin_pieces'          => ['PieceController', 'index'],
+    'piece_create'          => ['PieceController', 'create'],
+    'piece_show'            => ['PieceController', 'show'],
+    'piece_edit'            => ['PieceController', 'edit'],
+    'piece_movement'        => ['PieceController', 'movement'],
+    'piece_delete'          => ['PieceController', 'delete'],
 
     // ---------- Back Office : Gestion des prestataires et des services (Mehdi) ----------
     'admin_prestataires'      => ['PrestataireController', 'adminIndex'],

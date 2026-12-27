@@ -16,13 +16,13 @@ return [
     'admin' => [
         'backoffice', 'dashboard.view',
         'users.view', 'users.create', 'users.edit', 'users.delete', 'users.block', 'users.role', 'users.export',
-        'places.manage', 'evenements.manage', 'forum.moderate', 'materiel.manage', 'entretiens.manage',
+        'places.manage', 'evenements.manage', 'forum.moderate', 'materiel.manage', 'entretiens.manage', 'pieces.manage', 'interventions.work',
         'prestataires.view', 'prestataires.manage', 'services.view', 'services.manage',
         'recommandations.manage',
     ],
     'technicien' => [
         'backoffice', 'dashboard.view',
-        'entretiens.manage',
+        'entretiens.manage', 'pieces.manage', 'interventions.work',
         'prestataires.view', 'services.view',
         'recommandations.manage',
     ],

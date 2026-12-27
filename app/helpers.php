@@ -127,6 +127,25 @@ function format_date(?string $date, bool $withTime = false): string
     return $ts ? date($withTime ? 'd/m/Y H:i' : 'd/m/Y', $ts) : '—';
 }
 
+/**
+ * Nombre de nouveaux signalements (en attente, sans technicien) : badge du menu du Back Office.
+ * Une seule requête par page ; 0 si l'utilisateur n'a pas accès ou si les tables ne sont pas importées.
+ */
+function awaiting_entretiens(): int
+{
+    static $count = null;
+    if ($count === null) {
+        $count = 0;
+        if (can('interventions.work') || can('entretiens.manage')) {
+            try {
+                $count = (new EntretienRepository(Database::getConnexion()))->countAwaiting();
+            } catch (Throwable) {
+            }
+        }
+    }
+    return $count;
+}
+
 /** Utilisateur connecté (données de session uniquement, aucune requête SQL). */
 function current_user(): ?array
 {
