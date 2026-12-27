@@ -1,7 +1,7 @@
 <?php
-putenv('PS_MAIL_HOST=smtp.resend.com');
-putenv('PS_MAIL_PORT=465');
-putenv('PS_MAIL_USERNAME=resend');
-putenv('PS_MAIL_PASSWORD=re_gs9SYGF5_FwFPUyDyfX9F5KNTGyFXexT5');
-putenv('PS_MAIL_FROM_EMAIL=onboarding@resend.dev');
-putenv('PS_MAIL_ENCRYPTION=ssl');
+putenv('PS_MAIL_HOST=smtp.gmail.com');
+putenv('PS_MAIL_PORT=587');
+putenv('PS_MAIL_USERNAME=parksharebot@gmail.com');
+putenv('PS_MAIL_PASSWORD=cgirbfspvvojpxui ');
+putenv('PS_MAIL_FROM_EMAIL=parksharebot@gmail.com');
+putenv('PS_MAIL_ENCRYPTION=tls');
