@@ -25,6 +25,11 @@ class EmailNotifier
     /** Envoie un email HTML/texte. Retourne ['ok' => bool, 'error' => string|null]. */
     public static function send(string $to, string $subject, string $html, string $text): array
     {
+        $local = __DIR__ . '/../../config/mail.local.php';
+        if (is_file($local)) {
+            require $local;
+        }
+
         $host     = getenv('PS_MAIL_HOST');
         $port     = (int) (getenv('PS_MAIL_PORT') ?: 587);
         $username = getenv('PS_MAIL_USERNAME');
