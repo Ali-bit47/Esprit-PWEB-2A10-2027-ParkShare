@@ -1,19 +1,43 @@
 # ParkShare · Événements et réservations
 
-Module de démonstration PHP/MySQL utilisable séparément du reste du projet.
+Module PHP/MySQL du site ParkShare. Il s’ouvre depuis le menu « Événements » du site et du back office.
 
-1. Démarrer Apache et MySQL dans XAMPP.
-2. Placer le dépôt dans le dossier servi par Apache.
-3. Importer `evenements/database/demo.sql` dans phpMyAdmin. Le script utilise la base `parkshare_demo_evenements`.
-4. Ouvrir `http://localhost/<dossier-du-depot>/evenements/public/`.
+1. Installer le site (voir le README à la racine), puis importer `database/evenements_module.sql` dans phpMyAdmin.
+2. Ouvrir `index.php?action=evenements` pour les participants, ou `index.php?action=admin_evenements` avec un compte administrateur.
 
-Le sélecteur de profils simule les rôles de la démo. Le compte MySQL local se configure dans `config/database.php`.
+La connexion MySQL utilise `config/config.php` du site. La base s’appelle `parkshare_demo_evenements`. La variable d’environnement `PS_DB_EVENEMENTS` permet d’en choisir une autre.
+
+« Profil de démo » permet de passer d’Amina à Youssef. Admin n’apparaît que pour un compte du site qui a la permission `evenements.manage`.
+
+## Réglages facultatifs (Windows)
+
+- **E-mails par Gmail** : lancer `gmail.ps1`. Les identifiants sont chiffrés dans le profil Windows, jamais dans le projet.
+- **Fonctions IA** : lancer `connect-claude.ps1`, ou définir la variable d’environnement `ANTHROPIC_API_KEY`.
+
+Sans ces réglages, le module fonctionne. Les e-mails restent en attente et les fonctions IA sont limitées.
+
+## Lien avec le site
+
+- `config/site.php` partage la session, le compte connecté et les permissions du site.
+- `views/entete.php` et `views/pied.php` affichent la barre, le menu et le pied de page communs. Une modification de ces fichiers communs apparaît donc aussi ici.
+- `public/site.php` reprend `base.css`, `front.css` et `back.css` pour ces éléments communs.
+- `public/style.css` contient le reste, avec les couleurs de la charte.
 
 ## Parcours de démonstration
 
 - Avec Amina, proposer un événement, choisir une localité et un parking, puis sélectionner les places libres sur le plan.
-- Avec le profil Admin, confirmer et publier la proposition.
-- Avec Youssef, ouvrir l’événement et tester la réservation par nombre de places. Le lien invités du plan permet de sélectionner une place mise à disposition par l’organisateur.
+- Avec un compte administrateur, dans le back office, confirmer et publier la proposition.
+- Avec Youssef, ouvrir l’événement et demander deux places. Le formulaire propose des places voisines sur le plan. Les places séparées sont possibles sur demande. Le lien invités du plan permet aussi de sélectionner une place mise à disposition par l’organisateur.
+
+## Fonctions de démonstration
+
+- **Liste d’attente**. Lorsqu’un groupe de places se libère, la première demande reçoit une offre visible dans Mes réservations. Elle reste valable jusqu’à 30 minutes ou jusqu’au début de l’événement. L’expiration est traitée à la prochaine consultation de la fiche ou des réservations, ou lors d’une action sur la file.
+- **Billet QR**. Le participant ouvre son billet dans Mes réservations. Dans Participants, l’admin peut scanner le QR si le navigateur le permet, ou saisir le code, puis valider l’arrivée.
+- **Estimation parking**. Le plan affiche le tarif, la durée, le prix par place et un total mis à jour à chaque place. Le tarif de démonstration est de 2 DT en extérieur ou 3 DT en intérieur par place et par heure.
+- **Occupation simulée**. Les parkings de démo ont des étages presque pleins, partagés ou vides. Le calcul dépend du parking, de l’étage et du jour, sans rien écrire dans la base. Voir **occupationDemo()** dans controllers/ParkingCrud.php.
+- **Annulation d’une proposition**. Tant que l’admin n’a pas répondu, l’organisateur peut retirer sa proposition depuis Mes propositions avec « Annuler ». Ses places de parking sont libérées et la proposition disparaît de sa liste. L’admin la garde dans la gestion des événements, avec le statut Annulé.
+- **Modification des places**. Le formulaire de modification contient le plan du parking, pour l’organisateur (brouillon ou proposition en attente) et pour l’admin. Les places sont enregistrées avec le reste, en une seule fois. Les places déjà attribuées ne peuvent pas être retirées.
+- **Refus d’une proposition**. L’admin saisit un motif. L’organisateur le retrouve dans Mes propositions et peut corriger et renvoyer l’événement.
 
 ## Organisation
 

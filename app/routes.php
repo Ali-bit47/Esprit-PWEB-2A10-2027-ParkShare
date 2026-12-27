@@ -76,7 +76,7 @@ return [
     'reservation_arrival' => ['ReservationController', 'arrival'],
     'reservation_check'   => ['ReservationController', 'check'],
     'reservations_recues' => ['ReservationController', 'received'],
-    'evenements'       => ['ModuleController', 'front', 'evenements'],
+    'evenements'       => ['EvenementsModuleController', 'front'],
     'materiel'          => ['MaterielController', 'front'],
     'equipement'        => ['MaterielController', 'equipement'],
     'reservations'        => ['ReservationController', 'mine'],
@@ -84,7 +84,7 @@ return [
 
     'admin_places'        => ['PlaceController', 'admin'],
     'admin_reservations'  => ['ReservationController', 'admin'],
-    'admin_evenements' => ['ModuleController', 'back', 'evenements'],
+    'admin_evenements' => ['EvenementsModuleController', 'back'],
     'admin_materiel'    => ['MaterielController', 'index'],
     'materiel_show'     => ['MaterielController', 'show'],
     'materiel_create'   => ['MaterielController', 'create'],

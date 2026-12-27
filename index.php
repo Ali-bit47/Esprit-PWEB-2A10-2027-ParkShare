@@ -49,6 +49,8 @@ header('Cache-Control: no-store');                                 // pages prot
 // 4. Chargement de l'application
 // ------------------------------------------------------------
 require_once __DIR__ . '/app/helpers.php';
+require_once __DIR__ . '/evenements/controllers/Moderation.php';
+modererRequete(); // gros mots remplacés par des étoiles dans tous les champs envoyés
 
 // Chargement automatique des classes : app/Controllers/X.php ou app/Models/X.php
 spl_autoload_register(function (string $class): void {

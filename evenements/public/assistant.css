@@ -1,0 +1,39 @@
+/* Module Événements : mêmes couleurs et même police que le site (app/Views/assets/css/base.css). */
+html { scroll-padding-top:88px; }
+@media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
+/* Ces règles ne touchent ni les menus et le pied de page du site, ni l’assistant. */
+@scope (html) to (.topnav, .footer, .back-to-top, body.back > .sidebar, .main > .header, .main > .foot, #ps-chatbot) {
+body button.ps-magic, body a.ps-clear {background:#F6F3F0;color:#B03F1D;border:1px solid #F3C4B4;border-radius:30px;padding:7px 14px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+body button.ps-magic:hover {background:#FFF4EF}
+#ps-helper {margin:auto;width:min(480px,92vw);padding:0;border:0;border-radius:22px;box-shadow:0 30px 100px #26323A33;background:white;color:#26323A}
+#ps-helper::backdrop {background:#26323A77;backdrop-filter:blur(5px)}
+#ps-helper form {display:grid;gap:14px;padding:30px;background:linear-gradient(145deg,#F6F3F0,white 55%);text-align:left}
+#ps-helper strong {color:#B03F1D}
+#ps-helper h2 {font:750 25px/1.2 Inter,system-ui,sans-serif;margin:0}
+#ps-helper textarea {width:100%;resize:vertical;padding:14px;border:1px solid #E6E0DA;border-radius:12px;font:16px/1.45 Inter,system-ui,sans-serif;background:white;color:#26323A}
+#ps-helper .ps-close {position:absolute;right:12px;top:12px;background:transparent;color:#26323A;border:none;font-size:24px}
+#ps-helper output {font-size:15px;white-space:pre-line}
+#ps-titles {display:grid;gap:6px}
+#ps-titles button {border:1px solid #F3C4B4;background:white;color:#B03F1D;text-align:left}
+#ps-titles button[aria-pressed=true] {background:#FFF4EF}
+#ps-helper [type=submit] {position:sticky;bottom:14px;background:#E8623D;color:white;border-radius:12px;padding:13px;box-shadow:0 0 0 14px white}
+body button.ps-voix {margin-left:6px}
+.ps-voix svg, .ps-micro svg {width:18px;height:18px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ps-dictee {display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ps-dictee[hidden] {display:none}
+#ps-helper .ps-micro {background:white;color:#B03F1D;border:1px solid #F3C4B4;border-radius:30px;padding:9px 16px}
+#ps-helper .ps-dictee select {width:auto;padding:8px 10px;border:1px solid #E6E0DA;border-radius:12px;background:white;color:#26323A;font:15px Inter,system-ui,sans-serif}
+.ps-dictee p {flex-basis:100%;margin:0;font-size:15px}
+.ps-dictee p:empty {display:none}
+.ps-dictee small {flex-basis:100%}
+#ps-helper .ps-ecoute .ps-micro {background:#E8623D;color:white;border-color:#E8623D;animation:ps-ecoute 1.6s ease-out infinite}
+@keyframes ps-ecoute {from{box-shadow:0 0 0 0 #E8623D66}to{box-shadow:0 0 0 14px #E8623D00}}
+@media(prefers-reduced-motion:reduce) {
+  #ps-helper .ps-ecoute .ps-micro {animation:none;box-shadow:0 0 0 4px #E8623D40}
+}
+.ps-email {display:block;margin:12px 0}
+.ps-email input {width:100%}
+.ps-create {margin:0 0 12px}
+.explorer-categories:has(.ps-magic) {flex-wrap:wrap}
+.ps-email small {display:block;font-weight:400;margin-top:5px}
+}

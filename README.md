@@ -33,7 +33,7 @@ Projet Technologies Web 2A · 2026-2027 · PHP natif, architecture **MVC**, MySQ
 | Gestion des places de parking et des réservations | PlaceParking – Reservation | Page d’attente |
 | Gestion du forum et des publications | Forum – Publication | ✅ Intégré (Suivi 2 : CRUD + règles métier) |
 | Gestion de l’entretien du matériel | Entretien – Traitement | Page d’attente |
-| Gestion des événements et des réservations | Evenement – ReservationEvenement | Page d’attente |
+| Gestion des événements et des réservations | Evenement – ReservationEvenement | ✅ Intégré (dossier `evenements/`) |
 | Gestion des catégories de matériel | CategorieMateriel – Materiel | Intégré (`database/materiel.sql`) |
 
 ### Module Gestion des utilisateurs
@@ -62,6 +62,17 @@ Entités `Forum` (thème) et `Publication` liées par `publications.forum_id` : 
 - Installation : importer `database/forum.sql` **après** `database/parkshare.sql`.
 - Front Office : `index.php?action=forum` · Back Office : `index.php?action=admin_forum`
 - Règles métier détaillées : [docs/REGLES-METIER-FORUM.md](docs/REGLES-METIER-FORUM.md)
+
+### Module Événements et réservations
+
+Le module est dans le dossier `evenements/`. Il utilise les menus, le pied de page, les couleurs et la session du site.
+
+- **Installation** : importer `database/evenements_module.sql` **après** `database/parkshare.sql`. Le script crée la base `parkshare_demo_evenements` et 15 événements à venir. L’utilisateur MySQL est celui de `config/config.php`.
+- **Front Office** : `index.php?action=evenements`. Recherche sur la carte, réservation des places sur le plan, billet QR, liste d’attente, proposition d’un événement.
+- **Back Office** : `index.php?action=admin_evenements`, avec la permission `evenements.manage`. Validation des propositions, participants, contrôle des billets, e-mails.
+- **Participants de démonstration** : Amina et Youssef, à choisir dans « Profil de démo ». Les réservations ne sont pas encore reliées aux comptes du site.
+- **Sur toutes les pages** : l’assistant « Besoin d’aide ? » (sauf dans le forum, qui a le sien) et le filtre qui remplace les gros mots par des étoiles.
+- **Réglages facultatifs** (envoi des e-mails, fonctions IA) : voir [evenements/README.md](evenements/README.md).
 
 ---
 
@@ -118,6 +129,7 @@ parkshare/
 │           ├── img/           # logo, favicon
 │           ├── fonts/         # Inter
 │           └── lib/           # Bibliothèques tierces (ex. Leaflet pour la carte)
+├── evenements/                # Module Événements et réservations (public/, controllers/, models/, views/, config/)
 └── docs/
     └── GIT-WORKFLOW.md        # Organisation Git, branches, GitHub Project Board
 ```
@@ -134,6 +146,7 @@ parkshare/
 2. Démarrer **Apache** et **MySQL** depuis le panneau XAMPP.
 3. Ouvrir **phpMyAdmin** (http://localhost/phpmyadmin), onglet **SQL**, coller le contenu de `database/parkshare.sql` et cliquer sur **Exécuter**.
    La base `parkshare`, la table `users` et les comptes de démonstration sont créés.
+   Importer ensuite les autres fichiers de `database/` utiles, dont `evenements_module.sql` pour les événements.
 4. Si votre MySQL a un mot de passe ou un autre nom de base, modifier `config/config.php` :
 
    ```php

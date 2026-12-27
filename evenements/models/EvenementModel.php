@@ -13,6 +13,7 @@ final class EvenementModel
     private ?string $proposePar;
     private string $imageUrl;
     private int $placesConfirmees;
+    private string $categorie;
 
     public function __construct(
         int $id,
@@ -23,7 +24,15 @@ final class EvenementModel
         string $statut,
         ?string $proposePar,
         string $imageUrl,
-        int $placesConfirmees
+        int $placesConfirmees,
+        string $categorie = '',
+        private ?array $position = null,
+        public readonly ?array $creditPhoto = null,
+        public readonly string $description = '',
+        public readonly ?string $dateFin = null,
+        public readonly string $adresse = '',
+        public readonly string $organisateur = '',
+        public readonly string $infosPratiques = ''
     ) {
         $this->id = $id;
         $this->titre = $titre;
@@ -34,6 +43,17 @@ final class EvenementModel
         $this->proposePar = $proposePar;
         $this->imageUrl = $imageUrl;
         $this->placesConfirmees = $placesConfirmees;
+        $this->categorie = $categorie;
+    }
+
+    public function getPosition(): ?array
+    {
+        return $this->position;
+    }
+
+    public function getCategorie(): string
+    {
+        return $this->categorie;
     }
 
     public function getId(): int
