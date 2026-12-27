@@ -48,6 +48,9 @@ class ChatbotController extends Controller
     private function answer(string $text): ?string
     {
         $intents = [
+            // En premier : « annuler ma réservation » ne doit pas tomber sur la réponse « réserver ».
+            [['annul'],
+                'Pour annuler une réservation, ouvrez « Mes réservations », choisissez-la puis cliquez sur « Annuler la réservation ». C’est possible tant que la réservation n’est pas terminée et que votre arrivée n’a pas été validée. La place redevient alors disponible.'],
             [['signaler', 'signalement', 'spam', 'arnaque'],
                 'Pour signaler une publication, ouvrez-la et choisissez un motif (spam, insulte, arnaque, hors sujet). Après 3 signalements, elle est masquée en attendant un modérateur.'],
             [['modifier', 'editer', 'corriger', 'changer'],
