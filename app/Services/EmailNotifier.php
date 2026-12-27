@@ -75,7 +75,7 @@ class EmailNotifier
         } catch (Exception $e) {
             return [
                 'ok' => false,
-                'error' => 'Erreur PHPMailer : ' . $mail->ErrorInfo . ' (' . $e->getMessage() . ')'
+                'error' => self::friendlyError($mail->ErrorInfo . ' ' . $e->getMessage())
             ];
         } catch (\Throwable $e) {
             return [
@@ -83,5 +83,29 @@ class EmailNotifier
                 'error' => 'Erreur inattendue : ' . $e->getMessage()
             ];
         }
+    }
+
+    /**
+     * Traduit les refus SMTP courants en un message lisible par l'administrateur.
+     * Le détail technique reste dans le journal PHP.
+     */
+    private static function friendlyError(string $detail): string
+    {
+        error_log('ParkShare EmailNotifier : ' . $detail);
+
+        // Gmail : quota d'envoi quotidien du compte atteint (550 5.4.5).
+        if (stripos($detail, 'sending limit') !== false || str_contains($detail, '5.4.5')) {
+            return 'le compte Gmail d’envoi a atteint sa limite quotidienne d’emails fixée par Google. '
+                . 'L’envoi redevient possible d’ici 24 heures : réessayez plus tard avec « Renvoyer l’email »';
+        }
+        // Identifiants refusés (mot de passe d'application révoqué ou erroné).
+        if (stripos($detail, 'authenticate') !== false || str_contains($detail, '535')) {
+            return 'le compte Gmail d’envoi a refusé la connexion. Vérifiez le mot de passe d’application dans config/mail.local.php';
+        }
+        // Pas de connexion au serveur (Internet coupé, port bloqué).
+        if (stripos($detail, 'connect') !== false) {
+            return 'impossible de joindre le serveur d’envoi. Vérifiez la connexion Internet puis réessayez';
+        }
+        return 'le serveur d’envoi a refusé le message. Réessayez plus tard';
     }
 }
