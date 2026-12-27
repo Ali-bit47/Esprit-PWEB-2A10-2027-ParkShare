@@ -10,9 +10,10 @@ $_SESSION['cle_parking'] ??= bin2hex(random_bytes(24));
 $jeton = $_SESSION['jeton'];
 $cle = $_SESSION['cle_parking'];
 $lien = (string) ($_GET['lien'] ?? '');
-$profil = profilEvenements();
-$admin = $lien === '' && $profil === 'Admin';
+$compte = compteEvenements();
 $id = (int) ($_GET['id'] ?? 0);
+
+if ($lien === '') exigerCompte(pageDemandee('parking.php'));
 
 if ($lien === '' && $id) {
     $event = requete($db, 'SELECT * FROM evenements WHERE id=?', [$id])->fetch();
@@ -22,7 +23,8 @@ if ($lien === '' && $id) {
         JOIN evenements e ON e.id=q.evenement_id WHERE q.lien=?', [$lien])->fetch();
     $event = $quota;
 }
-$organisateur = $lien === '' && !$admin && $event && $event['propose_par'] === $profil;
+$organisateur = $lien === '' && $event && memeCompte($event['propose_par'], $compte);
+$admin = $lien === '' && !$organisateur && peutGererEvenements();
 $gestion = $admin || $organisateur;
 $brouillonEnregistre = $organisateur && ($_SESSION['brouillon_proposition_enregistre'] ?? null) === $id;
 if ($brouillonEnregistre) unset($_SESSION['brouillon_proposition_enregistre']);
@@ -43,8 +45,9 @@ if (isset($_GET['csv'])) {
     $sortie = fopen('php://output', 'w');
     fwrite($sortie, "\xEF\xBB\xBF");
     fputcsv($sortie, ['Invité','Étage','Place'], ';', '"', '');
-    $invites = requete($db, 'SELECT invite,niveau,numero FROM places_evenement
-        WHERE quota_id=? AND invite IS NOT NULL ORDER BY niveau,numero', [$quota['id']]);
+    $invites = requete($db, "SELECT COALESCE(NULLIF(TRIM(CONCAT_WS(' ', r.prenom, r.nom)), ''), p.invite) AS invite, p.niveau, p.numero
+        FROM places_evenement p LEFT JOIN reservations r ON r.id=p.reservation_id
+        WHERE p.quota_id=? AND p.invite IS NOT NULL ORDER BY p.niveau,p.numero", [$quota['id']]);
     foreach ($invites as $place) {
         $nom = $place['invite'];
         if (preg_match('/^[\s]*[=+@-]/u', $nom)) {
@@ -75,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($organisateur && $action === 'envoyer-proposition') {
             $etat = requete($db, 'SELECT statut, propose_par, date_debut FROM evenements WHERE id=? FOR UPDATE', [$id])->fetch();
             $quotaActif = requete($db, 'SELECT id FROM quotas_parking WHERE evenement_id=? FOR UPDATE', [$id])->fetchColumn();
-            if (!$etat || $etat['propose_par'] !== $profil || $etat['statut'] !== 'brouillon' || !$quotaActif || strtotime($etat['date_debut']) <= time()) {
+            if (!$etat || !memeCompte($etat['propose_par'], $compte) || $etat['statut'] !== 'brouillon' || !$quotaActif || strtotime($etat['date_debut']) <= time()) {
                 throw new DomainException('Cette proposition ne peut pas être envoyée. Vérifiez le créneau et les places.');
             }
             requete($db, "UPDATE evenements SET statut='a_valider',motif_refus=NULL WHERE id=?", [$id]);
@@ -101,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             throw new DomainException('Action indisponible.');
         }
-        if ($gestion) noterCourriers($db, $avant, etatEvenement($db, $id), $action, $profil);
+        if ($gestion) noterCourriers($db, $avant, etatEvenement($db, $id), $action, $compte);
         $db->commit();
     } catch (DomainException $erreur) {
         $db->rollBack();
@@ -149,7 +152,7 @@ $selectionGardee = $selectionEvenement === $id ? array_fill_keys($selectionGarde
 $places = $quota ? requete($db, 'SELECT * FROM places_evenement WHERE quota_id=? ORDER BY niveau,numero', [$quota['id']])->fetchAll() : [];
 // Qui a réservé chaque place : seulement pour l’organisateur de l’événement et l’administrateur, jamais par le lien invités.
 $nomsReserves = $gestion && $quota ? requete($db, "SELECT CONCAT(p.niveau, ':', p.numero),
-        COALESCE(NULLIF(TRIM(CONCAT_WS(' ', r.prenom, r.nom)), ''), p.invite, r.participant)
+        COALESCE(NULLIF(TRIM(CONCAT_WS(' ', r.prenom, r.nom)), ''), p.invite)
     FROM places_evenement p LEFT JOIN reservations r ON r.id=p.reservation_id
     WHERE p.quota_id=? AND (p.invite IS NOT NULL OR p.reservation_id IS NOT NULL)", [$quota['id']])->fetchAll(PDO::FETCH_KEY_PAIR) : [];
 $parNiveau = [];

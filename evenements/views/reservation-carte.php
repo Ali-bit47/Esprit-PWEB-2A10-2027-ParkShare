@@ -91,26 +91,26 @@
           </details>
         <?php endif ?>
         <div class="reservation-fin">
-          <button type="button" class="bouton-liberer" data-liberer="liberer-<?= $reservationId ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg> <?= $enAttente ? 'Quitter la liste d’attente' : 'Libérer ma place' ?></button>
+          <button type="button" class="bouton-liberer" data-liberer="liberer-<?= $reservationId ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg> <?= $enAttente ? 'Quitter la liste d’attente' : ((int) $item['quantite'] > 1 ? 'Libérer mes places' : 'Libérer ma place') ?></button>
           <?php if ($enAttente): ?><a class="bouton secondaire" href="?page=evenements" data-retour-etape title="Revenir en arrière. Votre demande ne change pas.">Annuler</a><?php endif ?>
         </div>
       </div>
     </div>
   </section>
-  <?php if ($avecBillet) require __DIR__ . '/billet-reservation.php'; ?>
+  <?php if ($avecBillet) require __DIR__ . $vueBillet; ?>
   <dialog class="dialogue-liberer" id="liberer-<?= $reservationId ?>" aria-labelledby="titre-liberer-<?= $reservationId ?>">
     <span class="dialogue-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></span>
-    <h2 id="titre-liberer-<?= $reservationId ?>"><?= $enAttente ? 'Quitter la liste d’attente ?' : 'Libérer votre place ?' ?></h2>
+    <h2 id="titre-liberer-<?= $reservationId ?>"><?= $enAttente ? 'Quitter la liste d’attente ?' : ((int) $item['quantite'] > 1 ? 'Libérer vos places ?' : 'Libérer votre place ?') ?></h2>
     <p>
       <?php if ($enAttente): ?>
         Vous perdrez votre rang pour « <?= e($item['titre']) ?> ».
       <?php else: ?>
-        Votre réservation pour « <?= e($item['titre']) ?> » sera annulée et <strong><?= e($codesPlaces ?: $quantitePlaces) ?></strong> <?= (int) $item['quantite'] > 1 ? 'redeviendront disponibles' : 'redeviendra disponible' ?> pour les autres. Votre billet ne fonctionnera plus.
+        Votre réservation pour « <?= e($item['titre']) ?> » sera annulée et <strong><?= e($codesPlaces ?: $quantitePlaces) ?></strong> <?= (int) $item['quantite'] > 1 ? 'redeviendront disponibles' : 'redeviendra disponible' ?> pour les autres. <?= (int) $item['quantite'] > 1 ? 'Vos billets ne fonctionneront plus.' : 'Votre billet ne fonctionnera plus.' ?>
       <?php endif ?>
     </p>
     <div class="actions">
       <form method="dialog"><button class="secondaire" autofocus><?= $enAttente ? 'Rester sur la liste' : 'Garder ma réservation' ?></button></form>
-      <form method="post" data-confirmer-liberer><?php champsAction('annuler', $reservationId, $jeton) ?><button><?= $enAttente ? 'Quitter la liste' : 'Libérer ma place' ?></button></form>
+      <form method="post" data-confirmer-liberer><?php champsAction('annuler', $reservationId, $jeton) ?><button><?= $enAttente ? 'Quitter la liste' : ((int) $item['quantite'] > 1 ? 'Libérer mes places' : 'Libérer ma place') ?></button></form>
     </div>
   </dialog>
 </article>

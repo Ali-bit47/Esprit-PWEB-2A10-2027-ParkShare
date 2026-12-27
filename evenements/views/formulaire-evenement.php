@@ -3,28 +3,28 @@
   $val = $saisie + ($event ?? []) + ['titre'=>'', 'lieu'=>'', 'date_debut'=>'', 'date_fin'=>null, 'statut'=>'a_valider'];
   if ($quotaEdition && !$val['date_fin']) $val['date_fin'] = $quotaEdition['fin'];
   $parkingObligatoire = !$id || $quotaExistant || !empty($event['parking_propose_id']);
-  [$titreFormulaire, $introFormulaire] = match (true) {
-      $revision => ['Modifier la proposition', 'Corrigez les informations de « ' . $event['titre'] . ' » et ses places de parking, puis enregistrez.'],
-      $editionAdmin => ['Modifier un événement', 'Vous modifiez « ' . $event['titre'] . ' »' . ($planEditable ? ' et ses places de parking.' : '.')],
-      $admin => ['Créer un événement', 'Préparez un événement sur ParkShare et associez-le à un parking.'],
-      default => ['Proposer un événement', 'Préparez votre événement sur ParkShare et associez-le à un parking.'],
+  $titreFormulaire = match (true) {
+      $revision => 'Modifier la proposition',
+      $editionAdmin => 'Modifier un événement',
+      $admin => 'Créer un événement',
+      default => 'Proposer un événement',
   };
   $lieuSaisi = $saisie['lieu'] ?? (($event['adresse_lieu'] ?? '') ?: $val['lieu']);
 ?>
 <div class="proposition-entete">
   <span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></span>
-  <div><h1><?= $titreFormulaire ?></h1><p><?= e($introFormulaire) ?></p></div>
+  <h1><?= $titreFormulaire ?></h1>
 </div>
 <div class="formulaire-retour">
   <?php if ($pageProposer): ?>
     <a class="bouton secondaire" href="?page=mes-propositions">Suivre mes propositions</a> <small id="etat-brouillon-proposition" role="status"></small> <button type="button" id="effacer-brouillon-proposition" class="secondaire" hidden>Effacer le brouillon</button>
   <?php else: ?>
-    <a class="bouton secondaire" href="<?= $admin ? 'index.php' : '?page=mes-propositions' ?>">← <?= $admin ? 'Tous les événements' : 'Mes propositions' ?></a>
+    <a class="bouton secondaire" href="<?= $admin ? '?page=gestion' : '?page=mes-propositions' ?>">← <?= $admin ? 'Tous les événements' : 'Mes propositions' ?></a>
   <?php endif ?>
 </div>
 <?php if (!$id): ?><div class="ps-create"><?php require __DIR__ . '/assistant.php' ?></div><?php endif ?>
 <form method="post" enctype="multipart/form-data" novalidate data-controle="evenement" data-debut="<?= e(str_replace(' ', 'T', substr($event['date_debut'] ?? '', 0, 16))) ?>"
-  <?php if ($pageProposer): ?>data-brouillon-profil="<?= e($profil) ?>" data-saisie-serveur="<?= (int) (bool) $saisie ?>"<?php endif ?> data-parking-obligatoire="<?= (int) $parkingObligatoire ?>" <?= $quotaExistant ? 'data-quota-evenement="' . (int) $id . '"' : '' ?> class="formulaire evenement-form evenement-form-carte">
+  <?php if ($pageProposer): ?>data-brouillon-compte="<?= e($compte) ?>" data-saisie-serveur="<?= (int) (bool) $saisie ?>"<?php endif ?> data-parking-obligatoire="<?= (int) $parkingObligatoire ?>" <?= $quotaExistant ? 'data-quota-evenement="' . (int) $id . '"' : '' ?> class="formulaire evenement-form evenement-form-carte">
   <?php champsAction($revision ? 'modifier-proposition' : ($admin ? 'enregistrer' : 'proposer'), $id, $jeton) ?>
   <input type="hidden" name="image_suggestion" value="<?= e($saisie['image_suggestion'] ?? '') ?>"
     data-visuels="<?= e(json_encode(array_values(catalogueVisuelsEvenement()), JSON_THROW_ON_ERROR)) ?>">
@@ -98,10 +98,8 @@
         </label>
       </div>
       <small id="parking-disponible" aria-live="polite"></small>
-      <small id="details-parking-selectionne"></small>
       <details id="comparaison-parkings" class="parking-comparaison" hidden>
         <summary>Comparer les parkings</summary>
-        <small>Distances indicatives jusqu’au centre de la localité. Les parkings de démo n’ont pas de coordonnées précises.</small>
         <ul id="options-comparaison-parkings"></ul>
       </details>
       <figure class="parking-photo" id="apercu-parking" hidden>
@@ -112,7 +110,6 @@
   <div class="proposition-droite">
     <section class="panneau proposition-creneau" aria-labelledby="titre-creneau">
       <h2 id="titre-creneau">Créneau de l’événement</h2>
-      <p>Indiquez la date et l’heure de début et de fin de votre événement.</p>
       <div class="proposition-horaires">
         <strong>Début du créneau</strong>
         <div class="evenement-horaire">
@@ -166,7 +163,7 @@
     <div class="places-tete">
       <div>
         <h2 id="titre-places-evenement">Places de parking</h2>
-        <p>Cliquez sur une place pour l’ajouter ou la retirer. Tout est enregistré en même temps que l’événement.</p>
+        <p>Cliquez sur une place pour l’ajouter ou la retirer.</p>
       </div>
       <p class="places-bilan" role="status"><strong data-places-nombre></strong> <span data-places-total></span></p>
     </div>
@@ -179,7 +176,7 @@
   </section>
 <?php endif ?>
     <div class="actions evenement-actions">
-      <a class="bouton secondaire" href="<?= $revision ? '?page=mes-propositions' : 'index.php' ?>">Annuler</a>
+      <a class="bouton secondaire" href="<?= $revision ? '?page=mes-propositions' : ($admin ? '?page=gestion' : 'index.php') ?>">Annuler</a>
       <button><?= $id ? 'Enregistrer' : 'Continuer vers le parking' ?></button>
     </div>
 <?php if (!$planEditable): ?>

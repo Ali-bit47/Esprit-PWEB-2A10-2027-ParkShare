@@ -1,9 +1,9 @@
 <?php
-// Suivi des événements proposés par le profil. Attend $events, $suivi, $revisions, $profil et $jeton.
+// Suivi des événements proposés par la personne connectée. Attend $events, $suivi, $revisions, $compte et $jeton.
 // Une proposition annulée par son organisateur n’a plus de places : elle n’est plus affichée.
 $groupes = ['attente' => [], 'brouillons' => [], 'publies' => [], 'archives' => []];
 foreach ($events as $item) {
-    if ($item->getProposePar() !== $profil || ($item->getStatut() === 'annule' && empty($suivi[$item->getId()]['places']))) continue;
+    if ($item->getProposePar() !== $compte || ($item->getStatut() === 'annule' && empty($suivi[$item->getId()]['places']))) continue;
     $passe = strtotime($item->getDateDebut()) <= time();
     $groupes[match (true) {
         $item->getStatut() === 'a_valider' => 'attente',
@@ -21,7 +21,7 @@ $titresGroupes = ['attente' => 'En attente de validation', 'brouillons' => 'À t
 <?php if (!array_filter($groupes)): ?>
   <div class="reservation-vide">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
-    <p><strong>Vous n’avez pas encore proposé d’événement</strong>Vos brouillons et vos événements envoyés à l’administrateur apparaîtront ici.</p>
+    <p><strong>Vous n’avez pas encore proposé d’événement</strong></p>
     <a class="bouton" href="?page=proposer">Proposer un événement</a>
   </div>
 <?php endif ?>

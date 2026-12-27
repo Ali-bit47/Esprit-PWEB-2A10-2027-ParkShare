@@ -1,34 +1,27 @@
 <?php
-// Assistant affiché sur toutes les pages. Le site principal passe $chatbotModule = 'evenements/public/'.
-$chatbotModule ??= '';
-$chatbotSurSite = $chatbotModule !== '';
+// Assistant des pages Événements. Le reste du site ne l’affiche pas.
 $chatbotDossier = dirname(__DIR__) . '/public/';
 $_SESSION['jeton'] ??= bin2hex(random_bytes(16));
 require_once dirname(__DIR__) . '/config/site.php';
-$chatbotProfil = profilEvenements();
-$chatbotCompte = !empty($_SESSION['user_id']) ? (string) ($_SESSION['role'] ?? '') : '';
+$chatbotCompte = compteEvenements() !== '0' ? (string) ($_SESSION['role'] ?? '') : '';
 $chatbotSuggestions = match (true) {
-    $chatbotSurSite && $chatbotCompte === 'admin' => ['gerer-utilisateurs'=>'Gérer les utilisateurs', 'trouver-evenement'=>'Trouver un événement', 'mot-de-passe'=>'Changer mon mot de passe'],
-    $chatbotSurSite && $chatbotCompte !== '' => ['reserver'=>'Réserver une place', 'creer-evenement'=>'Créer un événement', 'modifier-profil'=>'Modifier mon profil'],
-    $chatbotSurSite => ['decouvrir'=>'Découvrir ParkShare', 'creer-compte'=>'Créer un compte', 'reserver'=>'Réserver une place'],
-    $chatbotProfil === 'Admin' => ['admin-valider'=>'Valider une proposition', 'admin-creer-evenement'=>'Créer un événement', 'admin-participants'=>'Enregistrer les arrivées'],
+    !empty($admin) => ['admin-valider'=>'Valider une proposition', 'admin-creer-evenement'=>'Créer un événement', 'admin-participants'=>'Enregistrer les arrivées'],
     default => ['creer-evenement'=>'Créer un événement', 'reserver'=>'Réserver une place', 'billet'=>'Retrouver mon billet', 'decouvrir'=>'Découvrir ParkShare'],
 };
-$chatbotVersion = static fn (string $fichier): string => e($chatbotModule . $fichier . '?v=' . filemtime($chatbotDossier . $fichier));
+$chatbotVersion = static fn (string $fichier): string => e($fichier . '?v=' . filemtime($chatbotDossier . $fichier));
 ?>
 <link rel="stylesheet" href="<?= $chatbotVersion('chatbot.css') ?>">
 <div id="ps-chatbot"
      data-jeton="<?= e($_SESSION['jeton']) ?>"
-     data-module="<?= e($chatbotModule) ?>"
-     data-site="<?= $chatbotSurSite ? '' : '../../' ?>"
-     data-ici="<?= $chatbotSurSite ? 'compte' : 'module' ?>"
-     data-profil="<?= e($chatbotProfil) ?>"
+     data-module=""
+     data-site="../../"
+     data-ici="module"
      data-compte="<?= e($chatbotCompte) ?>"
-     data-personne="<?= e($chatbotProfil . '|' . (int) ($_SESSION['user_id'] ?? 0)) ?>"
+     data-personne="<?= e(compteEvenements()) ?>"
      data-guide="<?= $chatbotVersion('guide-parkshare.json') ?>">
-  <button type="button" id="ps-chat-ouvrir" aria-expanded="false" aria-controls="ps-chat">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg>
-    <span>Besoin d’aide ?</span>
+  <button type="button" id="ps-chat-ouvrir" class="ps-chat-bouton-forum" aria-expanded="false" aria-controls="ps-chat">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></svg>
+    <span>Assistant</span>
   </button>
   <div id="ps-chat" role="dialog" aria-labelledby="ps-chat-titre" hidden>
     <div class="ps-chat-tete">

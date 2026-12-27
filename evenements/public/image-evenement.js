@@ -171,7 +171,7 @@ if (autrePhoto) {
         champs.credit_photo.value = JSON.stringify(photo);
         messageImage('');
         afficherImage(photo.url);
-        etatPhoto.textContent = 'Photo choisie d’après le titre · ' + [photo.auteur, photo.licence].filter(Boolean).join(' · ');
+        etatPhoto.textContent = '';
         autrePhoto.hidden = photos.length < 2;
         enregistrerChoix();
     }
@@ -211,7 +211,7 @@ if (autrePhoto) {
             champs.image_suggestion.value = resultat.image_suggestion ?? '';
             afficherImage(champs.image_suggestion.value || null);
             etatPhoto.textContent = resultat.image_suggestion
-                ? 'Illustration choisie d’après le titre.'
+                ? ''
                 : 'Aucune photo trouvée pour ce titre. Vous pouvez ajouter la vôtre.';
             enregistrerChoix();
         } catch {
@@ -272,7 +272,7 @@ if (autrePhoto) {
         champs.credit_photo.value = '';
         champs.image_auto.value = '0';
         autrePhoto.hidden = !photos.length;
-        etatPhoto.textContent = 'Aucune photo ne sera ajoutée automatiquement.';
+        etatPhoto.textContent = '';
         enregistrerChoix();
     });
     // Attend que le brouillon local soit restauré par parking-proposition.js.

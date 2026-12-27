@@ -13,7 +13,6 @@
       <?php if ($dureeFiche = dureeEvenement($evenementFiche['date_debut'], $evenementFiche['date_fin'] ?? null)): ?><p><span aria-hidden="true">◷</span> Durée : <?= e($dureeFiche) ?></p><?php endif ?>
       <strong><?= e($indicationPlaces) ?></strong>
       <?php $options = json_decode($evenementFiche['options_publiques'] ?? '{}', true) ?: []; ?>
-      <?php $creditEvenement = $options['credit_photo'] ?? null; require __DIR__ . '/credit-photo-evenement.php'; ?>
         <section class="fiche-infos-publiques">
           <h2>À propos de l’événement</h2>
           <?php if (!empty($evenementFiche['organisateur_public'])): ?><p><b>Organisé par</b> <?= e($evenementFiche['organisateur_public']) ?></p><?php endif ?>

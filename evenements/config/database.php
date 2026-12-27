@@ -8,7 +8,7 @@ date_default_timezone_set('Africa/Tunis');
 function connexion(): PDO
 {
     return new PDO(
-        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . (getenv('PS_DB_EVENEMENTS') ?: 'parkshare_demo_evenements') . ';charset=utf8mb4',
+        'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . (getenv('PS_DB_EVENEMENTS') ?: 'parkshare_evenements') . ';charset=utf8mb4',
         DB_USER,
         DB_PASS,
         [

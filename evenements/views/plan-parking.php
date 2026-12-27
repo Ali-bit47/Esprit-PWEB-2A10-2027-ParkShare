@@ -94,5 +94,4 @@ for ($i = 0; $i < $parkingModele->getNiveaux(); $i++) {
       <?php endforeach ?>
     </div>
   </div>
-  <?php if (in_array($vuePlan, ['selection', 'modification'], true) || ($vuePlan === 'apercu' && $creneauValide)): ?><p class="plan-note">Occupation simulée pour la démonstration.</p><?php endif ?>
 </section>

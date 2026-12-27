@@ -108,7 +108,7 @@
                         choice.addEventListener('click', () => {
                             fields.titre.value = title;
                             fields.titre.dispatchEvent(new Event('input', {bubbles:true}));
-                            output.textContent = 'Titre sélectionné.';
+                            output.textContent = '';
                             focusField('titre');
                         });
                         choices.append(choice);
@@ -125,7 +125,7 @@
                 apply.addEventListener('click', () => {
                     fields[target].value = data.texte;
                     fields[target].dispatchEvent(new Event('input', {bubbles:true}));
-                    output.textContent = 'Suggestion appliquée.';
+                    output.textContent = '';
                     focusField(target);
                 });
                 output.replaceChildren(suggestion, apply);

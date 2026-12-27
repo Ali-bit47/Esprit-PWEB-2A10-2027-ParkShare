@@ -1,6 +1,5 @@
     <section class="panneau evenement-image image-champ" aria-labelledby="titre-image">
       <h2 id="titre-image">Image de l’événement <span>Facultatif</span></h2>
-      <p>Ajoutez une image pour illustrer votre événement.</p>
       <div class="image-grille">
         <div class="image-apercu">
           <span class="image-etiquette">Aperçu</span>
@@ -16,7 +15,7 @@
           <small id="image-nom" aria-live="polite"></small>
           <?php if (!$id): ?>
             <button type="button" id="autre-photo" class="secondaire" hidden>Autre photo</button>
-            <small id="etat-photo-auto" role="status">Sans image de votre part, une photo est choisie d’après le titre.</small>
+            <small id="etat-photo-auto" role="status"></small>
           <?php endif ?>
         </div>
       </div>

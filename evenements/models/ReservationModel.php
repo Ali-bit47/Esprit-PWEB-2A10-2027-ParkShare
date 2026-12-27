@@ -5,7 +5,7 @@ declare(strict_types=1);
 final class ReservationModel
 {
     private int $id;
-    private string $participant;
+    private ?string $participant;
     private string $statut;
     private ?string $prenom;
     private ?string $nom;
@@ -14,7 +14,7 @@ final class ReservationModel
 
     public function __construct(
         int $id,
-        string $participant,
+        ?string $participant,
         string $statut,
         ?string $prenom,
         ?string $nom,
@@ -40,12 +40,12 @@ final class ReservationModel
         $this->id = $id;
     }
 
-    public function getParticipant(): string
+    public function getParticipant(): ?string
     {
         return $this->participant;
     }
 
-    public function setParticipant(string $participant): void
+    public function setParticipant(?string $participant): void
     {
         $this->participant = $participant;
     }

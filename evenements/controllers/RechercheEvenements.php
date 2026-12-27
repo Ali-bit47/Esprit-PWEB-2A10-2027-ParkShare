@@ -31,6 +31,54 @@ function evenementCorrespond(EvenementModel $evenement, string $recherche): bool
     return $theme !== '' && in_array($theme, themesEvenement($evenement), true);
 }
 
+// Without the AI service: town, date, status and words of the description are read here. The best matches win.
+function evenementsDecrits(array $evenements, string $texte): array {
+    $reste = lieuNormalise($texte);
+    $aide = aideLocale($texte);
+    $garder = [];
+    foreach (['a_valider'=>'a valider|en attente|a approuver|pending', 'brouillon'=>'brouillons?|drafts?',
+        'annule'=>'annulee?s?|cancell?ed', 'publie'=>'publiee?s?|published'] as $statut=>$motif) {
+        if (!preg_match("/\\b($motif)\\b/u", $reste)) continue;
+        $garder[] = static fn (EvenementModel $ev): bool => $ev->getStatut() === $statut;
+        $reste = preg_replace("/\\b($motif)\\b/u", ' ', $reste);
+        break;
+    }
+    if (preg_match('/\b(passee?s?|terminee?s?|past|finished)\b/u', $reste)) {
+        $garder[] = static fn (EvenementModel $ev): bool => strtotime($ev->getDateDebut()) < time();
+        $reste = preg_replace('/\b(passee?s?|terminee?s?|past|finished)\b/u', ' ', $reste);
+    }
+    if (preg_match('/\b(complets?|full)\b/u', $reste)) {
+        $garder[] = static fn (EvenementModel $ev): bool => placesRestantesEvenement($ev) === 0;
+        $reste = preg_replace('/\b(complets?|full)\b/u', ' ', $reste);
+    }
+    $mois = ['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+    foreach ($mois as $i=>$nom) {
+        if (!preg_match("/\\b$nom\\b/", $reste)) continue;
+        $garder[] = static fn (EvenementModel $ev): bool => (int) date('n', strtotime($ev->getDateDebut())) === $i + 1;
+        $reste = preg_replace("/\\b(\\d{1,2} )?$nom( \\d{4})?\\b/", ' ', $reste);
+        break;
+    }
+    if (!empty($aide['date'])) $garder[] = static fn (EvenementModel $ev): bool => str_starts_with($ev->getDateDebut(), $aide['date']);
+    if (!empty($aide['lieu'])) {
+        $villes = $aide['lieu'] === 'Grand Tunis' ? ['tunis','ariana','ben arous','manouba','la marsa','carthage','rades','ez zahra','les berges du lac'] : [lieuNormalise($aide['lieu'])];
+        $garder[] = static fn (EvenementModel $ev): bool => (bool) array_filter($villes, static fn (string $ville): bool => str_contains(lieuNormalise($ev->getLieu()), $ville));
+    }
+    foreach ($garder as $filtre) $evenements = array_values(array_filter($evenements, $filtre));
+    $mots = array_diff(motsRecherche($reste), motsRecherche($aide['lieu'] ?? ''), ['week','end','weekend','demain','tomorrow','encore','deja','place','grand']);
+    if (!$mots) return $garder ? $evenements : [];
+    $theme = themePhotoEvenement($reste);
+    $notes = [];
+    foreach ($evenements as $ev) {
+        $note = $theme !== '' && in_array($theme, themesEvenement($ev), true) ? count($mots) : 0;
+        foreach ($mots as $mot) $note += evenementCorrespond($ev, $mot) ? 1 : 0;
+        if (!$note && ($aide['categorie'] ?? 'autre') !== 'autre' && categorieEvenement($ev) === $aide['categorie']) $note = 1;
+        if ($note) $notes[$ev->getId()] = $note;
+    }
+    if (!$notes) return [];
+    $seuil = max($notes);
+    return array_values(array_filter($evenements, static fn (EvenementModel $ev): bool => ($notes[$ev->getId()] ?? 0) === $seuil));
+}
+
 function evenementsAVenir(PDO $db): array {
     return array_values(array_filter(array_map('evenementDepuisLigne', evenements($db)),
         static fn (EvenementModel $ev): bool => $ev->getStatut() === 'publie' && strtotime($ev->getDateDebut()) > time()));

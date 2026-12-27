@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS parkshare_demo_evenements CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE parkshare_demo_evenements;
+CREATE DATABASE IF NOT EXISTS parkshare_evenements CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE parkshare_evenements;
 
 CREATE TABLE IF NOT EXISTS evenements (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS evenements (
 CREATE TABLE IF NOT EXISTS reservations (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     evenement_id INT UNSIGNED NOT NULL,
-    participant ENUM('Amina', 'Youssef') NOT NULL,
+    participant INT UNSIGNED NULL, -- id du compte dans parkshare.users
     statut ENUM('confirmee', 'annulee') NOT NULL,
     UNIQUE (evenement_id, participant),
     FOREIGN KEY (evenement_id) REFERENCES evenements(id) ON DELETE RESTRICT
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS places_evenement (
 ) ENGINE=InnoDB;
 
 ALTER TABLE evenements MODIFY COLUMN statut ENUM('brouillon','publie','annule','a_valider') NOT NULL;
-ALTER TABLE evenements ADD COLUMN IF NOT EXISTS propose_par VARCHAR(100) NULL;
+ALTER TABLE evenements ADD COLUMN IF NOT EXISTS propose_par INT UNSIGNED NULL;
 
 
 ALTER TABLE parkings_demo ADD COLUMN IF NOT EXISTS ville VARCHAR(100) NULL;

@@ -36,7 +36,7 @@ function ajouterCourrier(PDO $db, string $type, ?string $destinataire, array $do
     if ($destinataire !== '@admin') {
         if (!filter_var($destinataire, FILTER_VALIDATE_EMAIL)) return false;
         $domaine = strtolower(substr(strrchr($destinataire, '@'), 1));
-        // Les comptes de démonstration ont des adresses inventées : rien n’y est envoyé.
+        // Les comptes d’exemple ont des adresses inventées : rien n’y est envoyé.
         if (in_array($domaine, reglagesCourriel()['domaines_fictifs'], true)
             || preg_match('/(^|\.)(example(\.(com|net|org))?|test|invalid|localhost|local)$/', $domaine)) return false;
     }
@@ -136,17 +136,13 @@ function etatEvenement(PDO $db, int $id): ?array
         WHERE r.evenement_id=? ORDER BY s.niveau,s.numero', [$id]) as $place) {
         $etat['reservations'][$place['reservation_id']]['places'][] = nomNiveau((int) $place['niveau']) . ' · ' . nomPlace((int) $place['numero']);
     }
-    if ($ligne['propose_par'] !== null) {
-        // Le profil n’a pas d’adresse : on utilise celle de sa dernière réservation.
-        $etat['organisateur'] = requete($db, "SELECT email FROM reservations WHERE participant=? AND email<>'' ORDER BY COALESCE(confirmation_due,attente_depuis) DESC,id DESC LIMIT 1",
-            [$ligne['propose_par']])->fetchColumn() ?: null;
-    }
+    $etat['organisateur'] = compteSite($ligne['propose_par'])['email'] ?? null;
     return $etat;
 }
 
 function lettreParticipant(array $etat, array $r): array
 {
-    return ['prenom' => $r['prenom'] ?: $r['participant'], 'fiche' => $etat['fiche'] + [
+    return ['prenom' => $r['prenom'] ?: (compteSite($r['participant'])['prenom'] ?? ''), 'fiche' => $etat['fiche'] + [
         'quantite' => (int) $r['quantite'], 'places' => $r['places'], 'offre_jusqua' => $r['offre_jusqua'], 'arrive_le' => $r['arrive_le'],
     ]];
 }
@@ -169,7 +165,7 @@ function changementsEvenement(array $avant, array $apres): array
 }
 
 // Compare l’événement avant et après une action, puis note chaque message utile.
-function noterCourriers(PDO $db, ?array $avant, ?array $apres, string $action, string $profil): void
+function noterCourriers(PDO $db, ?array $avant, ?array $apres, string $action, string $compte): void
 {
     if (!$avant && !$apres) return;
     $statutAvant = $avant['ligne']['statut'] ?? null;
@@ -186,7 +182,7 @@ function noterCourriers(PDO $db, ?array $avant, ?array $apres, string $action, s
             if (!$actif($a) || !$futurAvant) continue;
             $attente = $a['statut'] === 'en_attente';
             $type = match (true) {
-                $action === 'annuler' && $a['participant'] === $profil => $attente ? 'attente-quittee' : 'reservation-annulee',
+                $action === 'annuler' && memeCompte($a['participant'], $compte) => $attente ? 'attente-quittee' : 'reservation-annulee',
                 $statutApres !== 'publie' => 'evenement-annule',
                 $attente && $a['offre_jusqua'] && strtotime($a['offre_jusqua']) <= time() => 'offre-expiree',
                 default => 'reservation-retiree',
@@ -208,7 +204,7 @@ function noterCourriers(PDO $db, ?array $avant, ?array $apres, string $action, s
 
         $placesChangees = $a['statut'] === 'confirmee' && $b['statut'] === 'confirmee' && $a['places'] !== $b['places'] && $b['places'];
         $lignes = $changements;
-        if ($profil === 'Admin' && $placesChangees && $statutApres === 'publie' && $futurApres) {
+        if ($action !== 'changer-places' && $placesChangees && $statutApres === 'publie' && $futurApres) {
             $lignes['Nouvelle place de parking'] = [count($b['places']) > 1 ? 'Vos places' : 'Votre place', implode("\n", $b['places']), implode(', ', $a['places']) ?: 'Non attribuée'];
         } elseif ($placesChangees && $futurApres) {
             ajouterCourrier($db, 'places-modifiees', $b['email'], $lettre + ['anciennes' => $a['places']]);
@@ -228,7 +224,7 @@ function noterCourriers(PDO $db, ?array $avant, ?array $apres, string $action, s
             }
             ajouterCourrier($db, 'coordonnees-modifiees', $b['email'], $lettre + ['lignes' => $details]);
         }
-        if (!$a['arrive_le'] && $b['arrive_le']) ajouterCourrier($db, 'arrivee', $b['email'], $lettre, date('Y-m-d H:i:s', strtotime('+1 day')));
+        if (!$a['arrive_le'] && $b['arrive_le']) ajouterCourrier($db, 'arrivee', $b['email'], $lettre, date('Y-m-d H:i:s', strtotime('+1 day')), 'arrivee-' . $rid . '-' . $b['billet']); // une seule fois, même si l’arrivée est corrigée
     }
     noterCourriersOrganisateur($db, $avant, $apres, $action);
 }
@@ -236,13 +232,13 @@ function noterCourriers(PDO $db, ?array $avant, ?array $apres, string $action, s
 function noterCourriersOrganisateur(PDO $db, ?array $avant, ?array $apres, string $action): void
 {
     $etat = $apres ?? $avant;
-    $nom = $etat['ligne']['propose_par'];
-    if ($nom === null || !$avant) return;
+    $organisateur = compteSite($etat['ligne']['propose_par']);
+    if (!$organisateur || !$avant) return;
     $de = $avant['ligne']['statut'];
     $vers = $apres['ligne']['statut'] ?? 'supprime';
     $lignes = $etat['fiche']['parking'] !== '' ? [['Parking', $etat['fiche']['parking']]] : [];
     if ((int) $etat['ligne']['places_gardees']) $lignes[] = ['Places gardées', (string) $etat['ligne']['places_gardees']];
-    $donnees = ['prenom' => $nom, 'organisateur' => $nom, 'fiche' => $etat['fiche'], 'lignes' => $lignes];
+    $donnees = ['prenom' => $organisateur['prenom'], 'organisateur' => trim($organisateur['prenom'] . ' ' . $organisateur['nom']), 'fiche' => $etat['fiche'], 'lignes' => $lignes];
     $futur = strtotime($avant['ligne']['date_debut']) > time();
     $type = match (true) {
         $de === 'brouillon' && $vers === 'a_valider' => 'proposition-envoyee',

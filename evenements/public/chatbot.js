@@ -2,7 +2,7 @@
 (() => {
     const racine = document.querySelector('#ps-chatbot');
     if (!racine) return;
-    const {jeton, module: dossierModule, site: dossierSite, ici, profil, compte, personne} = racine.dataset;
+    const {jeton, module: dossierModule, site: dossierSite, ici, compte, personne} = racine.dataset;
     const ouvrir = racine.querySelector('#ps-chat-ouvrir');
     const panneau = racine.querySelector('#ps-chat');
     const journal = panneau.querySelector('.ps-chat-journal');
@@ -15,31 +15,35 @@
     const petitEcran = () => innerWidth < 640;
     const mots = {
         fr: {
-            bonjour: 'Bonjour ! Dites-moi ce que vous voulez faire sur ParkShare. Je réponds à vos questions, j’ouvre les pages et je vous montre où cliquer.',
+            bonjour: 'Bonjour ! Dites-moi ce que vous voulez faire. Par exemple : « Réserve deux places côte à côte pour un concert ». Je cherche les places, vous confirmez.',
+            confirmer: 'Confirmer', annulerReservation: 'Annuler la réservation', garderReservation: 'Garder', attente: 'Confirmer', nomDe: 'Au nom de', modifier: 'Modifier',
+            champs: {prenom: 'Prénom', nom: 'Nom', telephone: 'Téléphone (8 chiffres)'}, restantes: n => n ? n + (n > 1 ? ' places restantes' : ' place restante') : 'Complet', envoi: 'Un instant…',
             ouvrir: 'Ouvrir', deja: 'Vous êtes déjà sur cette page.', panne: 'Je n’arrive pas à répondre pour le moment. Vérifiez votre connexion et réessayez.',
             suivant: 'Suivant', fait: 'C’est fait', precedent: 'Précédent', terminer: 'Terminer', quitter: 'Quitter le tutoriel', reprendre: 'Reprendre',
             cliquez: 'À vous de cliquer sur l’élément éclairé.', reste: 'Il manque quelque chose sur cette page. Corrigez-le, puis cliquez à nouveau.',
             enregistre: 'C’est enregistré. Passons à la page suivante.', pause: 'Tutoriel en pause. On reprend où vous en étiez ?',
             fini: 'Tutoriel terminé. Que voulez-vous faire maintenant ?', etape: (n, t) => 'Étape ' + n + ' sur ' + t,
             formulaire: 'Vous avez commencé à remplir un formulaire. Cliquez sur le bouton quand vous êtes prêt à quitter cette page.',
-            participant: 'Cette partie se fait avec un profil participant. Choisissez Amina ou Youssef, puis cliquez sur « Changer ».',
-            admin: 'Cette partie se fait avec le profil Admin. Choisissez-le, puis cliquez sur « Changer ».',
             connexion: 'Connectez-vous d’abord. Je continue juste après.', connecte: 'Vous êtes déjà connecté. Déconnectez-vous d’abord pour utiliser un autre compte.',
             sansVoix: 'Ce navigateur n’a pas de voix pour lire cette langue. Essayez Microsoft Edge.',
             droits: 'Votre compte n’a pas accès à cette page. Demandez à un administrateur.', arrive: titre => 'Vous y êtes : ' + titre + '.'
         },
         en: {
+            confirmer: 'Confirm', annulerReservation: 'Cancel the booking', garderReservation: 'Keep it', attente: 'Confirm', nomDe: 'Booked for', modifier: 'Edit',
+            champs: {prenom: 'First name', nom: 'Last name', telephone: 'Phone (8 digits)'}, restantes: n => n ? n + (n > 1 ? ' spots left' : ' spot left') : 'Full', envoi: 'One moment…',
             ouvrir: 'Open', deja: 'You are already on this page.', panne: 'I can’t answer right now. Check your connection and try again.',
             suivant: 'Next', fait: 'Done', precedent: 'Back', terminer: 'Finish', quitter: 'Leave the tutorial', reprendre: 'Resume',
             cliquez: 'Your turn: click the highlighted element.', reste: 'Something is missing on this page. Fix it, then click again.',
             enregistre: 'Saved. Let’s go to the next page.', pause: 'Tutorial paused. Shall we carry on?',
             fini: 'Tutorial finished. What would you like to do now?', etape: (n, t) => 'Step ' + n + ' of ' + t,
             formulaire: 'You have started filling in a form. Click the button when you are ready to leave this page.',
-            participant: 'This part needs a participant profile. Choose Amina or Youssef, then click “Changer”.',
-            admin: 'This part needs the Admin profile. Choose it, then click “Changer”.',
             connexion: 'Sign in first. I will carry on right after.', connecte: 'You are already signed in. Sign out first to use another account.',
             sansVoix: 'This browser has no voice to read this language. Try Microsoft Edge.',
             droits: 'Your account cannot open this page. Ask an administrator.', arrive: titre => 'Here you are: ' + titre + '.'
+        },
+        ar: {
+            confirmer: 'تأكيد', annulerReservation: 'إلغاء الحجز', garderReservation: 'الاحتفاظ به', attente: 'تأكيد', nomDe: 'باسم', modifier: 'تعديل',
+            champs: {prenom: 'الاسم', nom: 'اللقب', telephone: 'الهاتف (8 أرقام)'}, restantes: n => n ? 'الأماكن المتبقية: ' + n : 'مكتمل', envoi: 'لحظة…'
         }
     };
     const dire = (cle, langue) => (mots[langue] ?? mots.fr)[cle] ?? mots.fr[cle];
@@ -71,13 +75,12 @@
     function pageActuelle() {
         const p = params();
         return Object.entries(guide.pages).find(([cle, page]) => {
-            if (cle === 'module' || page.site !== ici || (page.id && !p.get('id'))) return false;
+            if (page.site !== ici || (page.id && !p.get('id'))) return false;
             if (ici === 'compte') return (p.get('action') ?? 'home') === page.params.action;
-            return page.fichier === fichier && (!page.acces || (page.acces === 'admin') === (profil === 'Admin'))
-                && Object.entries(page.params ?? {}).every(([nom, valeur]) => (p.get(nom) ?? '') === valeur);
+            return page.fichier === fichier && Object.entries(page.params ?? {}).every(([nom, valeur]) => (p.get(nom) ?? '') === valeur);
         })?.[0] ?? '';
     }
-    const estSur = cle => cle === 'module' ? ici === 'module' && fichier === 'index.php' : pageActuelle() === cle;
+    const estSur = cle => pageActuelle() === cle;
     function adresse(cle, evenement) {
         const page = guide.pages[cle];
         const p = new URLSearchParams(Object.entries(page.params ?? {}).filter(([, valeur]) => valeur));
@@ -89,8 +92,6 @@
     }
     function obstacle(cle) {
         const acces = guide.pages[cle].acces;
-        if (acces === 'participant' && profil === 'Admin') return 'participant';
-        if (acces === 'admin' && profil !== 'Admin') return !compte ? 'connexion' : compte === 'admin' ? 'admin' : 'droits';
         if (acces === 'visiteur' && compte) return 'connecte';
         if (['connecte', 'backoffice', 'gestion'].includes(acces) && !compte) return 'connexion';
         if ((acces === 'gestion' && compte !== 'admin') || (acces === 'backoffice' && !['admin', 'technicien'].includes(compte))) return 'droits';
@@ -110,7 +111,7 @@
     document.addEventListener('input', evenement => {
         const champ = evenement.target;
         if (evenement.isTrusted && champ.form && !racine.contains(champ)
-            && !champ.form.matches('#recherche-evenements, #form-filters, form.profil, form[data-brouillon-profil], [method=dialog]')) modifie = true;
+            && !champ.form.matches('#recherche-evenements, #form-filters, form[data-brouillon-compte], [method=dialog]')) modifie = true;
     });
     addEventListener('submit', () => { modifie = false; });
 
@@ -128,11 +129,174 @@
             bouton.addEventListener('click', () => lancer(action, langue));
             bulle.append(bouton);
         }
+        if (message.carte) bulle.append(dessinerCarte(message));
+        if (message.choix?.length) bulle.append(dessinerChoix(message));
+        if (message.carte || message.choix?.length) bulle.classList.add('ps-bulle-carte');
         const ecouter = synthese ? boutonEcouter(message, bulle) : null;
         journal.append(bulle);
         journal.scrollTop = journal.scrollHeight;
         return ecouter;
     }
+    /* ---------- Réserver depuis la conversation ---------- */
+    // Seule la dernière proposition garde ses boutons : les anciennes restent lisibles.
+    const active = message => message.etape && message.etape === chat.etape;
+    function dessinerChoix(message) {
+        const zone = creer('div', 'ps-choix');
+        for (const choix of message.choix) {
+            if (!choix.lien && !active(message)) continue;
+            const bouton = creer(choix.lien ? 'a' : 'button', 'ps-choix-bouton' + (choix.principal ? ' ps-principal' : ''), choix.texte);
+            if (choix.lien) bouton.href = dossierModule + 'index.php' + choix.lien;
+            else bouton.addEventListener('click', () => choix.connexion ? seConnecter() : envoyer(choix.texte, false, {mode: 'choix', etape: message.etape, ...choix.envoi}));
+            zone.append(bouton);
+        }
+        return zone;
+    }
+    function seConnecter() {
+        garder('reprise', true);
+        location.assign(dossierModule + 'index.php?page=evenements&connexion=1');
+    }
+    function lignesEvenement(evenement, reste) {
+        const photo = creer('img');
+        photo.src = evenement.photo;
+        photo.alt = '';
+        const texteLigne = creer('span');
+        texteLigne.append(creer('strong', '', evenement.titre), creer('span', '', evenement.date), creer('span', '', evenement.lieu + (reste ? ' · ' + reste : '')));
+        return [photo, texteLigne];
+    }
+    function dessinerCarte(message) {
+        const {carte, langue} = message;
+        const vive = active(message);
+        if (carte.type === 'evenements') {
+            const liste = creer('div', 'ps-carte-liste');
+            for (const evenement of carte.evenements) {
+                const voir = carte.pour === 'voir';
+                const ligne = creer(voir ? 'a' : 'button', 'ps-carte-evenement');
+                if (voir) ligne.href = dossierModule + 'index.php?page=detail&id=' + evenement.id;
+                else {
+                    ligne.disabled = !vive;
+                    ligne.addEventListener('click', () => envoyer(evenement.titre, false, {mode: 'choix', etape: message.etape, evenement: evenement.id}));
+                }
+                ligne.append(...lignesEvenement(evenement, dire('restantes', langue)(evenement.reste)));
+                liste.append(ligne);
+            }
+            return liste;
+        }
+        const fiche = creer('div', 'ps-carte-reservation');
+        const haut = creer('div', 'ps-carte-evenement');
+        haut.append(...lignesEvenement(carte.evenement));
+        fiche.append(haut);
+        const places = creer('div', 'ps-carte-places');
+        for (const place of carte.places) places.append(creer('b', '', place));
+        fiche.append(places);
+        if (carte.plan?.length) {
+            const plan = creer('div', 'ps-carte-plan');
+            plan.setAttribute('aria-hidden', 'true');
+            for (const rangee of carte.plan) {
+                plan.append(creer('span', '', rangee.nom));
+                const cases = creer('div');
+                for (const etat of rangee.cases) cases.append(creer('i', etat === 'x' ? 'choisie' : etat === 'o' ? 'libre' : ''));
+                plan.append(cases);
+            }
+            fiche.append(plan);
+        }
+        const annulation = carte.type === 'annulation';
+        const formulaire = creer('form', 'ps-carte-form');
+        if (carte.contact) {
+            const resume = creer('p', 'ps-carte-contact');
+            const numero = carte.contact.telephone.replace(/\s/g, '').replace(/^(\d\d)(\d{3})(\d{3})$/, '$1 $2 $3');
+            resume.append(dire('nomDe', langue) + ' ', creer('strong', '', carte.contact.prenom + ' ' + carte.contact.nom), ' · ' + numero + ' ');
+            const champs = creer('div', 'ps-carte-champs');
+            for (const [nom, libelle] of Object.entries(dire('champs', langue))) {
+                const etiquette = creer('label', '', libelle);
+                const champ = creer('input');
+                Object.assign(champ, {name: nom, value: carte.contact[nom], maxLength: 80, autocomplete: {prenom: 'given-name', nom: 'family-name', telephone: 'tel-national'}[nom]});
+                if (nom === 'telephone') champ.type = 'tel';
+                etiquette.append(champ);
+                champs.append(etiquette);
+            }
+            const complet = !carte.manque.length;
+            champs.hidden = complet;
+            resume.hidden = !complet;
+            if (vive) {
+                const modifier = creer('button', 'ps-carte-modifier', dire('modifier', langue));
+                modifier.addEventListener('click', () => { champs.hidden = false; resume.hidden = true; champs.querySelector('input').focus(); });
+                resume.append(modifier);
+            }
+            formulaire.append(resume);
+            if (vive) formulaire.append(champs);
+        }
+        if (vive) {
+            const erreur = creer('p', 'ps-carte-erreur');
+            erreur.setAttribute('role', 'alert');
+            erreur.hidden = true;
+            const boutons = creer('div', 'ps-carte-boutons');
+            const valider = creer('button', 'ps-choix-bouton ps-principal' + (annulation ? ' ps-danger' : ''), dire(annulation ? 'annulerReservation' : 'confirmer', langue));
+            valider.type = 'submit';
+            if (annulation) {
+                const garderPlaces = creer('button', 'ps-choix-bouton', dire('garderReservation', langue));
+                garderPlaces.addEventListener('click', () => envoyer(garderPlaces.textContent, false, {mode: 'choix', etape: message.etape, abandon: 1}));
+                boutons.append(garderPlaces);
+            }
+            boutons.append(valider);
+            formulaire.append(erreur, boutons);
+            formulaire.addEventListener('submit', evenement => {
+                evenement.preventDefault();
+                evenement.stopPropagation();
+                confirmer(message, formulaire, valider, erreur);
+            });
+        }
+        if (formulaire.children.length) fiche.append(formulaire);
+        return fiche;
+    }
+    async function confirmer(message, formulaire, valider, erreur) {
+        if (occupe) return;
+        occupe = envoi.disabled = valider.disabled = true;
+        const libelle = valider.textContent;
+        const n = fil;
+        valider.textContent = dire('envoi', message.langue);
+        erreur.hidden = true;
+        clearTimeout(depart);
+        taire();
+        const champs = formulaire.querySelector('.ps-carte-champs');
+        try {
+            const retour = await fetch(dossierModule + 'chatbot.php', {method: 'POST', body: new URLSearchParams({jeton, mode: 'confirmer', etape: message.etape,
+                ...(champs && !champs.hidden ? Object.fromEntries(new FormData(formulaire)) : {})})});
+            const reponse = await retour.json();
+            if (n !== fil) return;
+            if (!retour.ok) {
+                erreur.textContent = reponse.error;
+                if (reponse.champ && champs) { champs.hidden = false; formulaire.querySelector('.ps-carte-contact').hidden = true; }
+                throw null;
+            }
+            // La carte garde le nom et le numéro confirmés.
+            if (champs && !champs.hidden && !reponse.carte) message.carte.contact = Object.fromEntries(new FormData(formulaire));
+            recevoir(reponse);
+        } catch (probleme) {
+            if (probleme) erreur.textContent = dire('panne', message.langue);
+            erreur.hidden = false;
+            valider.textContent = libelle;
+            erreur.scrollIntoView({block: 'nearest'});
+        } finally {
+            if (n === fil) occupe = envoi.disabled = false;
+            valider.disabled = false;
+        }
+    }
+    // Une réponse qui change la demande en cours retire les boutons des anciennes cartes.
+    function recevoir(reponse) {
+        const {langue, action, carte, choix, etape} = reponse;
+        chat.langue = langue;
+        const message = {de: 'lui', texte: reponse.reponse, action, langue, ...(etape !== undefined ? {carte, choix, etape} : {})};
+        if (etape === undefined) return [message, ajouter(message)];
+        chat.etape = etape;
+        chat.messages = [...chat.messages, message].slice(-30);
+        garder('conversation', chat);
+        redessiner();
+        const bulle = journal.lastElementChild;
+        // Une grande carte s’affiche depuis son début.
+        journal.scrollTop = Math.min(journal.scrollHeight, bulle.offsetTop - journal.offsetTop - 12);
+        return [message, bulle.querySelector('.ps-bulle-ecouter')];
+    }
+
     function ajouter(message) {
         chat.messages = [...chat.messages, message].slice(-30);
         garder('conversation', chat);
@@ -269,7 +433,7 @@
         return Promise.race([lu, attendreUnPeu(9000)]);
     }
 
-    async function envoyer(question, voix = false) {
+    async function envoyer(question, voix = false, corps = {}) {
         if (occupe) return;
         occupe = envoi.disabled = true;
         const n = fil;
@@ -290,7 +454,7 @@
             if (n !== fil) return;
             requete = new AbortController();
             const retour = await fetch(dossierModule + 'chatbot.php', {method: 'POST', signal: requete.signal,
-                body: new URLSearchParams({jeton, texte: question, page: pageActuelle()})});
+                body: new URLSearchParams({jeton, texte: question, page: pageActuelle(), ...corps})});
             reponse = await retour.json();
             if (!retour.ok) throw new Error(reponse.error);
         } catch (erreur) {
@@ -305,9 +469,8 @@
         if (n !== fil) return;
         attente.remove();
         const {langue, action} = reponse;
-        chat.langue = demande.langue = langue;
-        const message = {de: 'lui', texte: reponse.reponse, action, langue};
-        const bouton = ajouter(message);
+        demande.langue = langue;
+        const [message, bouton] = recevoir(reponse);
         const debut = gestes;
         const lu = voix ? parler(message, bouton) : attendreUnPeu(1600);
         if (!action?.demarrer) return;
@@ -344,6 +507,7 @@
         panneau.dispatchEvent(new Event('close')); // arrête la dictée
         occupe = envoi.disabled = false;
         chat.messages = [];
+        delete chat.etape;
         chat.langue = 'fr';
         garder('conversation', chat);
         texte.value = '';
@@ -444,6 +608,11 @@
             : guide.visites[visite.id]?.etapes ?? [];
     }
     function commencer(donnees) {
+        // Les pages du compte sont hors du module : l’assistant les ouvre, sans tutoriel.
+        if (donnees.page && guide.pages[donnees.page].site !== ici && !['connecte', 'droits'].includes(obstacle(donnees.page))) {
+            location.assign(adresse(donnees.page));
+            return;
+        }
         visite = {etape: 0, depuis: null, enRoute: null, ...donnees};
         preparer();
         basculer(false, false);
@@ -469,8 +638,10 @@
         ouvrir.focus({preventScroll: true});
     }
 
+    // Certains tutoriels se font avec un compte dès la première étape.
+    const blocageEtape = etape => guide.visites[visite.id]?.compte && !compte ? 'connexion' : obstacle(etape.page);
     function allerA(etape) {
-        const blocage = obstacle(etape.page);
+        const blocage = blocageEtape(etape);
         if (blocage) return debloquer(blocage);
         const url = adresse(etape.page, visite.evenement);
         // Une page qui dépend d'une action de la personne, ou une redirection qui tournerait en rond.
@@ -480,22 +651,19 @@
         ranger();
         location.assign(url);
     }
-    // Il faut d'abord changer de profil ou se connecter : on montre comment, puis on reprend.
+    // Il faut d'abord se connecter : on montre comment, puis on reprend.
     async function debloquer(blocage) {
         if (['connecte', 'droits'].includes(blocage)) return dessiner(dire(blocage, visite.langue), null, {fin: true});
-        const page = blocage === 'connexion' ? 'connexion' : 'module';
         visite.bloquee = true;
         sauver();
-        if (!estSur(page)) {
-            if (visite.enRoute === page) return pauser();
-            visite.enRoute = page;
+        if (!estSur('connexion')) {
+            if (visite.enRoute === 'connexion') return pauser();
+            visite.enRoute = 'connexion';
             sauver();
-            location.assign(adresse(page));
-            return;
+            // La page demandée passe par la connexion, puis revient ici.
+            const url = adresse(etapes[visite.etape].page, visite.evenement) ?? adresse('evenements');
+            location.assign(url + (url.includes('?') ? '&' : '?') + 'connexion=1');
         }
-        const n = ++numero;
-        const element = await attendre({cible: blocage === 'connexion' ? '#form-login' : 'form.profil'}, 2000);
-        if (n === numero && visite) dessiner(dire(blocage, visite.langue), element, {sansEtapes: true, clic: true});
     }
     function pauser() {
         ranger();
@@ -516,7 +684,7 @@
             visite.etape = Math.max(0, visite.etape + (visite.etape ? sens : 1));
             return montrer(sens);
         }
-        if (!estSur(etape.page)) return allerA(etape);
+        if (!estSur(etape.page) || blocageEtape(etape)) return allerA(etape);
         visite.enRoute = null;
         delete visite.bloquee;
         if (guide.pages[etape.page].id) visite.evenement = Number(params().get('id')) || visite.evenement;
@@ -689,7 +857,7 @@
         const etape = etapes[visite.etape];
         if (!etape) return quitter(true);
         if (visite.bloquee) {
-            const blocage = obstacle(etape.page);
+            const blocage = blocageEtape(etape);
             if (blocage) return debloquer(blocage);
             visite.enRoute = null;
         }
@@ -705,9 +873,9 @@
                 return dessiner(dire('enregistre', visite.langue), null, {sansEtapes: true, reprendre: () => montrer()});
             }
         }
-        const plusLoin = etapes.findIndex((autre, i) => i > visite.etape && autre.page !== 'module' && estSur(autre.page));
-        const plusTot = etapes.findIndex(autre => autre.page !== 'module' && estSur(autre.page));
-        if (plusLoin < 0 && plusTot < 0) return obstacle(etape.page) ? debloquer(obstacle(etape.page)) : pauser();
+        const plusLoin = etapes.findIndex((autre, i) => i > visite.etape && estSur(autre.page));
+        const plusTot = etapes.findIndex(autre => estSur(autre.page));
+        if (plusLoin < 0 && plusTot < 0) return blocageEtape(etape) ? debloquer(blocageEtape(etape)) : pauser();
         visite.etape = plusLoin >= 0 ? plusLoin : plusTot;
         visite.depuis = null;
         montrer();
@@ -719,6 +887,11 @@
         reprendre().catch(() => {});
     });
 
-    if (chat.ouvert && !lire('visite')) basculer(true, false);
+    // De retour de la connexion : la demande commencée continue toute seule.
+    if (lire('reprise') && compte) {
+        garder('reprise', null);
+        basculer(true, false).then(() => fetch(dossierModule + 'chatbot.php', {method: 'POST', body: new URLSearchParams({jeton, mode: 'reprendre'})}))
+            .then(retour => retour.ok ? retour.json() : Promise.reject()).then(reponse => { idees.hidden = true; recevoir(reponse); }).catch(() => {});
+    } else if (chat.ouvert && !lire('visite')) basculer(true, false);
     reprendre().catch(() => { visite = null; });
 })();

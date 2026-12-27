@@ -1,4 +1,4 @@
-USE parkshare_demo_evenements;
+USE parkshare_evenements;
 SET @decalage_demo = DATEDIFF(CURRENT_DATE + INTERVAL 3 DAY, '2026-12-28');
 START TRANSACTION;
 INSERT IGNORE INTO parkings_demo (id,nom,niveaux,ville) VALUES ('2','Parking à étages','3','Tunis');

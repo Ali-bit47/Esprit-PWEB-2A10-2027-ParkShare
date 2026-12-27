@@ -1,8 +1,8 @@
 -- Module Événements et réservations (dossier evenements/) : sa base et 15 événements de démonstration à venir.
 -- À importer dans phpMyAdmin après database/parkshare.sql, sur une installation neuve.
 
-CREATE DATABASE IF NOT EXISTS parkshare_demo_evenements CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE parkshare_demo_evenements;
+CREATE DATABASE IF NOT EXISTS parkshare_evenements CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE parkshare_evenements;
 
 CREATE TABLE IF NOT EXISTS evenements (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS evenements (
 CREATE TABLE IF NOT EXISTS reservations (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     evenement_id INT UNSIGNED NOT NULL,
-    participant ENUM('Amina', 'Youssef') NOT NULL,
+    participant INT UNSIGNED NULL, -- id du compte dans parkshare.users
     statut ENUM('confirmee', 'annulee') NOT NULL,
     UNIQUE (evenement_id, participant),
     FOREIGN KEY (evenement_id) REFERENCES evenements(id) ON DELETE RESTRICT
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS places_evenement (
 ) ENGINE=InnoDB;
 
 ALTER TABLE evenements MODIFY COLUMN statut ENUM('brouillon','publie','annule','a_valider') NOT NULL;
-ALTER TABLE evenements ADD COLUMN IF NOT EXISTS propose_par VARCHAR(100) NULL;
+ALTER TABLE evenements ADD COLUMN IF NOT EXISTS propose_par INT UNSIGNED NULL;
 
 
 ALTER TABLE parkings_demo ADD COLUMN IF NOT EXISTS ville VARCHAR(100) NULL;
@@ -119,15 +119,28 @@ ALTER TABLE evenements
 
 ALTER TABLE evenements ADD COLUMN IF NOT EXISTS options_publiques TEXT NULL;
 
+-- Un billet par place pour les réservations de plusieurs places.
+CREATE TABLE IF NOT EXISTS billets_places (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    reservation_id INT UNSIGNED NOT NULL,
+    rang SMALLINT UNSIGNED NOT NULL,
+    niveau TINYINT UNSIGNED NULL,
+    numero TINYINT UNSIGNED NULL,
+    code CHAR(32) NOT NULL UNIQUE,
+    arrive_le DATETIME NULL,
+    UNIQUE (reservation_id, rang),
+    FOREIGN KEY (reservation_id) REFERENCES reservations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS preferences_participants (
-    participant VARCHAR(100) NOT NULL PRIMARY KEY,
+    participant INT UNSIGNED NOT NULL PRIMARY KEY,
     interets VARCHAR(255) NOT NULL DEFAULT '',
     gouts VARCHAR(200) NOT NULL DEFAULT '',
     modifie_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-USE parkshare_demo_evenements;
+USE parkshare_evenements;
 SET @decalage_demo = DATEDIFF(CURRENT_DATE + INTERVAL 3 DAY, '2026-12-28');
 START TRANSACTION;
 INSERT IGNORE INTO parkings_demo (id,nom,niveaux,ville) VALUES ('2','Parking à étages','3','Tunis');

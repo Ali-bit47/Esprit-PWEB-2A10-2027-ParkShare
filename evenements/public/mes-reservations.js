@@ -70,6 +70,19 @@
         });
     }
 
+    // Plusieurs places : un bouton ouvre tous les billets. Les liens « Voir mes billets » les ouvrent directement.
+    for (const bouton of document.querySelectorAll('[data-voir-billets]')) {
+        const dialogue = document.getElementById(bouton.dataset.voirBillets);
+        bouton.addEventListener('click', () => dialogue.showModal());
+        dialogue.addEventListener('click', evenement => { if (evenement.target === dialogue) dialogue.close(); });
+    }
+    const adresse = new URL(location.href);
+    if (adresse.searchParams.has('ouvrir')) {
+        document.querySelector('#billet-' + Number(adresse.searchParams.get('billet')) + ' [data-voir-billets]')?.click();
+        adresse.searchParams.delete('ouvrir');
+        history.replaceState(history.state, '', adresse);
+    }
+
     const grand = document.querySelector('#billet-en-grand');
     for (const bouton of document.querySelectorAll('[data-agrandir-billet]')) {
         const billet = bouton.closest('.reservation-billet');

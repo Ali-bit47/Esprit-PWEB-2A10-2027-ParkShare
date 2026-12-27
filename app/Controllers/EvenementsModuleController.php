@@ -5,26 +5,24 @@
  */
 class EvenementsModuleController extends Controller
 {
-    /** Front Office : les événements à venir, vus comme un participant. */
+    /** Front Office : l’accueil des événements, ou la page du module demandée avant la connexion. */
     public function front(): void
     {
-        if (($_SESSION['profil'] ?? '') === 'Admin') {
-            unset($_SESSION['profil']);
-        }
-        $this->ouvrir('?page=evenements');
+        $retour = (string) ($_SESSION['evenements_retour'] ?? '');
+        unset($_SESSION['evenements_retour']);
+        $this->ouvrir($retour !== '' && AuthController::isAuthenticated() ? $retour : 'index.php');
     }
 
     /** Back Office : la gestion des événements. */
     public function back(): void
     {
         AuthController::requirePermission('evenements.manage');
-        $_SESSION['profil'] = 'Admin';
-        $this->ouvrir('');
+        $this->ouvrir('index.php?page=gestion');
     }
 
     private function ouvrir(string $page): never
     {
-        header('Location: evenements/public/index.php' . $page);
+        header('Location: evenements/public/' . $page);
         exit;
     }
 }

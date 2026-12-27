@@ -279,7 +279,8 @@ function lieuNormalise(string $lieu): string
 
 function localitesTunisie(): array
 {
-    return json_decode(file_get_contents(dirname(__DIR__) . '/public/lieux-tunisie.json'), true, 512, JSON_THROW_ON_ERROR);
+    static $localites;
+    return $localites ??= json_decode(file_get_contents(dirname(__DIR__) . '/public/lieux-tunisie.json'), true, 512, JSON_THROW_ON_ERROR);
 }
 
 function gouvernoratsTunisie(): array
@@ -317,11 +318,8 @@ function lieuDansGouvernorat(string $lieu, array $gouvernorat, array $localites,
     $geometrie = $gouvernorat['geometry'];
     $polygones = $geometrie['type'] === 'Polygon' ? [$geometrie['coordinates']] : $geometrie['coordinates'];
     if ($position === null && lieuNormalise($lieu) === lieuNormalise($gouvernorat['properties']['nom'])) return true;
-    // Les villes qui correspondent à un lieu ne changent pas d’un gouvernorat à l’autre :
-    // on les cherche une seule fois par lieu au lieu de parcourir toutes les localités à chaque appel.
-    static $villesParLieu = [];
     $points = $position === null
-        ? ($villesParLieu[$lieu] ??= array_filter($localites, fn ($ville) => correspondLocalite($lieu, $ville)))
+        ? localitesDuLieu($lieu, $localites)
         : [['lat' => $position[0], 'lng' => $position[1]]];
     foreach ($points as $ville) {
         foreach ($polygones as $anneaux) {
@@ -346,17 +344,31 @@ function localiteParking(int $id): ?array
 
 function correspondLocalite(string $lieu, array $ville): bool
 {
-    // Les noms normalisés sont gardés en mémoire : la même liste de villes est comparée de nombreuses fois par page.
-    static $normalises = [];
-    $normaliser = static function (string $texte) use (&$normalises): string {
-        return $normalises[$texte] ??= preg_replace('/[^\p{L}\p{N}]+/u', '', lieuNormalise($texte));
-    };
-    $recherche = $normaliser($lieu);
-    if ($recherche === '') return false;
+    $recherche = cleLocalite($lieu);
     foreach ([$ville['nom'], ...$ville['alias']] as $nom) {
-        if ($recherche === $normaliser($nom)) return true;
+        if ($recherche !== '' && $recherche === cleLocalite($nom)) return true;
     }
     return false;
+}
+
+function cleLocalite(string $texte): string
+{
+    static $cles = [];
+    return $cles[$texte] ??= preg_replace('/[^\p{L}\p{N}]+/u', '', lieuNormalise($texte));
+}
+
+// Localités portant ce nom. L'index est construit une seule fois par page : la carte l'interroge pour chaque événement et chaque gouvernorat.
+function localitesDuLieu(string $lieu, array $localites): array
+{
+    static $index, $source;
+    if ($index === null || $source !== count($localites)) {
+        [$index, $source] = [[], count($localites)];
+        foreach ($localites as $i => $ville) {
+            foreach ([$ville['nom'], ...$ville['alias']] as $nom) $index[cleLocalite($nom)][$i] = $ville;
+        }
+    }
+    $cle = cleLocalite($lieu);
+    return $cle === '' ? [] : $index[$cle] ?? [];
 }
 
 function catalogueParking(PDO $db, array $ville): array
@@ -419,7 +431,7 @@ function visuelParking(int $id, int $niveaux, string $ville): array
         ? (intdiv($id - 200000000, 10) + $id % 10) % 5
         : $id % 5;
     $image = 'images/parkings/' . $type . '-' . ($variante + 1) . '.jpg';
-    $legende = 'Illustration du parking de démo';
+    $legende = 'Illustration du parking';
     if ($localite === 'sidi bou said') {
         $image = 'images/parkings/sidi-bou-said-' . $type . '.jpg';
         $legende = 'Illustration IA · Parking ' . ($niveaux > 1 ? 'couvert' : 'extérieur') . ' inspiré de Sidi Bou Saïd';

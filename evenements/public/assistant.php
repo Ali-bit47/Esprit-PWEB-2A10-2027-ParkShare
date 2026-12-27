@@ -28,6 +28,15 @@ if (($_POST['mode'] ?? '') === 'photo') {
         JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR));
 }
 $creation = ($_POST['mode'] ?? '') === 'creation';
+$gestion = ($_POST['mode'] ?? '') === 'gestion';
+if ($gestion) {
+    // Les brouillons et les événements annulés ne sont montrés qu’aux comptes qui gèrent les événements.
+    chargerSite();
+    if (!peutGererEvenements()) {
+        http_response_code(403);
+        exit(json_encode(['error'=>'Cette recherche est réservée à la gestion des événements.']));
+    }
+}
 $retouches = [
     'titre' => ['Brainstorm three substantially different French titles for the same event. Preserve facts but vary the words and structure. Never repeat the input or make a capitalization or punctuation-only change.', 150],
     'court' => ['Shorten this event description in French, preserving its facts. Use at most 250 characters.', 250],
@@ -84,6 +93,7 @@ try {
         }
         exit(json_encode(['texte'=>masquerInsultes(mb_substr(trim($suggestion), 0, $maximum))], JSON_THROW_ON_ERROR));
     }
+    if ($gestion) exit(json_encode(assistantGestion($texte, array_map('evenementDepuisLigne', evenements(connexion()))), JSON_THROW_ON_ERROR));
     echo json_encode(assistantEvenement($texte, $creation, $contexte, $creation && ($_POST['photo'] ?? '') === '1',
         $creation ? [] : evenementsAVenir(connexion())),JSON_THROW_ON_ERROR);
 } catch (DomainException $e) {

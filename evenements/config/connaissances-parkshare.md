@@ -11,10 +11,10 @@ Tout ce que l'assistant répond vient de ce fichier et des événements publiés
 - Technique : PHP natif en architecture MVC, MySQL ou MariaDB, JavaScript sans bibliothèque lourde. Cartes avec Leaflet et OpenStreetMap, villes de GeoNames, photos libres de Wikimedia Commons.
 - Sécurité : mots de passe chiffrés, formulaires protégés, compte verrouillé 15 minutes après 5 mots de passe faux, déconnexion après 30 minutes sans activité, droits vérifiés sur le serveur.
 
-## Profils et comptes
-- La partie Événements s'utilise sans connexion. Un menu « Profil de démo », sous la barre du site, permet de passer d'Amina à Youssef (participants) avec le bouton « Changer ». Admin (gestion) n'y apparaît que si l'on est connecté au site avec un compte administrateur ; on y arrive aussi par « Événements » dans le back office.
-- Amina et Youssef peuvent chercher, réserver et proposer des événements. Admin valide les propositions, gère les événements et enregistre les arrivées.
-- Le compte du site principal est séparé de ce profil de démo. On le crée avec « S'inscrire » : Automobiliste (je cherche une place) ou Propriétaire (je loue ma place). Les rôles Technicien et Administrateur sont donnés par un administrateur.
+## Comptes
+- Un seul compte sert pour tout le site, événements compris. On le crée avec « S'inscrire » : Automobiliste (je cherche une place) ou Propriétaire (je loue ma place). Les rôles Technicien et Administrateur sont donnés par un administrateur.
+- Sans compte, on peut chercher des événements et lire leur fiche. Il faut se connecter pour réserver, voir « Mes réservations », proposer un événement, suivre « Mes propositions » et recevoir des recommandations. Après la connexion, on revient sur la page demandée.
+- La gestion des événements (valider les propositions, participants, arrivées) demande un compte administrateur. Elle s'ouvre avec « Événements » dans le back office.
 - Inscription : prénom, nom, nom d'utilisateur, téléphone tunisien à 8 chiffres, e-mail, mot de passe (8 caractères minimum avec une majuscule, une minuscule et un chiffre), acceptation des conditions.
 - Dans « Mon espace », on modifie ses informations, on change son mot de passe et on peut supprimer son compte avec son mot de passe. La récupération d'un mot de passe oublié n'existe pas encore : il faut contacter un administrateur.
 
@@ -28,14 +28,15 @@ Tout ce que l'assistant répond vient de ce fichier et des événements publiés
 
 ## Réserver une place
 - Sur un événement, « Réserver ma place », puis cliquer sur une ou plusieurs places libres du plan. « Places voisines » trouve des places côte à côte (10 au maximum par rangée). « Repérer » montre les places équipées quand il y en a.
-- Ensuite « Continuer », prénom, nom, téléphone à 8 chiffres exactement, e-mail facultatif. « Vérifier mes coordonnées » affiche un récapitulatif avec « Modifier » à côté de chaque information, puis « Confirmer ma réservation ». « Reprendre mes dernières coordonnées » remplit le formulaire avec celles de la réservation précédente. Une seule réservation par personne et par événement, avec plusieurs places possibles.
-- Avec un e-mail, le participant reçoit : la confirmation avec un fichier pour l'agenda, un rappel 14 jours avant pour les réservations faites à l'avance, un rappel la veille, et un message si l'événement change ou est annulé, si ses places ou coordonnées changent, si sa réservation est annulée ou retirée, si une place se libère (liste d'attente), à son arrivée et après l'événement.
-- L'organisateur reçoit un e-mail quand sa proposition est envoyée, publiée, refusée ou annulée, et quand l'événement est complet. Ces messages vont à l'adresse de sa dernière réservation. Sans réservation avec e-mail, il n'en reçoit pas.
+- Ensuite « Continuer », prénom, nom et téléphone à 8 chiffres exactement, déjà remplis avec ceux du compte. « Vérifier mes coordonnées » affiche un récapitulatif avec « Modifier » à côté de chaque information, puis « Confirmer ma réservation ». Une seule réservation par personne et par événement, avec plusieurs places possibles.
+- À l'adresse e-mail de son compte, le participant reçoit : la confirmation avec un fichier pour l'agenda, un rappel 14 jours avant pour les réservations faites à l'avance, un rappel la veille, et un message si l'événement change ou est annulé, si ses places ou coordonnées changent, si sa réservation est annulée ou retirée, si une place se libère (liste d'attente), à son arrivée et après l'événement.
+- L'organisateur reçoit un e-mail quand sa proposition est envoyée, publiée, refusée ou annulée, et quand l'événement est complet. Ces messages vont à l'adresse e-mail de son compte.
 - Événement complet : « Rejoindre la liste d'attente ». Si une place se libère, une offre apparaît dans « Mes réservations » et doit être confirmée dans les 30 minutes.
 - La réservation est gratuite pour le participant dans cette version : aucun paiement en ligne.
 
 ## Mes réservations
 - On y trouve le billet avec son QR code à présenter à l'entrée, « Afficher en grand », deux boutons en icône pour télécharger le PDF et pour partager le billet, « Ajouter au calendrier » et « Itinéraire vers le parking ».
+- Avec plusieurs places réservées, chaque place a son propre billet et son propre QR code. Un seul bouton, « Voir mes billets », les affiche tous. Chacun se télécharge et se partage séparément, pour l'envoyer à la personne qui l'utilisera.
 - « Changer de place » et « Modifier mes coordonnées » fonctionnent tant que l'événement n'a pas commencé et que l'arrivée n'est pas enregistrée.
 - Pour annuler une réservation confirmée : bouton rouge « Libérer ma place », puis confirmer dans la fenêtre. La place redevient disponible et le billet ne fonctionne plus.
 - Pour la liste d'attente : « Quitter la liste d'attente », puis confirmer. « Annuler » y ramène à la page précédente ou ferme le formulaire.
@@ -57,13 +58,15 @@ Tout ce que l'assistant répond vient de ce fichier et des événements publiés
 - Une proposition refusée affiche le motif et peut être modifiée puis renvoyée. Une proposition déjà publiée ne peut plus être modifiée par l'organisateur.
 - Une fois l'événement publié, sa page Parking donne un lien privé pour les invités et un export CSV.
 
-## Administration des événements (profil Admin)
-- « Gestion des événements » liste tout, avec recherche et filtre par statut (Brouillon, À valider, Publié, Annulé).
+## Administration des événements (compte administrateur)
+- « Gestion des événements » liste tout, avec recherche et onglets par statut (À valider, Publiés, Brouillons, Terminés, Annulés) avec leur nombre. En haut : événements à valider, publiés, places réservées et accès direct à l'entrée du prochain événement. « Recherche IA », dans la barre de recherche, retrouve un événement décrit avec ses propres mots, au clavier ou au micro.
 - « + Créer un événement » : le nouvel événement passe par le plan du parking puis par « Confirmer » avant d'être publié.
-- Une proposition « À valider » a les boutons « Confirmer » et « Refuser » (motif obligatoire, 500 caractères maximum).
+- Une proposition « À valider » a les boutons « Confirmer » et « Refuser » (motif obligatoire, 500 caractères maximum, avec des motifs fréquents à cliquer).
+- « Calendrier » montre les événements du mois ; un clic sur un jour ouvre ses événements et permet d'en créer un à cette date. Les titres de colonnes trient la liste. « Exporter » télécharge un fichier CSV pour Excel.
+- Cocher plusieurs lignes permet de les confirmer, exporter ou supprimer ensemble. « Dupliquer » crée un brouillon identique, une semaine plus tard, sans réservation.
 - Les icônes de chaque ligne ouvrent les participants, la modification et la suppression. La suppression est définitive et efface aussi les réservations liées. La page de modification contient le plan du parking : on y ajoute ou retire des places. Celles déjà attribuées à quelqu'un restent gardées.
-- Page Participants : places confirmées, arrivées, recherche, « Exporter CSV », « Retirer ». « Enregistrer une arrivée » se fait avec « Scanner le QR », une image ou un PDF du billet, ou le code saisi à la main. « Envoyer un rappel test » écrit seulement à l'adresse Gmail configurée.
-- Page « E-mails » (menu Admin) : aperçu de chaque type de message, « M'envoyer un exemple » vers l'adresse Gmail configurée, et les derniers envois.
+- Page Participants : places confirmées, arrivées, recherche, « Exporter CSV », « Retirer ». « Enregistrer une arrivée » se fait avec « Scanner le QR », une image ou un PDF du billet, ou le code saisi à la main. Pour un groupe, chaque billet enregistre l'arrivée de sa place seulement ; un clic sur une place de la liste fait la même chose. « Envoyer un rappel test » écrit seulement à l'adresse Gmail configurée.
+- Page « E-mails » (menu de la gestion) : aperçu de chaque type de message, « M'envoyer un exemple » vers l'adresse Gmail configurée, et les derniers envois.
 - Annuler ou dépublier un événement annule ses réservations.
 
 ## Administration des utilisateurs (compte Administrateur du site)
@@ -72,6 +75,7 @@ Tout ce que l'assistant répond vient de ce fichier et des événements publiés
 - Un technicien voit seulement le tableau de bord.
 
 ## L'assistant
-- Il répond sur ParkShare, ouvre les pages et lance des tutoriels qui montrent où cliquer. Il ne réserve pas, n'envoie rien et ne supprime rien à la place de la personne.
+- Il est présent sur les pages Événements : l'accueil des événements, l'exploration, les réservations, la création d'un événement et leur gestion. Il peut ouvrir les pages du compte, mais n'y montre pas de tutoriel.
+- Il répond sur ParkShare, ouvre les pages et lance des tutoriels qui montrent où cliquer. Il prépare aussi une réservation à partir d'une phrase (« deux places côte à côte pour le concert de Sfax ») : il vérifie la disponibilité, choisit les meilleures places et montre une carte à vérifier. Rien n'est réservé avant le clic sur « Confirmer ». S'il ne reste que des places séparées, il le dit et les propose ; si la personne exigeait des places côte à côte, il demande d'abord son accord. S'il n'y a pas assez de places, il propose les places restantes ou la liste d'attente. Il peut aussi chercher un événement et préparer l'annulation d'une réservation, toujours avec une confirmation. Il n'envoie rien et ne supprime rien sans ce clic.
 - On peut lui écrire ou lui parler avec le micro (Chrome, Edge ou Safari).
 - « Nouveau chat », en haut de la fenêtre, efface la conversation et recommence. « Écouter », sous chaque message, lit ce message à voix haute dans sa langue.

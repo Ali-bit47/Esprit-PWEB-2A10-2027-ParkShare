@@ -38,6 +38,5 @@
       <a class="bouton" href="?page=detail&amp;id=<?= (int) $item->getId() ?>&amp;reserver=1&amp;places=<?= $placesIA ?>&amp;entree=<?= (int) $entreeIA ?>"><?= $reste ? 'Réserver ma place' : 'Rejoindre la liste d’attente' ?></a>
     <?php endif ?>
     <a class="fiche-page" href="?page=detail&amp;id=<?= (int) $item->getId() ?>">Programme et parking</a>
-    <?php $creditEvenement = $item->creditPhoto; require __DIR__ . '/credit-photo-evenement.php'; ?>
   </div>
 </template>

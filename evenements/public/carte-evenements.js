@@ -21,36 +21,6 @@ const villes = [
 ];
 
 const normaliser = texte => texte.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const themesEvenements = [
-    [/\b(mariage|noces|wedding|fiancailles)\b/, 'mariage', 'Alliances', 'M9 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm6 0a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'],
-    [/\b(concert|musique|chanson|dj)\b/, 'musique', 'Musique', 'M9 18V6l11-2v12M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0zm11-2a3 2 0 1 1-6 0 3 2 0 0 1 6 0z'],
-    [/\b(marche|foire|shopping|sou(k|q)|brocante)\b/, 'marche', 'Marché', 'M4 9l2-5h12l2 5M4 9v11h16V9M4 9c0 4 4 4 4 0 0 4 4 4 4 0 0 4 4 4 4 0 0 4 4 4 4 0M10 20v-5h4v5'],
-    [/\b(musee|patrimoine|monument|exposition)\b/, 'culture', 'Culture', 'M3 8l9-5 9 5zM5 19h14M3 21h18M7 10v7m5-7v7m5-7v7'],
-    [/\b(match|sport|football|course|marathon|tournoi)\b/, 'sport', 'Sport', 'M7 4h10v5a5 5 0 0 1-10 0zm0 1H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v6m-4 0h8'],
-    [/\b(festival|spectacle|theatre|cinema|film)\b/, 'spectacle', 'Spectacle', 'm12 3 2.5 5.5 6 .6-4.5 4 1.3 6-5.3-3.1-5.3 3.1 1.3-6-4.5-4 6-.6z'],
-    [/\b(conference|seminaire|atelier|formation|congres)\b/, 'conference', 'Conférence', 'M3 4h18v12H3zm9 12v4m-5 0h10M7 12l3-3 3 2 4-4']
-];
-const themeStandard = [null, 'standard', 'Événement', 'M4 6h16v14H4zm0 4h16M8 4v4m8-4v4m-9 6h3m3 0h3'];
-
-function themeEvenement({dataset: {titre, theme}}) {
-    if (theme) return themesEvenements.find(([, code]) => code === theme) ?? themeStandard;
-    const cle = normaliser(titre);
-    return themesEvenements.find(([motif]) => motif.test(cle)) ?? themeStandard;
-}
-
-function pictogrammeEvenement([, couleur, , dessin]) {
-    const symbole = document.createElement('span');
-    symbole.className = 'atlas-symbole theme-' + couleur;
-    symbole.setAttribute('aria-hidden', 'true');
-    const namespace = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(namespace, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    const forme = document.createElementNS(namespace, 'path');
-    forme.setAttribute('d', dessin);
-    svg.append(forme);
-    symbole.append(svg);
-    return symbole;
-}
 const choisirVille = nom => {
     lieu.value = nom;
     lieu.dispatchEvent(new Event('input', {bubbles:true}));
@@ -135,109 +105,183 @@ lieu.addEventListener('keydown', evenement => {
 if (!window.L) {
     etatCarte.textContent = 'Carte indisponible. La recherche par lieu reste accessible.';
 } else {
-    const limitesTunisie = [[30.12, 7.35], [37.65, 11.68]];
-    const carte = L.map(carteElement, {
-        scrollWheelZoom:false, zoomControl:false, zoomSnap:0.25,
-        minZoom:4, maxBounds:limitesTunisie, maxBoundsViscosity:1
-    });
+    const limitesTunisie = [[30.23, 7.52], [37.36, 11.6]];
     const grandTunis = [[36.75, 10.10], [36.90, 10.36]];
+    // En dessous : la carte du pays dessinée ici. À partir de ce zoom : le plan des rues.
+    const zoomRues = 9;
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    const carte = L.map(carteElement, {
+        scrollWheelZoom:false, zoomControl:false, zoomSnap:0.1, minZoom:5, maxZoom:18,
+        maxBounds:[[28.8, 2.5], [38.6, 16.6]], maxBoundsViscosity:.8
+    });
+    const plans = {};
+    for (const [nom, ordre] of [['voisins', 150], ['routes', 410], ['noms', 450], ['trajet', 460]]) {
+        carte.createPane(nom).style.zIndex = ordre;
+        carte.getPane(nom).style.pointerEvents = 'none';
+        plans[nom] = {pane:nom, interactive:false, renderer:L.svg({pane:nom, padding:.5})};
+    }
     const vuePays = document.querySelector('#carte-vue-tunisie');
     const vueTunis = document.querySelector('#carte-vue-tunis');
-    const imageAtlas = document.querySelector('#atlas-image');
+    const boutonTour = document.querySelector('#carte-parcourir');
+    const boutonPres = document.querySelector('#carte-pres');
     const filtreWilaya = document.querySelector('#filtre-gouvernorat');
     const effacerWilaya = document.querySelector('#effacer-gouvernorat');
     const formulaireCarte = filtreWilaya.form;
     const couchesWilayas = new Map();
     const raccourcis = [...document.querySelectorAll('[data-wilaya]')];
-    function actualiserRaccourcis() {
-        raccourcis.forEach(bouton => bouton.setAttribute('aria-pressed', String(bouton.dataset.wilaya === filtreWilaya.value)));
+    const creer = (balise, classe = '', texte = '') => {
+        const element = document.createElement(balise);
+        if (classe) element.className = classe;
+        element.textContent = texte;
+        return element;
+    };
+
+    /* ---------- Cadrage ---------- */
+    let vue = 'pays';
+    function choisirVue(nom) {
+        vue = nom;
+        vuePays.setAttribute('aria-pressed', String(nom === 'pays'));
+        vueTunis.setAttribute('aria-pressed', String(nom === 'tunis'));
     }
-    actualiserRaccourcis();
-    formulaireCarte.addEventListener('submit', actualiserRaccourcis);
-    raccourcis.forEach(bouton => bouton.addEventListener('click', () => {
-        const code = bouton.dataset.wilaya;
-        if (filtreWilaya.value === code) {
-            effacerWilaya.click();
-            cadrer('pays');
-            return;
-        }
-        const couche = couchesWilayas.get(code);
-        if (couche) {
-            filtrerWilaya(couche);
-            return;
-        }
-        filtreWilaya.value = code;
-        lieu.value = '';
-        ouvrirSuggestions(false);
-        effacerWilaya.hidden = false;
-        effacerWilaya.textContent = bouton.textContent.trim() + ' ×';
-        carte.closePopup();
-        if (code === 'grand-tunis') cadrer('tunis');
-        formulaireCarte.requestSubmit();
-    }));
+    function allerA(limites, options, anime = true) {
+        // Un zoom entier pour le plan des rues : ses carreaux restent nets et sans joints visibles.
+        carte.options.zoomSnap = 0.1;
+        const marge = L.point(options.paddingTopLeft ?? options.padding).add(options.paddingBottomRight ?? options.padding);
+        if (Math.min(carte.getBoundsZoom(limites, false, marge), options.maxZoom ?? Infinity) >= zoomRues) carte.options.zoomSnap = 1;
+        if (anime && !calme.matches) carte.flyToBounds(limites, {duration:.8, ...options});
+        else carte.fitBounds(limites, {animate:false, ...options});
+    }
+    function cadrer(nom, anime = true) {
+        choisirVue(nom);
+        // La place des photos au-dessus des villes du nord est gardée libre.
+        if (nom === 'tunis') allerA(grandTunis, {padding:[24,30], maxZoom:13}, anime);
+        else allerA(limitesTunisie, {paddingTopLeft:[8,48], paddingBottomRight:[8,10]}, anime);
+    }
     function zoomWilaya(couche) {
-        afficherAtlas(false);
-        carte.fitBounds(couche.getBounds(), {padding:[30,30], maxZoom:12});
-        vuePays.setAttribute('aria-pressed','false');
-        vueTunis.setAttribute('aria-pressed','false');
+        choisirVue('');
+        allerA(couche.getBounds(), {paddingTopLeft:[24,54], paddingBottomRight:[24,24], maxZoom:12});
     }
-    function filtrerWilaya(couche) {
-        const {iso,nom} = couche.feature.properties;
-        filtreWilaya.value = iso;
-        lieu.value = '';
+    cadrer('pays', false);
+    carte.on('dragstart', () => choisirVue(''));
+    new ResizeObserver(() => {
+        carte.invalidateSize({pan:false});
+        if (vue) cadrer(vue, false);
+    }).observe(carteElement);
+
+    /* ---------- Gouvernorats ---------- */
+    function actualiserWilayas() {
+        const code = filtreWilaya.value;
+        raccourcis.forEach(bouton => bouton.setAttribute('aria-pressed', String(bouton.dataset.wilaya === code)));
+        couchesWilayas.forEach((couche, iso) => {
+            couche.getElement()?.classList.toggle('choisi', iso === code);
+            if (iso === code) couche.bringToFront();
+        });
+    }
+    function survolerWilaya(iso, actif) {
+        couchesWilayas.get(iso)?.getElement()?.classList.toggle('survol', actif);
+        raccourcis.find(bouton => bouton.dataset.wilaya === iso)?.classList.toggle('survol', actif);
+    }
+    function filtrer(code, nom) {
+        filtreWilaya.value = code;
+        if (code) lieu.value = '';
         ouvrirSuggestions(false);
-        effacerWilaya.hidden = false;
+        effacerWilaya.hidden = !code;
         effacerWilaya.textContent = nom + ' ×';
         carte.closePopup();
+        formulaireCarte.requestSubmit();
+    }
+    function filtrerWilaya(couche) {
+        const {iso, nom} = couche.feature.properties;
         zoomWilaya(couche);
-        formulaireCarte.requestSubmit();
+        if (filtreWilaya.value !== iso) filtrer(iso, nom);
     }
-    effacerWilaya.addEventListener('click', () => {
-        filtreWilaya.value = '';
-        effacerWilaya.hidden = true;
-        formulaireCarte.requestSubmit();
-    });
-    function afficherAtlas(afficher) {
-        imageAtlas.hidden = !afficher;
-        carteElement.style.visibility = afficher ? 'hidden' : '';
-        if (!afficher) carte.invalidateSize();
-    }
-    function cadrer(vue) {
-        vuePays.setAttribute('aria-pressed', String(vue === 'pays'));
-        vueTunis.setAttribute('aria-pressed', String(vue === 'tunis'));
-        afficherAtlas(vue === 'pays');
-        carte.fitBounds(vue === 'tunis' ? grandTunis : limitesTunisie, {padding:[22,24], maxZoom:13});
-    }
-    let vueInitiale = 'pays';
-    vuePays.addEventListener('click', () => { vueInitiale = 'pays'; cadrer('pays'); });
-    vueTunis.addEventListener('click', () => { vueInitiale = 'tunis'; cadrer('tunis'); });
-    for (const bouton of imageAtlas.querySelectorAll('[data-ville]')) {
+    formulaireCarte.addEventListener('submit', actualiserWilayas);
+    raccourcis.forEach(bouton => {
+        const code = bouton.dataset.wilaya;
+        const nom = bouton.childNodes[2]?.textContent.trim() || bouton.textContent.trim();
         bouton.addEventListener('click', () => {
-            const nom = bouton.dataset.ville === 'Djerba' ? 'Médenine' : bouton.dataset.ville;
-            const couche = [...couchesWilayas.values()].find(zone => cleLieuCarte(zone.feature.properties.nom) === cleLieuCarte(nom));
-            if (!couche) {
-                choisirVille(bouton.dataset.ville);
+            if (filtreWilaya.value === code) {
+                effacerWilaya.click();
                 return;
             }
-            zoomWilaya(couche);
-            couche.openPopup(couche.getBounds().getCenter());
+            const couche = couchesWilayas.get(code);
+            if (couche) {
+                filtrerWilaya(couche);
+                return;
+            }
+            if (code === 'grand-tunis') cadrer('tunis');
+            filtrer(code, nom);
         });
-    }
-    const atlasEvenements = document.querySelector('#atlas-evenements');
-    const villesAtlas = [...imageAtlas.querySelectorAll('[data-ville]')].map(bouton => ({
-        bouton,
-        ville:villes.find(([nom]) => nom === bouton.dataset.ville)
-    })).filter(repere => repere.ville);
+        for (const [type, actif] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) {
+            bouton.addEventListener(type, () => survolerWilaya(code, actif));
+        }
+    });
+    effacerWilaya.addEventListener('click', () => {
+        filtrer('', '');
+        cadrer('pays');
+    });
+    vuePays.addEventListener('click', () => filtreWilaya.value ? effacerWilaya.click() : cadrer('pays'));
+    vueTunis.addEventListener('click', () => cadrer('tunis'));
 
-    function afficherFiche(detail) {
-        resultatsCarte.dispatchEvent(new CustomEvent('explorer:selectionner', {detail}));
-    }
-    function relierFiche(lien, detail) {
-        lien.addEventListener('click', event => {
-            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            afficherFiche(detail);
-        });
+    /* ---------- Fond : pays, routes, puis rues ---------- */
+    const lireContours = nom => fetch(nom + '.geojson').then(reponse => reponse.ok ? reponse.json() : Promise.reject(new Error(nom)));
+    lireContours('terres-voisines').then(terres => L.geoJSON(terres, {
+        ...plans.voisins, style:{className:'carte-voisin'}, filter:({properties}) => properties.code !== 'TUN'
+    }).addTo(carte)).catch(() => {});
+    lireContours('routes-tunisie').then(routes => L.geoJSON(routes, {
+        ...plans.routes, style:{className:'carte-route'}
+    }).addTo(carte)).catch(() => {});
+    lireContours('gouvernorats-tunisie').then(contours => {
+        const totaux = Object.fromEntries(raccourcis.map(bouton => [bouton.dataset.wilaya, Number(bouton.querySelector('.explorer-total')?.textContent)]));
+        L.geoJSON(contours, {
+            renderer:L.svg({padding:.5}),
+            style:({properties:{iso}}) => {
+                const total = totaux[iso] || 0;
+                return {className:'carte-wilaya niveau-' + (total > 4 ? 4 : total > 2 ? 3 : total)};
+            },
+            attribution:'<a href="https://www.geoboundaries.org/">geoBoundaries</a>',
+            onEachFeature: ({properties:{iso, nom}}, couche) => {
+                couchesWilayas.set(iso, couche);
+                couche.bindTooltip(creer('span', '', nom + (totaux[iso] ? ' · ' + titreGroupe(totaux[iso]) : '')), {sticky:true, className:'carte-bulle', opacity:1});
+                couche.on('mouseover', () => survolerWilaya(iso, true));
+                couche.on('mouseout', () => survolerWilaya(iso, false));
+                couche.on('click', () => filtrerWilaya(couche));
+            }
+        }).addTo(carte);
+        etatCarte.textContent = '';
+        actualiserWilayas();
+        if (filtreWilaya.value === 'grand-tunis') {
+            cadrer('tunis', false);
+            effacerWilaya.hidden = false;
+            effacerWilaya.textContent = 'Grand Tunis ×';
+        }
+        const selection = couchesWilayas.get(filtreWilaya.value);
+        if (selection) {
+            effacerWilaya.hidden = false;
+            effacerWilaya.textContent = selection.feature.properties.nom + ' ×';
+            zoomWilaya(selection);
+        } else if (lieu.value.trim()) {
+            centrerLieu();
+        }
+    }).catch(() => { etatCarte.textContent = ''; });
+    L.control.zoom({position:'bottomright', zoomInTitle:'Zoom avant', zoomOutTitle:'Zoom arrière'}).addTo(carte);
+    carte.attributionControl.setPrefix(false);
+    const credit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+    const rues = (adresse, attribution) => L.tileLayer(adresse, {minZoom:zoomRues, maxZoom:19, noWrap:true, updateWhenZooming:false, className:'fond-atlas', attribution});
+    const fond = rues('https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', credit + ' · <a href="https://www.openstreetmap.fr/fonds-de-carte/">OSM France</a>').addTo(carte);
+    fond.once('tileerror', () => {
+        carte.removeLayer(fond);
+        rues('https://tile.openstreetmap.org/{z}/{x}/{y}.png', credit).addTo(carte);
+    });
+
+    /* ---------- Événements ---------- */
+    const reperes = L.layerGroup().addTo(carte);
+    let affiches = [];
+    let distances = new Map();
+    const lienAffiche = () => resultatsCarte.dataset.affiche;
+
+    function montrerFiche(detail, suivre = false) {
+        resultatsCarte.dispatchEvent(new CustomEvent(suivre ? 'explorer:suivre' : 'explorer:selectionner', {detail}));
     }
     function pointsEvenements() {
         return [...resultatsCarte.querySelectorAll('[data-lieu][data-detail]')].flatMap(fiche => {
@@ -273,199 +317,279 @@ if (!window.L) {
     }
 
     function titreGroupe(n) {
-        return n + ' événements';
+        return n + (n > 1 ? ' événements' : ' événement');
     }
+    function photoDe(fiche) {
+        const photo = creer('img');
+        photo.src = fiche.querySelector('.photo').src;
+        photo.alt = '';
+        return photo;
+    }
+    const tete = ({membres}) => membres.find(({fiche}) => fiche.dataset.detail === lienAffiche()) ?? membres[0];
 
-    function pastilleGroupe(n) {
-        const pastille = document.createElement('span');
-        pastille.className = 'atlas-compteur';
-        pastille.textContent = n;
-        return pastille;
+    function afficherReperes() {
+        cacherApercu();
+        reperes.clearLayers();
+        const points = pointsEvenements().map(point => {
+            const {x, y} = carte.latLngToLayerPoint(point.position);
+            return {...point, x, y};
+        });
+        affiches = groupesProches(points, 46).map(({x, y, membres}) => {
+            const plusieurs = membres.length > 1;
+            const repere = {membres, plusieurs, pin:creer('span', 'carte-pin' + (plusieurs ? ' a-plusieurs' : ''))};
+            repere.photo = photoDe(tete(repere).fiche);
+            repere.pin.append(repere.photo);
+            if (plusieurs) repere.pin.append(creer('b', '', membres.length));
+            repere.marqueur = L.marker(plusieurs ? carte.layerPointToLatLng([x, y]) : membres[0].position, {
+                icon:L.divIcon({className:'carte-repere', html:repere.pin, iconSize:[44,52], iconAnchor:[22,52]}), riseOnHover:true
+            });
+            repere.marqueur.on('add', () => {
+                const element = repere.marqueur.getElement();
+                const {titre, lieu: adresse} = membres[0].fiche.dataset;
+                element.setAttribute('aria-label', plusieurs ? titreGroupe(membres.length) + ' · Agrandir ou afficher la liste' : titre + ' · ' + adresse);
+                element.addEventListener('focus', () => { if (element.matches(':focus-visible')) montrerApercu(repere); });
+                element.addEventListener('blur', cacherApercu);
+            });
+            repere.marqueur.on('mouseover', () => { if (matchMedia('(hover: hover)').matches) montrerApercu(repere); });
+            repere.marqueur.on('mouseout', cacherApercu);
+            repere.marqueur.on('click', () => {
+                arreterTour();
+                if (plusieurs) ouvrirGroupe(membres);
+                else montrerFiche(membres[0].fiche.dataset.detail);
+            });
+            return repere;
+        });
+        affiches.forEach(({marqueur}) => marqueur.addTo(reperes));
+        marquerAffiche();
+        afficherNoms();
+    }
+    // L’événement montré à droite ressort sur la carte.
+    function marquerAffiche() {
+        for (const repere of affiches) {
+            const actif = repere.membres.some(({fiche}) => fiche.dataset.detail === lienAffiche());
+            repere.pin.classList.toggle('actif', actif);
+            repere.marqueur.setZIndexOffset(actif ? 1000 : 0);
+            const source = tete(repere).fiche.querySelector('.photo').src;
+            if (repere.photo.src !== source) repere.photo.src = source;
+        }
+    }
+    resultatsCarte.addEventListener('explorer:affiche', () => {
+        if (tour && lienAffiche() !== tour.detail) arreterTour();
+        marquerAffiche();
+    });
+
+    let apercu = null;
+    function cacherApercu() {
+        apercu?.remove();
+        apercu = null;
+    }
+    function ligneEvenement({fiche}) {
+        const {titre, lieu: adresse} = fiche.dataset;
+        const textes = creer('span');
+        textes.append(creer('strong', '', titre), creer('span', '', adresse));
+        return [photoDe(fiche), textes];
+    }
+    function montrerApercu(repere, membre = null) {
+        cacherApercu();
+        const contenu = creer('div', 'carte-apercu-contenu');
+        if (repere.plusieurs && !membre) {
+            contenu.classList.add('liste');
+            for (const autre of repere.membres.slice(0, 3)) {
+                const ligne = creer('div');
+                ligne.append(...ligneEvenement(autre));
+                contenu.append(ligne);
+            }
+            if (repere.membres.length > 3) contenu.append(creer('small', '', '+ ' + titreGroupe(repere.membres.length - 3)));
+        } else {
+            const {fiche} = membre ?? repere.membres[0];
+            const km = distances.get(fiche.dataset.detail);
+            contenu.append(photoDe(fiche), creer('strong', '', fiche.dataset.titre), creer('span', '', fiche.querySelector('time').textContent.trim()),
+                creer('span', '', fiche.dataset.lieu + (km === undefined ? '' : ' · à ' + km + ' km')), creer('b', '', fiche.querySelector('.badge').textContent));
+        }
+        const {x, y} = carte.latLngToContainerPoint(repere.marqueur.getLatLng());
+        const {x: largeur, y: hauteur} = carte.getSize();
+        const direction = x < 110 ? 'right' : x > largeur - 110 ? 'left' : y > hauteur * .55 || y > 260 ? 'top' : 'bottom';
+        apercu = L.tooltip({direction, opacity:1, className:'carte-apercu',
+            offset:{top:[0,-54], bottom:[0,6], left:[-26,-26], right:[26,-26]}[direction]
+        }).setLatLng(repere.marqueur.getLatLng()).setContent(contenu).addTo(carte);
     }
 
     function ouvrirGroupe(membres) {
-        const positions = membres.map(({position}) => position);
-        const limites = L.latLngBounds(positions);
-        const centre = limites.getCenter();
-        const zoom = carte.getZoom();
-        const max = carte.getMaxZoom();
-        const identiques = positions.every(([lat, lng]) => Math.abs(lat - centre.lat) < 0.00001 && Math.abs(lng - centre.lng) < 0.00001);
-        if (!imageAtlas.hidden || (!identiques && zoom < max)) {
-            const depuisAtlas = !imageAtlas.hidden;
-            afficherAtlas(false);
-            vuePays.setAttribute('aria-pressed', 'false');
-            vueTunis.setAttribute('aria-pressed', 'false');
-            const cadrage = carte.getBoundsZoom(limites, false, [88, 88]);
-            carte.setView(centre, Math.min(max, Math.max(zoom + 1, Math.min(cadrage, depuisAtlas ? 13 : zoom + 3))));
-            if (!identiques) return;
+        cacherApercu();
+        const limites = L.latLngBounds(membres.map(({position}) => position));
+        const identiques = limites.getNorthEast().distanceTo(limites.getSouthWest()) < 5;
+        if (!identiques && carte.getZoom() < 16) {
+            choisirVue('');
+            allerA(limites, {paddingTopLeft:[60,84], paddingBottomRight:[60,40], maxZoom:Math.max(13, carte.getZoom() + 1.5)});
+            return;
         }
-        const liste = document.createElement('div');
-        liste.className = 'atlas-liste-groupe';
-        const titre = document.createElement('strong');
-        titre.textContent = titreGroupe(membres.length);
-        liste.append(titre);
-        for (const {fiche} of membres) {
-            const lien = document.createElement('a');
-            lien.className = 'atlas-evenement-lien';
-            lien.href = fiche.dataset.detail;
-            relierFiche(lien, fiche.dataset.detail);
-            lien.append(pictogrammeEvenement(themeEvenement(fiche)), fiche.dataset.titre);
-            liste.append(lien);
-        }
-        L.popup({maxHeight:240}).setLatLng(centre).setContent(liste).openOn(carte);
-    }
-
-    function afficherEvenementsAtlas() {
-        atlasEvenements.replaceChildren();
-        const {clientWidth: largeur, clientHeight: hauteur} = atlasEvenements;
-        if (!largeur || !hauteur) return;
-        const points = pointsEvenements().map(point => {
-            const [lat,lng] = point.position;
-            const distance = ({ville:[,latitude,longitude]}) => (lat-latitude)**2 + .64*(lng-longitude)**2;
-            const repere = villesAtlas.reduce((proche, candidat) => distance(candidat) < distance(proche) ? candidat : proche);
-            return {...point,
-                x: largeur * parseFloat(repere.bouton.style.getPropertyValue('--x')) / 100,
-                y: hauteur * parseFloat(repere.bouton.style.getPropertyValue('--y')) / 100
-            };
-        });
-        for (const {x,y,membres} of groupesProches(points, 34)) {
-            const {fiche} = membres[0];
-            const plusieurs = membres.length > 1;
-            const lien = document.createElement(plusieurs ? 'button' : 'a');
-            lien.className = 'atlas-groupe-evenements';
-            lien.style.left = x + 'px';
-            lien.style.top = y + 'px';
-            if (plusieurs) {
-                lien.type = 'button';
-                lien.setAttribute('aria-label', titreGroupe(membres.length) + ' · Zoomer');
-                lien.addEventListener('click', () => ouvrirGroupe(membres));
-                lien.append(pastilleGroupe(membres.length));
-            } else {
-                const theme = themeEvenement(fiche);
-                lien.classList.add('atlas-epingle', 'theme-' + theme[1]);
-                lien.href = fiche.dataset.detail;
-                relierFiche(lien, fiche.dataset.detail);
-                lien.dataset.infobulle = fiche.dataset.titre;
-                lien.dataset.infobulleLieu = fiche.dataset.lieu;
-                lien.setAttribute('aria-label', fiche.dataset.titre + ' · ' + fiche.dataset.lieu);
-                lien.append(pictogrammeEvenement(theme));
-            }
-            atlasEvenements.append(lien);
-        }
-    }
-    cadrer('pays');
-    L.control.zoom({position:'topleft', zoomInTitle:'Zoom avant', zoomOutTitle:'Zoom arrière'}).addTo(carte);
-    const credit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-    const fond = L.tileLayer('https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
-        maxZoom:19, noWrap:true, className:'fond-atlas',
-        attribution:credit + ' · <a href="https://www.openstreetmap.fr/fonds-de-carte/">OSM France</a>'
-    }).addTo(carte);
-    fond.on('load', () => { etatCarte.textContent = 'Repères au centre des villes.'; });
-    fond.once('tileerror', () => {
-        carte.removeLayer(fond);
-        const secours = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom:19, noWrap:true, className:'fond-atlas', attribution:credit
-        }).addTo(carte);
-        secours.on('load', () => { etatCarte.textContent = 'Repères au centre des villes.'; });
-        secours.on('tileerror', () => { etatCarte.textContent = 'Certaines tuiles sont indisponibles.'; });
-    });
-    const reperes = L.layerGroup().addTo(carte);
-    fetch('gouvernorats-tunisie.geojson').then(reponse => {
-        if (!reponse.ok) throw new Error('Gouvernorats indisponibles');
-        return reponse.json();
-    }).then(contours => {
-        const limites = L.geoJSON(contours, {
-            style:{className:'contour-gouvernorat', color:'#D9502B', weight:1.15, opacity:.66, fillColor:'#D9502B', fillOpacity:.035},
-            attribution:'<a href="https://www.geoboundaries.org/">geoBoundaries</a>',
-            onEachFeature: (feature, couche) => {
-                couchesWilayas.set(feature.properties.iso, couche);
-                const titre = document.createElement('span');
-                titre.textContent = feature.properties.nom;
-                couche.bindTooltip(titre, {sticky:true, className:'atlas-gouvernorat'});
-                const popup = document.createElement('div');
-                const nom = document.createElement('strong');
-                nom.textContent = feature.properties.nom;
-                const bouton = document.createElement('button');
-                bouton.type = 'button';
-                bouton.textContent = 'Filtrer ici';
-                bouton.addEventListener('click', () => filtrerWilaya(couche));
-                popup.append(nom, document.createElement('br'), bouton);
-                couche.bindPopup(popup);
-                couche.on('mouseover', () => couche.setStyle({fillOpacity:.11}));
-                couche.on('mouseout', () => limites.resetStyle(couche));
-            }
-        });
-        const afficherLimites = () => {
-            if (carte.getZoom() < 13) limites.addTo(carte);
-            else limites.remove();
-        };
-        afficherLimites();
-        carte.on('zoomend', afficherLimites);
-        if (filtreWilaya.value === 'grand-tunis') {
-            cadrer('tunis');
-            effacerWilaya.hidden = false;
-            effacerWilaya.textContent = 'Grand Tunis ×';
-        }
-        const selection = couchesWilayas.get(filtreWilaya.value);
-        if (selection) {
-            effacerWilaya.hidden = false;
-            effacerWilaya.textContent = selection.feature.properties.nom + ' ×';
-            zoomWilaya(selection);
-        } else if (lieu.value.trim()) {
-            centrerLieu();
-        }
-    }).catch(() => {});
-    const nomsAtlas = L.layerGroup();
-    for (const [nom, position, type] of [
-        ['Tunis / تونس', [36.799, 10.171], 'ville'],
-        ['Golfe de Tunis', [36.852, 10.366], 'eau'],
-        ['Lac de Tunis', [36.820, 10.252], 'eau']
-    ]) {
-        const texte = document.createElement('span');
-        texte.textContent = nom;
-        L.marker(position, {
-            interactive:false, keyboard:false,
-            icon:L.divIcon({className:'atlas-nom atlas-' + type, html:texte, iconSize:[0,0]})
-        }).addTo(nomsAtlas);
-    }
-
-    function afficherNomsAtlas() {
-        if (carte.getZoom() >= 11 && carte.getZoom() <= 13) nomsAtlas.addTo(carte);
-        else nomsAtlas.remove();
-    }
-    afficherNomsAtlas();
-    carte.on('zoomend', afficherNomsAtlas);
-
-    function afficherReperes() {
-        reperes.clearLayers();
-        const points = pointsEvenements().map(point => {
-            const {x,y} = carte.latLngToLayerPoint(point.position);
-            return {...point,x,y};
-        });
-        for (const {x,y,membres} of groupesProches(points, 36)) {
-            const {fiche, position} = membres[0];
-            const plusieurs = membres.length > 1;
-            const titre = plusieurs ? titreGroupe(membres.length) : fiche.dataset.titre;
-            const theme = themeEvenement(fiche);
-            const pastille = plusieurs ? pastilleGroupe(membres.length) : document.createElement('span');
-            if (!plusieurs) {
-                pastille.className = 'repere-pastille avec-evenements theme-' + theme[1];
-                pastille.append(pictogrammeEvenement(theme));
-            }
-            // Leave space beside the place name printed on the map tiles.
-            const icone = L.divIcon({className:'repere-evenement', html:pastille, iconSize:[24,24], iconAnchor:[36,12]});
-            const centre = plusieurs ? carte.layerPointToLatLng([x,y]) : position;
-            const marqueur = L.marker(centre, {icon:icone, title:titre});
-            marqueur.on('add', () => {
-                const element = marqueur.getElement();
-                element.dataset.infobulle = titre;
-                if (!plusieurs) element.dataset.infobulleLieu = fiche.dataset.lieu;
-                element.setAttribute('aria-label', plusieurs ? titre + ' · Agrandir ou afficher la liste' : titre + ' · ' + fiche.dataset.lieu);
+        const liste = creer('div', 'carte-groupe');
+        for (const membre of membres) {
+            const bouton = creer('button');
+            bouton.type = 'button';
+            bouton.append(...ligneEvenement(membre));
+            bouton.addEventListener('click', () => {
+                carte.closePopup();
+                montrerFiche(membre.fiche.dataset.detail);
             });
-            marqueur.on('click', () => plusieurs ? ouvrirGroupe(membres) : afficherFiche(fiche.dataset.detail));
-            marqueur.addTo(reperes);
+            liste.append(bouton);
+        }
+        L.popup({maxHeight:240, minWidth:210, offset:[0,-44]}).setLatLng(limites.getCenter()).setContent(liste).openOn(carte);
+    }
+
+    /* ---------- Noms ---------- */
+    const noms = L.layerGroup().addTo(carte);
+    const villesNommees = ['Tunis', 'Sfax', 'Sousse', 'Gabès', 'Bizerte', 'Kairouan', 'Gafsa', 'Tozeur', 'Tataouine', 'Djerba', 'Kasserine', 'Le Kef', 'Nabeul', 'Médenine', 'Mahdia']
+        .map(nom => villes.find(([ville]) => ville === nom));
+    const regions = [['Mer Méditerranée', 35.45, 13.15, 'eau'], ['Algérie', 33.3, 6.1, 'pays'], ['Libye', 31.35, 12.75, 'pays']];
+    const eaux = [['Golfe de Tunis', 36.852, 10.366, 'eau'], ['Lac de Tunis', 36.820, 10.252, 'eau']];
+    function poserNom(texte, position, classe, decalage) {
+        const nom = creer('span', '', texte);
+        nom.style.translate = decalage;
+        L.marker(position, {interactive:false, keyboard:false, pane:'noms',
+            icon:L.divIcon({className:'carte-nom ' + classe, html:nom, iconSize:[0,0]})}).addTo(noms);
+    }
+    function afficherNoms() {
+        noms.clearLayers();
+        const zoom = carte.getZoom();
+        carteElement.classList.toggle('carte-rues', zoom >= zoomRues);
+        if (zoom >= zoomRues) {
+            if (zoom >= 11 && zoom <= 13) eaux.forEach(([nom, lat, lng, classe]) => poserNom(nom, [lat, lng], classe, '-50% -50%'));
+            return;
+        }
+        regions.forEach(([nom, lat, lng, classe]) => poserNom(nom, [lat, lng], classe, '-50% -50%'));
+        // Un nom de ville ne passe jamais sous une photo ni sur un autre nom.
+        const pris = affiches.map(({marqueur}) => {
+            const {x, y} = carte.latLngToLayerPoint(marqueur.getLatLng());
+            return [x - 25, y - 56, x + 25, y + 2];
+        });
+        for (const [nom, ...position] of villesNommees) {
+            const {x, y} = carte.latLngToLayerPoint(position);
+            const largeur = nom.length * 7 + 8;
+            const libre = ([gauche, haut, droite, bas]) => pris.every(([g, h, d, b]) => droite < g || gauche > d || bas < h || haut > b);
+            const place = [[[x + 6, y - 8, x + 6 + largeur, y + 8], '8px -50%'], [[x - 6 - largeur, y - 8, x - 6, y + 8], 'calc(-100% - 8px) -50%'],
+                [[x - largeur / 2, y + 5, x + largeur / 2, y + 21], '-50% 6px']].find(([zone]) => libre(zone));
+            if (!place) continue;
+            pris.push(place[0]);
+            poserNom(nom, position, 'ville', place[1]);
         }
     }
+
+    /* ---------- Parcourir les événements ---------- */
+    const trajet = L.layerGroup().addTo(carte);
+    let tour = null;
+    function tracer(depart, arrivee) {
+        const [a, b] = [depart, arrivee].map(position => carte.latLngToLayerPoint(position));
+        const longueur = a.distanceTo(b);
+        if (longueur < 8) return;
+        trajet.eachLayer(ligne => ligne.getElement()?.classList.add('passee'));
+        const milieu = L.point((a.x + b.x) / 2 + (b.y - a.y) * .22, (a.y + b.y) / 2 - (b.x - a.x) * .22);
+        const courbe = Array.from({length:25}, (_, i) => {
+            const t = i / 24;
+            return carte.layerPointToLatLng([(1 - t) ** 2 * a.x + 2 * t * (1 - t) * milieu.x + t * t * b.x, (1 - t) ** 2 * a.y + 2 * t * (1 - t) * milieu.y + t * t * b.y]);
+        });
+        const trait = L.polyline(courbe, {...plans.trajet, className:'carte-trajet', smoothFactor:0}).addTo(trajet).getElement();
+        if (calme.matches) return;
+        const total = trait.getTotalLength();
+        trait.animate([{strokeDasharray:total, strokeDashoffset:total}, {strokeDasharray:total, strokeDashoffset:0}], {duration:800, easing:'ease-in-out'});
+    }
+    function arreterTour() {
+        if (!tour) return;
+        clearTimeout(tour.minuteur);
+        clearTimeout(tour.carton);
+        tour = null;
+        trajet.clearLayers();
+        cacherApercu();
+        boutonTour.setAttribute('aria-pressed', 'false');
+    }
+    function etapeTour() {
+        const point = tour.points[tour.rang];
+        if (!point) {
+            arreterTour();
+            return;
+        }
+        const precedent = tour.points[tour.rang - 1];
+        cacherApercu();
+        tour.rang++;
+        tour.detail = point.fiche.dataset.detail;
+        montrerFiche(tour.detail, true);
+        if (precedent) tracer(precedent.position, point.position);
+        tour.carton = setTimeout(() => {
+            const repere = affiches.find(({membres}) => membres.some(({fiche}) => fiche === point.fiche));
+            if (repere) montrerApercu(repere, point);
+        }, precedent && !calme.matches ? 800 : 0);
+        tour.minuteur = setTimeout(etapeTour, 3600);
+    }
+    boutonTour.addEventListener('click', () => {
+        if (tour) {
+            arreterTour();
+            return;
+        }
+        const points = pointsEvenements();
+        if (!points.length) return;
+        carte.closePopup();
+        boutonTour.setAttribute('aria-pressed', 'true');
+        tour = {points, rang:0, detail:lienAffiche()};
+        // Tous les événements du parcours doivent tenir sur la carte.
+        const visible = carte.getBounds();
+        const deplacer = !points.every(({position}) => visible.contains(position));
+        if (deplacer) {
+            if (filtreWilaya.value) allerA(L.latLngBounds(points.map(({position}) => position)), {paddingTopLeft:[60,84], paddingBottomRight:[60,40], maxZoom:13});
+            else cadrer('pays');
+        }
+        tour.minuteur = setTimeout(etapeTour, deplacer && !calme.matches ? 950 : 0);
+    });
+    document.addEventListener('keydown', evenement => { if (evenement.key === 'Escape') arreterTour(); });
+    carte.on('dragstart', arreterTour);
+
+    /* ---------- Autour de moi ---------- */
+    const moi = L.layerGroup().addTo(carte);
+    let finMessage;
+    function message(texte) {
+        etatCarte.textContent = texte;
+        clearTimeout(finMessage);
+        finMessage = setTimeout(() => { etatCarte.textContent = ''; }, 5000);
+    }
+    // La position reste dans le navigateur : les distances sont calculées ici.
+    function situer({coords:{latitude, longitude}}) {
+        boutonPres.disabled = false;
+        const ici = L.latLng(latitude, longitude);
+        if (!L.latLngBounds(limitesTunisie).pad(.05).contains(ici)) {
+            message('Vous n’êtes pas en Tunisie en ce moment.');
+            return;
+        }
+        const proches = pointsEvenements().map(point => ({...point, metres:ici.distanceTo(point.position)})).sort((a, b) => a.metres - b.metres);
+        if (!proches.length) return;
+        boutonPres.setAttribute('aria-pressed', 'true');
+        distances = new Map(proches.map(({fiche, metres}) => [fiche.dataset.detail, Math.max(1, Math.round(metres / 1000))]));
+        moi.clearLayers();
+        L.marker(ici, {icon:L.divIcon({className:'carte-moi', iconSize:[18,18]}), interactive:false, keyboard:false}).addTo(moi);
+        montrerFiche(proches[0].fiche.dataset.detail, true);
+        choisirVue('');
+        carte.once('moveend', () => setTimeout(() => {
+            const repere = affiches.find(({membres}) => membres.some(({fiche}) => fiche === proches[0].fiche));
+            if (repere) montrerApercu(repere, proches[0]);
+        }, 60));
+        allerA(L.latLngBounds([ici, ...proches.slice(0, 3).map(({position}) => position)]), {paddingTopLeft:[60,90], paddingBottomRight:[60,50], maxZoom:13});
+    }
+    boutonPres.hidden = !navigator.geolocation;
+    boutonPres.addEventListener('click', () => {
+        arreterTour();
+        if (boutonPres.getAttribute('aria-pressed') === 'true') {
+            boutonPres.setAttribute('aria-pressed', 'false');
+            moi.clearLayers();
+            distances = new Map();
+            cadrer('pays');
+            return;
+        }
+        boutonPres.disabled = true;
+        navigator.geolocation.getCurrentPosition(situer, () => {
+            boutonPres.disabled = false;
+            message('Autorisez la localisation dans le navigateur pour voir les événements proches.');
+        }, {timeout:10000, maximumAge:60000});
+    });
+
+    /* ---------- Recherche par lieu ---------- */
     function centrerLieu() {
         const wilaya = [...couchesWilayas.values()].find(couche =>
             cleLieuCarte(couche.feature.properties.nom) === cleLieuCarte(lieu.value));
@@ -476,34 +600,30 @@ if (!window.L) {
         const selection = villes.find(([nom]) => normaliser(nom) === normaliser(lieu.value));
         const localite = trouverLocaliteCarte(lieu.value);
         if (localite || selection) {
-            afficherAtlas(false);
-            carte.setView(localite ? [localite.lat,localite.lng] : selection.slice(1), 12);
-        }
-        else if (!lieu.value.trim() && !filtreWilaya.value) cadrer(vueInitiale);
-        if (localite || selection) {
-            vuePays.setAttribute('aria-pressed', 'false');
-            vueTunis.setAttribute('aria-pressed', 'false');
+            choisirVue('');
+            carte.setView(localite ? [localite.lat, localite.lng] : selection.slice(1), 12);
+        } else if (!lieu.value.trim() && !filtreWilaya.value && !vue) {
+            cadrer('pays');
         }
     }
     lieu.addEventListener('input', centrerLieu);
-    carte.on('zoomend resize', afficherReperes);
-    new ResizeObserver(afficherEvenementsAtlas).observe(atlasEvenements);
-    new MutationObserver(() => {
+    carte.on('zoomend resize', () => {
+        trajet.clearLayers();
         afficherReperes();
-        afficherEvenementsAtlas();
+    });
+    new MutationObserver(() => {
+        arreterTour();
+        afficherReperes();
     }).observe(resultatsCarte, {childList:true});
     afficherReperes();
-    afficherEvenementsAtlas();
-
     centrerLieu();
     fetch('lieux-tunisie.json').then(reponse => reponse.json()).then(localites => {
         localitesCarte = localites.map(item => ({
-            ...item,noms:[item.nom,...item.alias].map(cleLieuCarte).filter(Boolean)
+            ...item, noms:[item.nom, ...item.alias].map(cleLieuCarte).filter(Boolean)
         }));
         suggestionsCarte();
         afficherReperes();
-        afficherEvenementsAtlas();
-        centrerLieu();
+        if (lieu.value.trim()) centrerLieu();
     }).catch(() => {});
 }
 
