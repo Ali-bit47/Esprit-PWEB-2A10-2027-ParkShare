@@ -12,3 +12,4 @@ Thumbs.db
 !/uploads/forum/.htaccess
 /uploads/materiel/*
 !/uploads/materiel/.htaccess
+/config/mail.local.php
