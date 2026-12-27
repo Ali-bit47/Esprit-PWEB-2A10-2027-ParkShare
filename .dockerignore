@@ -1,0 +1,12 @@
+# Fichiers exclus de l'image Docker (COPY . /var/www/html/).
+# Secrets : identifiants d'envoi des emails, propres à chaque poste.
+config/mail.local.php
+# Historique Git et outils locaux : inutiles dans l'image.
+.git
+.gitignore
+.claude
+.vscode
+.idea
+*.log
+Dockerfile
+.dockerignore
