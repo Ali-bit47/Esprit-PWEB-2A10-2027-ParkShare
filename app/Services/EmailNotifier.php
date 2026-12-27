@@ -1,32 +1,10 @@
-
 <?php
-
-/**
- * app/Services/EmailNotifier.php
- * Envoi d'emails transactionnels via PHPMailer (SMTP).
- *
- * Configuration via variables d'environnement :
- *   PS_MAIL_HOST
- *   PS_MAIL_PORT
- *   PS_MAIL_USERNAME
- *   PS_MAIL_PASSWORD
- *   PS_MAIL_FROM_EMAIL
- *   PS_MAIL_FROM_NAME
- *   PS_MAIL_ENCRYPTION
- *
- * Fichiers PHPMailer attendus dans app/lib/phpmailer/src/ :
- *   PHPMailer.php, SMTP.php, Exception.php
- */
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 class EmailNotifier
 {
-    /**
-     * Envoie un email HTML/texte.
-     * Retourne ['ok' => bool, 'error' => string|null].
-     */
     public static function send(string $to, string $subject, string $html, string $text): array
     {
         $local = __DIR__ . '/../../config/mail.local.php';
@@ -35,13 +13,13 @@ class EmailNotifier
             require $local;
         }
 
-        $host        = getenv('PS_MAIL_HOST');
-        $port        = (int) (getenv('PS_MAIL_PORT') ?: 465);
-        $username    = getenv('PS_MAIL_USERNAME');
-        $password    = getenv('PS_MAIL_PASSWORD');
-        $fromEmail   = getenv('PS_MAIL_FROM_EMAIL') ?: 'onboarding@resend.dev';
-        $fromName    = getenv('PS_MAIL_FROM_NAME') ?: 'ParkShare';
-        $encryption  = getenv('PS_MAIL_ENCRYPTION') ?: 'ssl';
+        $host       = getenv('PS_MAIL_HOST');
+        $port       = (int) (getenv('PS_MAIL_PORT') ?: 587);
+        $username   = getenv('PS_MAIL_USERNAME');
+        $password   = getenv('PS_MAIL_PASSWORD');
+        $fromEmail  = getenv('PS_MAIL_FROM_EMAIL') ?: (string) $username;
+        $fromName   = getenv('PS_MAIL_FROM_NAME') ?: 'ParkShare';
+        $encryption = getenv('PS_MAIL_ENCRYPTION') ?: 'tls';
 
         if (
             $host === false || $host === '' ||
@@ -70,7 +48,6 @@ class EmailNotifier
         $mail = new PHPMailer(true);
 
         try {
-            // Configuration du serveur SMTP Resend
             $mail->isSMTP();
             $mail->Host       = $host;
             $mail->SMTPAuth   = true;
@@ -80,35 +57,26 @@ class EmailNotifier
             $mail->Port       = $port;
             $mail->CharSet    = 'UTF-8';
 
-            // Expéditeur
             $mail->setFrom($fromEmail, $fromName);
-
-            // Destinataire
             $mail->addAddress($to);
+            $mail->addReplyTo($fromEmail, $fromName);
 
-            // Adresse de réponse Gmail ParkShare
-            $mail->addReplyTo('parksharebot@gmail.com', 'ParkShare');
-
-            // Contenu de l'email
             $mail->isHTML(true);
             $mail->Subject = $subject;
             $mail->Body    = $html;
             $mail->AltBody = $text;
 
-            // Envoi
             $mail->send();
 
             return [
                 'ok' => true,
                 'error' => null
             ];
-
         } catch (Exception $e) {
             return [
                 'ok' => false,
                 'error' => 'Erreur PHPMailer : ' . $mail->ErrorInfo . ' (' . $e->getMessage() . ')'
             ];
-
         } catch (\Throwable $e) {
             return [
                 'ok' => false,
