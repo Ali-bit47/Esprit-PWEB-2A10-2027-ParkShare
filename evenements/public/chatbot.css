@@ -1,0 +1,94 @@
+/* Assistant ParkShare : bouton, conversation et tutoriels. Utilisé par les deux parties du site. */
+#ps-chatbot,.ps-visite-carte{--ps-orange:#E8623D;--ps-orange-fonce:#B03F1D;--ps-clair:#F6F3F0;--ps-bord:#E6E0DA;--ps-encre:#26323A;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ps-encre);text-align:left}
+#ps-chatbot *,.ps-visite-carte *{box-sizing:border-box}
+#ps-chatbot [hidden],.ps-visite-carte [hidden],.ps-visite-lumiere[hidden],.ps-visite-doigt[hidden]{display:none!important}
+#ps-chatbot button,.ps-visite-carte button{width:auto;margin:0;font:600 14px/1.3 Inter,system-ui,sans-serif;cursor:pointer;filter:none;box-shadow:none}
+#ps-chatbot svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#ps-chatbot :focus-visible,.ps-visite-carte button:focus-visible{outline:3px solid #1f5fd0;outline-offset:2px}
+
+#ps-chatbot #ps-chat-ouvrir{position:fixed;right:18px;bottom:18px;z-index:2100;display:flex;align-items:center;gap:9px;padding:12px 18px 12px 15px;border:2px solid white;border-radius:40px;background:var(--ps-orange);color:white;box-shadow:0 8px 24px #26323A55}
+#ps-chatbot #ps-chat-ouvrir:hover{background:var(--ps-orange-fonce)}
+.ps-chat-ouvert #ps-chat-ouvrir,.ps-en-visite #ps-chat-ouvrir{visibility:hidden}
+
+#ps-chat{position:fixed;right:18px;bottom:18px;z-index:2110;display:flex;flex-direction:column;width:min(390px,calc(100vw - 24px));height:min(620px,calc(100dvh - 36px));background:white;border:1px solid var(--ps-bord);border-radius:20px;overflow:hidden;box-shadow:0 24px 70px #26323A40;animation:ps-chat-entree .22s ease-out}
+@keyframes ps-chat-entree{from{opacity:0;transform:translateY(16px)}}
+.ps-chat-tete{display:flex;align-items:center;gap:2px;padding:10px 8px 10px 14px;background:var(--ps-orange);color:white}
+.ps-chat-tete strong{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;color:white}
+#ps-chat .ps-chat-tete button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:transparent;color:white}
+#ps-chat .ps-chat-tete button:hover{background:#FFFFFF2e}
+#ps-chat .ps-chat-tete button:focus-visible{outline-color:white;outline-offset:-3px}
+#ps-chat .ps-chat-tete [data-chat-effacer]{display:flex;align-items:center;gap:4px;width:auto;height:34px;margin-right:2px;padding:0 11px 0 8px;border:1px solid #FFFFFF8c;border-radius:20px;font-size:13px;white-space:nowrap}
+#ps-chat [data-chat-effacer] svg{width:16px;height:16px}
+[data-chat-son][aria-pressed=true] .ps-son-coupe,[data-chat-son][aria-pressed=false] .ps-son-onde{display:none}
+
+.ps-chat-journal{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:16px;overflow-y:auto;overscroll-behavior:contain;background:#F6F3F0}
+.ps-bulle{max-width:86%;padding:10px 14px;border-radius:16px;animation:ps-chat-entree .2s ease-out}
+#ps-chat .ps-bulle p{margin:0;color:inherit;font:inherit;white-space:pre-line;overflow-wrap:anywhere}
+.ps-bulle-lui{align-self:flex-start;background:white;border:1px solid var(--ps-bord);border-bottom-left-radius:5px}
+.ps-bulle-moi{align-self:flex-end;background:var(--ps-orange);color:white;border-bottom-right-radius:5px}
+#ps-chat .ps-bulle-action{display:block;margin-top:10px;padding:9px 14px;border:1px solid #F3C4B4;border-radius:24px;background:var(--ps-clair);color:var(--ps-orange-fonce);text-align:left}
+#ps-chat .ps-bulle-action:hover{background:#FFF4EF}
+#ps-chat .ps-bulle-ecouter{display:flex;align-items:center;gap:5px;min-height:28px;margin:6px 0 -4px -6px;padding:3px 9px 3px 6px;border:0;border-radius:20px;background:transparent;color:var(--ps-orange-fonce);font-size:13px}
+#ps-chat .ps-bulle-ecouter svg{width:17px;height:17px}
+#ps-chat .ps-bulle-ecouter:hover,#ps-chat .ps-bulle-ecouter.ps-lit{background:var(--ps-clair)}
+#ps-chat .ps-bulle-moi .ps-bulle-ecouter{color:white}
+#ps-chat .ps-bulle-moi .ps-bulle-ecouter:hover,#ps-chat .ps-bulle-moi .ps-bulle-ecouter.ps-lit{background:#FFFFFF2e}
+#ps-chat .ps-bulle-moi :focus-visible{outline-color:white}
+.ps-lit .ps-son-onde{animation:ps-attente .6s infinite alternate}
+#ps-chat .ps-bulle .ps-bulle-note{margin-top:6px;font-size:13px}
+.ps-bulle-attente{display:flex;gap:5px;padding:14px 16px}
+.ps-bulle-attente i{width:7px;height:7px;border-radius:50%;background:#FF7A52;animation:ps-attente 1s infinite alternate}
+.ps-bulle-attente i:nth-child(2){animation-delay:.2s}
+.ps-bulle-attente i:nth-child(3){animation-delay:.4s}
+@keyframes ps-attente{to{opacity:.25;transform:translateY(-3px)}}
+
+.ps-chat-idees{display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 12px;background:#F6F3F0}
+#ps-chat .ps-chat-idees button{padding:8px 13px;border:1px solid #F3C4B4;border-radius:24px;background:white;color:var(--ps-orange-fonce)}
+#ps-chat .ps-chat-idees button:hover{background:var(--ps-clair)}
+
+#ps-chat .ps-chat-saisie{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin:0;padding:12px 14px;border:0;border-top:1px solid var(--ps-bord);border-radius:0;background:white;box-shadow:none;max-width:none}
+#ps-chat textarea{width:100%;min-height:44px;max-height:120px;margin:0;padding:10px 13px;border:1px solid #E6E0DA;border-radius:14px;resize:none;font:16px/1.4 Inter,system-ui,sans-serif;background:white;color:var(--ps-encre)}
+#ps-chat [type=submit]{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--ps-orange);color:white}
+#ps-chat [type=submit]:disabled{background:#E6E0DA;color:white;cursor:default}
+.ps-chat-dictee{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#ps-chat .ps-chat-micro{display:flex;align-items:center;gap:7px;padding:8px 15px 8px 11px;border:1px solid #F3C4B4;border-radius:24px;background:var(--ps-clair);color:var(--ps-orange-fonce)}
+#ps-chat .ps-ecoute .ps-chat-micro{background:#E8623D;border-color:#E8623D;color:white;animation:ps-micro 1.6s ease-out infinite}
+@keyframes ps-micro{from{box-shadow:0 0 0 0 #E8623D66}to{box-shadow:0 0 0 12px #E8623D00}}
+#ps-chat select{width:auto;min-width:0;margin:0;padding:7px 9px;border:1px solid var(--ps-bord);border-radius:12px;background:white;color:var(--ps-encre);font:14px Inter,system-ui,sans-serif}
+#ps-chat .ps-chat-dictee p{flex-basis:100%;margin:0;font-size:14px}
+#ps-chat .ps-chat-dictee p:empty{display:none}
+#ps-chat small{grid-column:1/-1;display:block;margin:0;font-size:12px;line-height:1.35;color:#55626B}
+
+.ps-visite-lumiere{position:fixed;z-index:2120;pointer-events:none;border:3px solid #E8623D;border-radius:14px;box-shadow:0 0 0 9999px #26323Aa3}
+.ps-visite-lumiere::after{content:"";position:absolute;inset:-3px;border-radius:14px;animation:ps-lumiere 1.5s ease-out infinite}
+@keyframes ps-lumiere{from{box-shadow:0 0 0 0 #E8623Dcc}to{box-shadow:0 0 0 16px #E8623D00}}
+.ps-visite-doigt{position:absolute;left:50%;bottom:-24px;margin-left:-13px;font-size:26px;line-height:1;filter:drop-shadow(0 2px 3px #26323A66);animation:ps-doigt .7s ease-in-out infinite alternate}
+@keyframes ps-doigt{to{transform:translateY(-8px)}}
+.ps-visite-carte{position:fixed;z-index:2130;width:min(340px,calc(100vw - 24px));padding:12px 16px 16px;border-radius:16px;background:white;box-shadow:0 18px 50px #26323A66;outline:0}
+.ps-visite-haut{display:flex;align-items:center;justify-content:space-between;min-height:32px}
+.ps-visite-haut span{font-size:13px;font-weight:700;color:var(--ps-orange-fonce)}
+.ps-visite-carte p{margin:0;padding:0;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ps-encre)}
+.ps-visite-carte .ps-visite-consigne{margin-top:8px;font-size:14px;font-weight:700;color:var(--ps-orange-fonce)}
+.ps-visite-carte .ps-visite-rappel{margin-top:8px;padding:8px 11px;border-radius:10px;background:#fdecea;font-size:14px;color:#B42318}
+.ps-visite-carte .ps-visite-fermer{width:32px;height:32px;margin:0 -6px 0 auto;padding:0;border:0;border-radius:50%;background:transparent;color:#55626B;font-size:22px;line-height:1}
+.ps-visite-carte .ps-visite-fermer:hover{background:#F0EBE6}
+.ps-visite-boutons{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.ps-visite-carte .ps-visite-retour{padding:9px 14px;border:1px solid var(--ps-bord);border-radius:10px;background:white;color:var(--ps-encre)}
+.ps-visite-carte .ps-visite-suite{padding:9px 18px;border:1px solid var(--ps-orange);border-radius:10px;background:var(--ps-orange);color:white}
+.ps-visite-carte .ps-visite-suite:hover{background:var(--ps-orange-fonce)}
+
+/* Le bouton ne cache jamais un bouton de la page : espace en bas, et plus haut quand une barre reste collée en bas. */
+
+/* Les notifications du site principal restent visibles au-dessus du bouton. */
+body:has(#ps-chatbot) .toasts{bottom:86px}
+@media(max-width:639px){
+  #ps-chatbot #ps-chat-ouvrir{right:12px;bottom:12px;padding:13px}
+  #ps-chat-ouvrir span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #ps-chat{right:0;bottom:0;width:100vw;height:min(86dvh,640px);border-radius:20px 20px 0 0}
+  .ps-visite-carte{width:calc(100vw - 24px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #ps-chat,.ps-bulle,.ps-bulle-attente i,.ps-lit .ps-son-onde,.ps-visite-doigt,.ps-visite-lumiere::after,#ps-chat .ps-ecoute .ps-chat-micro{animation:none}
+  .ps-visite-lumiere{outline:3px solid white}
+}
+@media print{#ps-chatbot,.ps-visite-carte,.ps-visite-lumiere{display:none!important}}

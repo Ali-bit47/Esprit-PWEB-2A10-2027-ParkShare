@@ -54,6 +54,11 @@ class ProfileController extends Controller
                     'email' => $data['email'], 'telephone' => $data['telephone'], 'id' => $user->getId(),
                 ]);
                 AuthController::syncSession();
+                if ($data['email'] !== $user->getEmail()) {
+                    foreach ([$user->getEmail(), $data['email']] as $adresse) {
+                        courrier_compte('compte-email', $adresse, $data['prenom'], [['Adresse', $data['email'], $user->getEmail()]]);
+                    }
+                }
                 flash('success', 'Votre profil a été mis à jour.');
                 redirect('profile');
             }
@@ -94,6 +99,7 @@ class ProfileController extends Controller
                 $stmt = $this->db->prepare('UPDATE users SET password = :p WHERE id = :id');
                 $stmt->execute(['p' => password_hash($new, PASSWORD_DEFAULT), 'id' => $user->getId()]);
                 session_regenerate_id(true);
+                courrier_compte('compte-mot-de-passe', $user->getEmail(), $user->getPrenom());
                 flash('success', 'Votre mot de passe a été modifié.');
                 redirect('profile');
             }
@@ -123,6 +129,7 @@ class ProfileController extends Controller
 
         $stmt = $this->db->prepare('DELETE FROM users WHERE id = :id');
         $stmt->execute(['id' => $user->getId()]);
+        courrier_compte('compte-supprime', $user->getEmail(), $user->getPrenom());
         AuthController::destroySession();
         session_start();
         flash('info', 'Votre compte a été supprimé. Merci d’avoir utilisé ParkShare.');

@@ -1,0 +1,19 @@
+{
+  "aide": "Mots remplacés par des étoiles dans tous les champs. Écrivez-les en minuscules et sans accent : les accents, majuscules, lettres répétées, chiffres (put4in) et points (p.u.t.e) sont reconnus. « mots » = mot entier, « partout » = aussi à l'intérieur d'un mot plus long, « permis » = expressions normales à ne jamais masquer.",
+  "permis": ["pique-nique", "pique nique", "cul-de-sac", "cul de sac", "bou merdes", "merdeka"],
+  "mots": [
+    "pute", "salope", "salop", "salaud", "salopard", "con", "conne", "connerie", "cul", "trou du cul", "trouduc", "bordel",
+    "batard", "enfoire", "petasse", "pouffiasse", "poufiasse", "garce", "branleur", "branleuse", "branler", "branlette",
+    "chier", "chieur", "chieuse", "chiant", "chiante", "foutre", "nique", "niquer", "ntm", "fdp", "ta gueule", "vos gueules",
+    "pede", "gouine", "tafiole", "tarlouze", "tantouze", "negre", "negro", "youpin", "porno",
+    "shit", "shitty", "bullshit", "ass", "dumbass", "jackass", "dickhead", "cocksucker", "pussy", "cunt", "twat", "wanker",
+    "whore", "slut", "bastard", "nigger", "nigga", "fag", "faggot", "porn",
+    "nik", "nikk", "nikek", "nikou", "nayek", "mnayek", "mnayka", "zeb", "zebi", "zebbi", "zabbi", "zok", "zamel", "miboun", "mibouna",
+    "kosom", "kosomek", "kosomok", "kos omek", "koss omek", "9a7b", "9hab", "3asba", "ta7an", "khra", "5ra",
+    "قحبة", "قحاب", "زب", "زبي", "زبك", "نيك", "نيكك", "منيك", "منيوك", "منايك", "كس", "كسم", "كسمك", "خرا", "شرموطة", "ميبون", "زامل"
+  ],
+  "partout": [
+    "putain", "connard", "connasse", "encul", "merde", "couille", "bougnoul", "fuck", "bitch", "asshole",
+    "nikomek", "nikommek", "kossom", "9a7ba", "ka7ba", "9ahba", "kahba", "charmouta", "sharmouta"
+  ]
+}

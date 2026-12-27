@@ -14,7 +14,7 @@ function e(mixed $value): string
 function url(string $action, array $params = []): string
 {
     $query = http_build_query(array_merge(['action' => $action], $params));
-    return 'index.php?' . $query;
+    return (defined('SITE_BASE') ? SITE_BASE : '') . 'index.php?' . $query; // SITE_BASE : pages du dossier evenements/public/
 }
 
 /** Redirige vers une action puis arrête le script. */
@@ -27,7 +27,7 @@ function redirect(string $action, array $params = []): never
 /** Chemin vers un fichier statique (css, js, images). */
 function asset(string $path): string
 {
-    return 'app/Views/assets/' . ltrim($path, '/');
+    return (defined('SITE_BASE') ? SITE_BASE : '') . 'app/Views/assets/' . ltrim($path, '/');
 }
 
 /**
@@ -45,6 +45,17 @@ function isActive(string|array $pages, string $currentPage): string
 function flash(string $type, string $message): void
 {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+}
+
+/** Note un e-mail de compte (modèles dans evenements/controllers/MessagesCourriel.php). Ne bloque jamais l'action. */
+function courrier_compte(string $type, string $email, string $prenom, array $lignes = [], array $plus = []): void
+{
+    require_once __DIR__ . '/../evenements/config/database.php';
+    require_once __DIR__ . '/../evenements/controllers/Courriers.php';
+    if (in_array($type, ['compte-email', 'compte-mot-de-passe', 'compte-verrouille'], true)) {
+        $lignes[] = ['Date', date('d/m/Y à H \h i')];
+    }
+    courrierCompte($type, $email, $prenom, $lignes, $plus);
 }
 
 function get_flashes(): array

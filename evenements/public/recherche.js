@@ -39,7 +39,16 @@ if (recherche && resultats) {
         attente = setTimeout(actualiser, delai);
     }
 
+    // Un nouveau mot ou une nouvelle catégorie remplace le choix de la recherche IA.
+    function quitterSelection() {
+        if (!recherche.elements.selection?.value) return;
+        recherche.elements.selection.value = '';
+        document.querySelector('#effacer-selection')?.remove();
+    }
+    document.querySelectorAll('[data-categorie-filtre]').forEach(bouton => bouton.addEventListener('click', quitterSelection));
+
     recherche.addEventListener('input', (event) => {
+        if (event.target.name === 'q') quitterSelection();
         if (['q', 'lieu'].includes(event.target.name)) planifier(200);
     });
     recherche.addEventListener('change', (event) => {

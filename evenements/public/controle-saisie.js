@@ -17,10 +17,21 @@ function verifierEvenement(formulaire) {
         ['date', 'La date de début'], ['heure', 'L’heure de début']
     ]);
     if (erreur) return erreur;
+    const lien = champs.lien_inscription?.value.trim();
+    if (lien && (!URL.canParse(lien) || !/^https?:\/\//i.test(lien))) {
+        return [champs.lien_inscription, 'Le lien d’inscription doit commencer par https:// ou http://.'];
+    }
+    const programme = champs.programme?.value.split(/\r?\n/).map(ligne => ligne.trim()).filter(Boolean) ?? [];
+    if (programme.length > 8 || programme.some(ligne => !/^(?:[01]\d|2[0-3]):[0-5]\d\s+\S/.test(ligne))) {
+        return [champs.programme, 'Ajoutez jusqu’à 8 étapes au format 18:30 Accueil.'];
+    }
 
     const parkingObligatoire = formulaire.dataset.parkingObligatoire === '1';
     if (parkingObligatoire && champs.parking_propose && !champs.parking_propose.value) {
         return [champs.parking_propose, 'Choisissez un parking dans la liste.'];
+    }
+    if (champs.parking_propose?.selectedOptions[0]?.disabled) {
+        return [champs.parking_propose, 'Ce parking est complet sur le créneau choisi.'];
     }
     if (parkingObligatoire || champs.parking_propose?.value || champs.date_fin.value || champs.heure_fin.value) {
         const erreurFin = verifierChamps(formulaire, [['date_fin', 'La date de fin'], ['heure_fin', 'L’heure de fin']]);
@@ -28,6 +39,12 @@ function verifierEvenement(formulaire) {
         const debut = champs.date.value + 'T' + champs.heure.value;
         const fin = champs.date_fin.value + 'T' + champs.heure_fin.value;
         if (fin <= debut) return [champs.heure_fin, 'La fin doit être après le début.'];
+    }
+
+    const places = formulaire.querySelector('[data-places-evenement]');
+    if (places?.dataset.etat === 'attente') return [champs.heure_fin, 'Le plan du parking se met à jour. Réessayez dans un instant.'];
+    if (places?.dataset.obligatoire === '1' && places.dataset.etat === 'pret' && !Number(places.dataset.nombre)) {
+        return [places.querySelector('.plan-scene'), 'Gardez au moins une place de parking.'];
     }
 
     const image = champs.image_fichier.files[0];
@@ -40,24 +57,6 @@ function verifierEvenement(formulaire) {
         if (url && (url.length > 2048 || !URL.canParse(url) || !/^https?:\/\//i.test(url))) {
             return [champs.image_url, 'Saisissez un lien d’image valide commençant par http:// ou https://.'];
         }
-    }
-    return null;
-}
-
-function verifierReservation(formulaire) {
-    const champs = formulaire.elements;
-    const erreur = verifierChamps(formulaire, [
-        ['prenom', 'Le prénom', 80], ['nom', 'Le nom', 80], ['telephone', 'Le numéro de téléphone', 24]
-    ]);
-    if (erreur) return erreur;
-    const numero = champs.telephone.value.replace(/[\s.\-]+/g, '');
-    if (!/^(?:\+216|00216)?[0-9]{8}$/.test(numero)) {
-        return [champs.telephone, 'Saisissez un numéro tunisien de 8 chiffres.'];
-    }
-    const limite = Number(formulaire.dataset.placesMax);
-    const quantite = Number(champs.quantite.value);
-    if (!/^[0-9]+$/.test(champs.quantite.value) || quantite < 1 || quantite > limite) {
-        return [champs.quantite, 'Saisissez un nombre entier de places entre 1 et ' + limite + '.'];
     }
     return null;
 }
@@ -75,7 +74,7 @@ function verifierParking(formulaire, bouton) {
     return null;
 }
 
-const controles = {evenement:verifierEvenement, reservation:verifierReservation, parking:verifierParking};
+const controles = {evenement:verifierEvenement, parking:verifierParking};
 for (const formulaire of document.querySelectorAll('form[data-controle]')) {
     const message = document.createElement('p');
     message.className = 'message annulee';
@@ -89,6 +88,8 @@ for (const formulaire of document.querySelectorAll('form[data-controle]')) {
         evenement.preventDefault();
         const [champ, texte] = erreur;
         message.textContent = texte;
+        const options = champ?.closest('details');
+        if (options) options.open = true;
         champ?.focus();
         message.scrollIntoView({block:'nearest'});
     });

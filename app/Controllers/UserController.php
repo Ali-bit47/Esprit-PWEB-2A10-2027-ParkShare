@@ -81,6 +81,8 @@ class UserController extends Controller
                 $user->setPassword(password_hash($data['password'], PASSWORD_DEFAULT));
 
                 if ($this->auth->insertUser($user)) {
+                    courrier_compte('compte-cree', $user->getEmail(), $user->getPrenom(),
+                        [['E-mail de connexion', $user->getEmail()], ['Type de compte', role_label($user->getRole())]]);
                     flash('success', 'Le compte de ' . $data['prenom'] . ' ' . $data['nom'] . ' a été créé.');
                     redirect('users');
                 }
@@ -152,9 +154,11 @@ class UserController extends Controller
             }
 
             if (empty($errors)) {
+                $avant = clone $user;
                 $this->fill($user, $data);
                 $newPassword = $data['password'] !== '' ? password_hash($data['password'], PASSWORD_DEFAULT) : null;
                 $this->updateUser($user, $newPassword);
+                $this->prevenir($avant, $user, $newPassword !== null);
                 flash('success', 'Les informations de ' . $data['prenom'] . ' ' . $data['nom'] . ' ont été mises à jour.');
                 redirect('user_show', ['id' => $user->getId()]);
             }
@@ -189,6 +193,7 @@ class UserController extends Controller
         } else {
             $stmt = $this->db->prepare('DELETE FROM users WHERE id = :id');
             $stmt->execute(['id' => $user->getId()]);
+            courrier_compte('compte-supprime', $user->getEmail(), $user->getPrenom());
             flash('success', 'Le compte de ' . $user->getPrenom() . ' ' . $user->getNom() . ' a été supprimé.');
         }
         redirect('users');
@@ -211,6 +216,7 @@ class UserController extends Controller
             $newStatut = $user->getStatut() === 'actif' ? 'bloque' : 'actif';
             $stmt = $this->db->prepare('UPDATE users SET statut = :s, failed_attempts = 0, locked_until = NULL WHERE id = :id');
             $stmt->execute(['s' => $newStatut, 'id' => $user->getId()]);
+            courrier_compte($newStatut === 'bloque' ? 'compte-bloque' : 'compte-debloque', $user->getEmail(), $user->getPrenom());
             flash('success', $user->getPrenom() . ' ' . $user->getNom() . ($newStatut === 'bloque' ? ' a été bloqué(e).' : ' a été débloqué(e).'));
         }
 
@@ -272,6 +278,25 @@ class UserController extends Controller
         $user->setTelephone($data['telephone']);
         $user->setRole($data['role']);
         $user->setStatut($data['statut']);
+    }
+
+    /** Prévient la personne de ce qu'un administrateur a changé dans son compte. */
+    private function prevenir(UserModel $avant, UserModel $apres, bool $motDePasse): void
+    {
+        $email = $apres->getEmail();
+        $prenom = $apres->getPrenom();
+        if ($avant->getEmail() !== $email) {
+            foreach ([$avant->getEmail(), $email] as $adresse) {
+                courrier_compte('compte-email', $adresse, $prenom, [['Adresse', $email, $avant->getEmail()]]);
+            }
+        }
+        if ($motDePasse) courrier_compte('compte-mot-de-passe', $email, $prenom, [], ['par_admin' => true]);
+        if ($avant->getRole() !== $apres->getRole()) {
+            courrier_compte('compte-role', $email, $prenom, [['Rôle', role_label($apres->getRole()), role_label($avant->getRole())]]);
+        }
+        if ($avant->getStatut() !== $apres->getStatut()) {
+            courrier_compte($apres->getStatut() === 'bloque' ? 'compte-bloque' : 'compte-debloque', $email, $prenom);
+        }
     }
 
     private function keepOld(array $post): array

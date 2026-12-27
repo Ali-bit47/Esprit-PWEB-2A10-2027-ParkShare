@@ -55,6 +55,8 @@ class AuthController extends Controller
                     $user->setStatut('actif');
 
                     if ($this->insertUser($user)) {
+                        courrier_compte('compte-bienvenue', $user->getEmail(), $user->getPrenom(),
+                            [['E-mail de connexion', $user->getEmail()], ['Type de compte', role_label($user->getRole())]]);
                         flash('success', 'Compte créé avec succès, vous pouvez vous connecter.');
                         redirect('login');
                     }
@@ -187,6 +189,9 @@ class AuthController extends Controller
             $stmt = $this->db->prepare('UPDATE users SET failed_attempts = failed_attempts + 1 WHERE id = :id');
         }
         $stmt->execute(['id' => $user->getId()]);
+        if ($attempts >= MAX_LOGIN_ATTEMPTS) {
+            courrier_compte('compte-verrouille', $user->getEmail(), $user->getPrenom(), [], ['minutes' => (int) LOCK_MINUTES]);
+        }
     }
 
     // ==============================================================
