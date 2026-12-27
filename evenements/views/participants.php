@@ -1,36 +1,132 @@
 <?php
-$arrivees = count(array_filter($participants, static fn(array $ligne): bool =>
-    $ligne['statut'] === 'confirmee' && !empty($ligne['arrive_le'])));
-$indicateurs = [
-    ['Capacité', (int) $event['capacite'], 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M14 5a4 4 0 0 1 0 8m8 8v-2a4 4 0 0 0-3-4 M9 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8'],
-    ['Places confirmées', (int) $event['confirmees'], 'M5 3v4m14-4v4M3 9h18M9 15l2 2 4-4M3 5h18v16H3z'],
-    ['Arrivées', $arrivees, 'M3 16v-4l3-6h12l3 6v4H3zm0 0v3m18-3v3M3 12h18M7 14h1m8 0h1'],
-    ['Places restantes', max(0, (int) $event['capacite'] - (int) $event['confirmees']), 'M3 3h18v18H3zM9 17V7h4a3 3 0 0 1 0 6H9'],
-];
+// Les personnes attendues d’abord, puis les arrivées, la liste d’attente et les annulations.
+$billetsLigne = static fn(array $l): array => $billetsParticipants[(int) $l['id']] ?? [];
+$presence = static fn(array $l): array => presenceReservation($l, $billetsLigne($l));
+$etatLigne = static fn(array $l): string => match (true) {
+    $l['statut'] === 'confirmee' && $presence($l)[0] >= $presence($l)[1] => 'arrive',
+    $l['statut'] === 'confirmee' => 'attendu',
+    $l['statut'] === 'en_attente' => 'attente',
+    default => 'annule',
+};
+$rangs = ['attendu' => 0, 'arrive' => 1, 'attente' => 2, 'annule' => 3];
+usort($participants, static fn(array $a, array $b): int => $rangs[$etatLigne($a)] <=> $rangs[$etatLigne($b)]);
+
+$nombres = array_fill_keys(array_keys($rangs), 0);
+$placesArrivees = 0;
+$dernieres = [];
+foreach ($participants as $ligne) {
+    $nombres[$etatLigne($ligne)]++;
+    if ($ligne['statut'] !== 'confirmee' || !$ligne['arrive_le']) continue;
+    $placesArrivees += $presence($ligne)[0];
+    // Les places d’un même groupe arrivées ensemble tiennent sur une ligne.
+    foreach ($billetsLigne($ligne) ?: [['arrive_le' => $ligne['arrive_le'], 'place' => implode(', ', $placesParticipants[(int) $ligne['id']] ?? [])]] as $arrivee) {
+        if (!$arrivee['arrive_le']) continue;
+        $cle = $ligne['id'] . '|' . $arrivee['arrive_le'];
+        $dernieres[$cle] ??= ['ligne' => $ligne, 'heure' => $arrivee['arrive_le'], 'places' => []];
+        $dernieres[$cle]['places'][] = $arrivee['place'];
+    }
+}
+usort($dernieres, static fn(array $a, array $b): int => $b['heure'] <=> $a['heure']);
+$dernieres = array_slice($dernieres, 0, 3);
+
+$confirmees = (int) $event['confirmees'];
+$capacite = (int) $event['capacite'];
+$part = $confirmees ? min(100, (int) round($placesArrivees * 100 / $confirmees)) : 0;
+$debut = strtotime($event['date_debut']);
+$fin = !empty($event['date_fin']) ? strtotime($event['date_fin']) : $debut + 4 * 3600;
+$jours = (int) (new DateTime('today'))->diff(new DateTime(date('Y-m-d', $debut)))->format('%r%a');
+$moment = match (true) {
+    $event['statut'] === 'annule' => 'Annulé',
+    time() > $fin => 'Terminé',
+    time() >= $debut => 'En cours',
+    $jours <= 0 => 'Aujourd’hui',
+    $jours === 1 => 'Demain',
+    default => "Dans $jours jours",
+};
+$ouvert = $event['statut'] === 'publie';
+$heure = static fn(string $date): string => (date('Y-m-d', strtotime($date)) === date('Y-m-d') ? '' : date('d/m · ', strtotime($date))) . date('H \h i', strtotime($date));
+$nomLigne = static fn(array $l): string => nomCompletParticipant(reservationDepuisLigne($l));
+$filtres = ['tous' => ['Tous', count($participants)], 'attendu' => ['Attendus', $nombres['attendu']], 'arrive' => ['Arrivés', $nombres['arrive']],
+    'attente' => ['En attente', $nombres['attente']], 'annule' => ['Annulés', $nombres['annule']]];
 ?>
 <div class="participants-titre">
-  <a class="retour" href="index.php">← Tous les événements</a>
-  <h1>Participants <span>Check-in</span></h1>
+  <a class="retour" href="index.php?page=gestion">← Tous les événements</a>
+  <h1>Participants</h1>
 </div>
 <section class="participants-evenement" aria-labelledby="participants-evenement-titre">
   <img src="<?= e(photoEvenement($event)) ?>" alt="">
   <div class="participants-evenement-infos">
+    <span class="participants-moment"><?= e($moment) ?></span>
     <h2 id="participants-evenement-titre"><?= e($event['titre']) ?></h2>
     <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><?= e(($event['adresse_lieu'] ?? '') ?: $event['lieu']) ?></p>
     <p><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><?= e(dateLisible($event['date_debut'])) ?></p>
   </div>
-  <dl class="participants-indicateurs">
-    <?php foreach ($indicateurs as $index => [$libelle, $nombre, $icone]): ?>
-      <div>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= e($icone) ?>"/></svg>
-        <dt><?= e($libelle) ?></dt>
-        <dd <?= $index === 2 ? 'id="participants-arrivees" aria-live="polite"' : '' ?>><?= $nombre ?></dd>
-      </div>
-    <?php endforeach ?>
-  </dl>
+  <div class="participants-indicateurs">
+    <div class="participants-jauge" data-direct="jauge">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="51"/><circle class="participants-jauge-part<?= $part ? '' : ' est-vide' ?>" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="<?= $part ?> 100"/></svg>
+      <p><strong id="participants-arrivees"><?= $placesArrivees ?></strong><span>sur <?= $confirmees ?></span></p>
+      <small><?= $placesArrivees > 1 ? 'places arrivées' : 'place arrivée' ?></small>
+    </div>
+    <dl data-direct="nombres">
+      <div><dt>Capacité</dt><dd><?= $capacite ?></dd></div>
+      <div><dt>Places confirmées</dt><dd><?= $confirmees ?></dd></div>
+      <div><dt>Places restantes</dt><dd><?= max(0, $capacite - $confirmees) ?></dd></div>
+    </dl>
+  </div>
 </section>
 
 <div class="participants-espace">
+  <section class="participants-controle" aria-labelledby="participants-controle-titre">
+    <header class="scan-entete">
+      <h2 id="participants-controle-titre">Enregistrer une arrivée</h2>
+      <span class="scan-compte" data-direct="scan-compte"><?= $placesArrivees ?> / <?= $confirmees ?></span>
+      <button type="button" id="scan-son" class="scan-outil" aria-pressed="true" aria-label="Couper le son" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="scan-ondes" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="scan-muet" d="m17 9.500 5 5m0-5-5 5"/></svg>
+      </button>
+      <button type="button" id="scan-plein-ecran" class="scan-outil" aria-pressed="false" aria-label="Plein écran" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+      </button>
+    </header>
+    <div class="scan-cadre" id="scan-cadre">
+      <video id="camera-billet" playsinline muted hidden></video>
+      <svg class="scan-trace" id="scan-trace" aria-hidden="true"><polygon points=""/></svg>
+      <span class="scan-viseur" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></span>
+      <div class="scan-accueil" id="scan-accueil">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h14v14H6zM28 6h14v14H28zM6 28h14v14H6zM11 11h4v4h-4zM33 11h4v4h-4zM11 33h4v4h-4zM28 28h5v5h-5zM37 28h5v5M28 38v4h5M37 37h5v5h-5z"/></svg>
+        <button type="button" id="scanner-billet" hidden>Scanner le QR</button>
+        <label class="bouton secondaire" id="ouvrir-image-billet" hidden>Ouvrir un PDF ou une image
+          <input type="file" accept="application/pdf,.pdf,image/*" id="image-controle-billet" class="visuellement-cache">
+        </label>
+      </div>
+      <div class="scan-commandes" id="scan-commandes" hidden>
+        <button type="button" id="scan-lampe" class="scan-outil" aria-pressed="false" aria-label="Allumer la lampe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></button>
+        <button type="button" id="scan-arreter">Arrêter la caméra</button>
+        <button type="button" id="scan-retourner" class="scan-outil" aria-label="Changer de caméra" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.500L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4.500l2-2.500m0 5v-5h-5"/></svg></button>
+      </div>
+      <div id="resultat-controle-billet" hidden></div>
+    </div>
+    <p id="etat-scan" role="status"></p>
+    <label class="scan-auto" id="scan-auto" hidden><input type="checkbox" role="switch"><span aria-hidden="true"></span>Valider automatiquement</label>
+    <form method="post" id="formulaire-controle-billet">
+      <?php champsAction('pointer-billet', $id, $jeton) ?>
+      <label for="code-billet">Saisir un code manuellement</label>
+      <div>
+        <input name="billet" id="code-billet" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Code du billet">
+        <button>Vérifier</button>
+      </div>
+    </form>
+    <div class="scan-dernieres" data-direct="dernieres">
+      <?php if ($dernieres): ?>
+        <h3>Dernières arrivées</h3>
+        <ul>
+          <?php foreach ($dernieres as $arrivee): ?>
+            <li><span><?= e($nomLigne($arrivee['ligne'])) ?></span><small><?= e(implode(', ', array_filter($arrivee['places']))) ?></small><time><?= e($heure($arrivee['heure'])) ?></time></li>
+          <?php endforeach ?>
+        </ul>
+      <?php endif ?>
+    </div>
+  </section>
+
   <section class="participants-liste" aria-labelledby="participants-liste-titre">
     <div class="participants-liste-entete">
       <h2 id="participants-liste-titre">Liste des participants</h2>
@@ -45,71 +141,72 @@ $indicateurs = [
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg> Exporter CSV
       </a>
     </div>
-    <label class="participants-recherche" id="participants-recherche" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-      <input type="search" placeholder="Rechercher un participant…" aria-label="Rechercher un participant par nom ou place">
-    </label>
-    <div class="tableau participants-table" role="region" aria-label="Participants et places" tabindex="0">
+    <div class="participants-outils" id="participants-outils" hidden>
+      <label class="participants-recherche" id="participants-recherche">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input type="search" placeholder="Rechercher un participant…" aria-label="Rechercher un participant par nom, téléphone ou place">
+      </label>
+      <div class="participants-filtres" role="group" aria-label="Filtrer les participants">
+        <?php foreach ($filtres as $cle => [$libelle, $nombre]): ?>
+          <button type="button" data-filtre="<?= $cle ?>" aria-pressed="<?= $cle === 'tous' ? 'true' : 'false' ?>"><?= e($libelle) ?> <span data-direct="compte-<?= $cle ?>"><?= $nombre ?></span></button>
+        <?php endforeach ?>
+      </div>
+    </div>
+    <div class="participants-table">
       <table>
-        <thead><tr><th scope="col">Participant</th><th scope="col">Place de parking</th><th scope="col">Statut</th><th scope="col">Arrivée</th><th scope="col"><span class="participants-texte-cache">Actions</span></th></tr></thead>
-        <tbody>
+        <thead><tr><th scope="col">Participant</th><th scope="col">Place de parking</th><th scope="col">Arrivée</th><th scope="col"><span class="participants-texte-cache">Actions</span></th></tr></thead>
+        <tbody data-direct="lignes">
         <?php foreach ($participants as $ligne):
-            $nom = nomCompletParticipant(reservationDepuisLigne($ligne));
+            $nom = $nomLigne($ligne);
+            $etat = $etatLigne($ligne);
             $reservationId = (int) $ligne['id'];
-            $places = implode(', ', $placesParticipants[$reservationId] ?? []);
-            $arrive = $ligne['statut'] === 'confirmee' && $ligne['arrive_le'];
+            $places = $placesParticipants[$reservationId] ?? [];
+            $quantite = (int) $ligne['quantite'];
+            $billets = $ligne['statut'] === 'confirmee' ? $billetsLigne($ligne) : [];
+            [$arrivees] = $presence($ligne);
         ?>
-          <tr data-participant-reservation="<?= $reservationId ?>" data-participant-recherche="<?= e($nom . ' ' . $places . ' ' . ($ligne['telephone'] ?? '')) ?>">
+          <tr class="ligne-<?= $etat ?>" data-participant-reservation="<?= $reservationId ?>" data-etat="<?= $etat ?>" data-participant-recherche="<?= e($nom . ' ' . implode(' ', $places) . ' ' . ($ligne['telephone'] ?? '')) ?>">
             <th scope="row"><div class="participants-personne">
               <span class="participants-initiale" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($nom, 0, 1))) ?></span>
               <div><?= e($nom) ?><?php if ($ligne['telephone']): ?><small><?= e($ligne['telephone']) ?></small><?php endif ?></div>
             </div></th>
-            <td><?= e($places ?: ((int) $ligne['quantite'] . ((int) $ligne['quantite'] === 1 ? ' place' : ' places'))) ?></td>
-            <td><span data-participant-statut class="participants-badge <?= $arrive ? 'est-arrive' : e($ligne['statut']) ?>"><?= $arrive ? '✓ Arrivé' : e($statuts[$ligne['statut']]) ?></span></td>
-            <td data-participant-heure><?= $arrive ? e(date('H \h i', strtotime($ligne['arrive_le']))) : '—' ?></td>
+            <td><?php if ($billets && $ouvert): ?><ul class="participants-places"><?php foreach ($billets as $billet):
+                $nomPlace = $billet['place'] ?: 'Place ' . $billet['position'];
+                $geste = $billet['arrive_le'] ? 'Annuler l’arrivée' : 'Marquer arrivé'; ?><li><button type="button" class="participants-place<?= $billet['arrive_le'] ? ' est-arrivee' : '' ?>" data-arrivee="<?= $billet['arrive_le'] ? 'annuler-arrivee' : 'valider-billet' ?>" data-place="<?= (int) $billet['id'] ?>" title="<?= $geste ?>" aria-label="<?= e($nomPlace . ', ' . $nom . ' : ' . mb_strtolower($geste)) ?>"><?php if ($billet['arrive_le']): ?><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><?php endif ?><?= e($nomPlace) ?></button></li><?php endforeach ?></ul><?php elseif ($places): ?><ul class="participants-places"><?php foreach ($places as $place): ?><li><?= e($place) ?></li><?php endforeach ?></ul><?php else: ?><?= $quantite ?> <?= $quantite === 1 ? 'place' : 'places' ?><?php endif ?></td>
             <td>
-              <?php if (in_array($ligne['statut'], ['confirmee', 'en_attente'], true)): ?>
-                <form method="post">
+              <?php if ($etat === 'arrive'): ?>
+                <span class="participants-heure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><?= e($heure($ligne['arrive_le'] ?? max(array_column($billetsLigne($ligne), 'arrive_le') ?: ['now']) ?? 'now')) ?></span>
+              <?php elseif ($etat === 'attendu' && $ouvert): ?>
+                <?php if ($arrivees): ?><span class="participants-partiel"><?= $arrivees ?> / <?= count($billets) ?></span><?php endif ?>
+                <button type="button" class="participants-arrivee" data-arrivee="valider-billet" aria-label="Marquer <?= e($nom) ?> comme arrivé" hidden>Marquer arrivé</button>
+              <?php else: ?>
+                <span class="participants-badge <?= e($ligne['statut']) ?>"><?= e($statuts[$ligne['statut']]) ?></span>
+              <?php endif ?>
+            </td>
+            <td>
+              <?php if ($etat === 'arrive' && $ouvert): ?>
+                <button type="button" class="participants-icone" data-arrivee="annuler-arrivee" aria-label="Annuler l’arrivée de <?= e($nom) ?>" data-infobulle="Annuler l’arrivée" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+              <?php elseif (in_array($etat, ['attendu', 'attente'], true) && !($etat === 'attendu' && $arrivees)): ?>
+                <form method="post" data-retirer="<?= e($nom) ?>">
                   <?php champsAction('retirer', $id, $jeton) ?>
                   <input type="hidden" name="reservation_id" value="<?= $reservationId ?>">
-                  <button class="secondaire" aria-label="Retirer <?= e($nom) ?>">Retirer</button>
+                  <button class="participants-icone est-retrait" aria-label="Retirer <?= e($nom) ?>" data-infobulle="Retirer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                 </form>
               <?php endif ?>
             </td>
           </tr>
         <?php endforeach ?>
-        <?php if (!$participants): ?><tr><td colspan="5">Aucune réservation.</td></tr><?php endif ?>
-        <tr id="participants-aucun-resultat" hidden><td colspan="5">Aucun participant ne correspond à la recherche.</td></tr>
+        <?php if (!$participants): ?><tr class="participants-vide"><td colspan="4">Aucune réservation.</td></tr><?php endif ?>
+        <tr class="participants-vide" id="participants-aucun-resultat" hidden><td colspan="4">Aucun participant trouvé.</td></tr>
         </tbody>
       </table>
     </div>
-  </section>
-
-  <section class="participants-controle" aria-labelledby="participants-controle-titre">
-    <h2 id="participants-controle-titre">Enregistrer une arrivée</h2>
-    <div class="participants-camera">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 13l4-5h8l4 5h7a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5z"/><circle cx="24" cy="26" r="8"/></svg>
-      <p>Scannez le QR du participant pour valider son arrivée.</p>
-    </div>
-    <button type="button" id="scanner-billet" hidden>Scanner le QR</button>
-    <video id="camera-billet" playsinline muted hidden></video>
-    <label class="bouton secondaire" id="ouvrir-image-billet" hidden>Ouvrir un PDF ou une image
-      <input type="file" accept="application/pdf,.pdf,image/*" id="image-controle-billet" class="visuellement-cache">
-    </label>
-    <p id="etat-scan" role="status"></p>
-    <form method="post" id="formulaire-controle-billet">
-      <?php champsAction('pointer-billet', $id, $jeton) ?>
-      <label for="code-billet">Saisir un code manuellement</label>
-      <div>
-        <input name="billet" id="code-billet" autocomplete="off" placeholder="Code du billet">
-        <button>Vérifier</button>
-      </div>
-    </form>
+    <p class="participants-erreur" id="participants-erreur" role="status"></p>
   </section>
 </div>
 
-<dialog id="dialogue-controle-billet" aria-labelledby="titre-controle-billet">
-  <form method="dialog" class="fermer-controle-billet"><button aria-label="Fermer">×</button></form>
-  <div id="resultat-controle-billet"></div>
+<dialog id="dialogue-retirer" class="participants-dialogue" aria-labelledby="dialogue-retirer-titre">
+  <h2 id="dialogue-retirer-titre">Retirer <span></span> ?</h2>
+  <p>Sa réservation sera annulée et ses places seront libérées.</p>
+  <form method="dialog"><button class="secondaire" value="non">Garder</button><button class="est-retrait" value="oui">Retirer</button></form>
 </dialog>
-

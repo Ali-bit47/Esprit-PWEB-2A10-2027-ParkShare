@@ -20,30 +20,30 @@ function centresInteret(): array {
 }
 
 // What this account said it likes. Null until the person has answered once.
-function preferencesParticipant(PDO $db, string $profil): ?array {
-    $ligne = requete($db, 'SELECT interets, gouts FROM preferences_participants WHERE participant=?', [$profil])->fetch();
+function preferencesParticipant(PDO $db, string $compte): ?array {
+    $ligne = requete($db, 'SELECT interets, gouts FROM preferences_participants WHERE participant=?', [$compte])->fetch();
     return $ligne ? ['interets'=>array_values(array_intersect(array_keys(centresInteret()), explode(',', $ligne['interets']))), 'gouts'=>$ligne['gouts']] : null;
 }
 
-function enregistrerPreferences(PDO $db, string $profil, array $interets, string $gouts): void {
+function enregistrerPreferences(PDO $db, string $compte, array $interets, string $gouts): void {
     requete($db, 'INSERT INTO preferences_participants (participant, interets, gouts) VALUES (?, ?, ?)
-        ON DUPLICATE KEY UPDATE interets=VALUES(interets), gouts=VALUES(gouts)', [$profil, implode(',', $interets), $gouts]);
+        ON DUPLICATE KEY UPDATE interets=VALUES(interets), gouts=VALUES(gouts)', [$compte, implode(',', $interets), $gouts]);
 }
 
 // Ranks the coming events for one account, from its saved interests and the events it booked, saved or proposed.
-function recommanderEvenements(PDO $db, string $profil, array $idsFavoris, array $preferences): array {
+function recommanderEvenements(PDO $db, string $compte, array $idsFavoris, array $preferences): array {
     $tous = [];
     foreach (evenements($db) as $ligne) $tous[(int) $ligne['id']] = evenementDepuisLigne($ligne);
     // Latest booking first: it says the most about what the person enjoys now.
-    $reservations = array_map('intval', requete($db, "SELECT evenement_id FROM reservations WHERE participant=? AND statut IN ('confirmee','en_attente') ORDER BY id DESC", [$profil])->fetchAll(PDO::FETCH_COLUMN));
+    $reservations = array_map('intval', requete($db, "SELECT evenement_id FROM reservations WHERE participant=? AND statut IN ('confirmee','en_attente') ORDER BY id DESC", [$compte])->fetchAll(PDO::FETCH_COLUMN));
     $signes = [
         'reservations'=>array_map(static fn (int $id): EvenementModel => $tous[$id], $reservations),
         // Only published events: an id sent by the browser must not reveal a draft.
         'favoris'=>array_values(array_filter($tous, static fn (EvenementModel $ev): bool => $ev->getStatut() === 'publie' && in_array($ev->getId(), $idsFavoris, true))),
-        'proposes'=>array_values(array_filter($tous, static fn (EvenementModel $ev): bool => $ev->getProposePar() === $profil)),
+        'proposes'=>array_values(array_filter($tous, static fn (EvenementModel $ev): bool => $ev->getProposePar() === $compte)),
     ];
     $candidats = array_filter($tous, static fn (EvenementModel $ev): bool => $ev->getStatut() === 'publie' && strtotime($ev->getDateDebut()) > time()
-        && $ev->getProposePar() !== $profil && !in_array($ev->getId(), $reservations, true) && placesRestantesEvenement($ev) > 0);
+        && $ev->getProposePar() !== $compte && !in_array($ev->getId(), $reservations, true) && placesRestantesEvenement($ev) > 0);
     // Saved events are already known to the person: new ones are more useful, unless there are too few.
     $nouveaux = array_filter($candidats, static fn (EvenementModel $ev): bool => !in_array($ev->getId(), $idsFavoris, true));
     $candidats = array_slice(array_values(count($nouveaux) >= 3 ? $nouveaux : $candidats), 0, 60);
@@ -145,8 +145,8 @@ function notesLocales(array $candidats, array $signes, array $preferences): arra
     return $notes;
 }
 
-// The last suggestions of this profile, kept for the results page. Null when there are none.
-function recommandationsEnregistrees(string $profil): ?array {
+// The last suggestions of this account, kept for the results page. Null when there are none.
+function recommandationsEnregistrees(string $compte): ?array {
     $gardees = $_SESSION['recommandations'] ?? null;
-    return ($gardees['profil'] ?? '') === $profil && $gardees['choix'] ? $gardees : null;
+    return ($gardees['compte'] ?? '') === $compte && $gardees['choix'] ? $gardees : null;
 }

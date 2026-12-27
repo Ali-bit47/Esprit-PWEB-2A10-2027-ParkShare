@@ -5,9 +5,9 @@ Module PHP/MySQL du site ParkShare. Il s’ouvre depuis le menu « Événements 
 1. Installer le site (voir le README à la racine), puis importer `database/evenements_module.sql` dans phpMyAdmin.
 2. Ouvrir `index.php?action=evenements` pour les participants, ou `index.php?action=admin_evenements` avec un compte administrateur.
 
-La connexion MySQL utilise `config/config.php` du site. La base s’appelle `parkshare_demo_evenements`. La variable d’environnement `PS_DB_EVENEMENTS` permet d’en choisir une autre.
+La connexion MySQL utilise `config/config.php` du site. La base s’appelle `parkshare_evenements`. La variable d’environnement `PS_DB_EVENEMENTS` permet d’en choisir une autre.
 
-« Profil de démo » permet de passer d’Amina à Youssef. Admin n’apparaît que pour un compte du site qui a la permission `evenements.manage`.
+Le module n’a pas de comptes à lui : il utilise la connexion du site. Les colonnes `reservations.participant`, `evenements.propose_par` et `preferences_participants.participant` contiennent le numéro du compte (`users.id`). Le nom, l’e-mail et le téléphone sont lus dans `users`. La gestion demande la permission `evenements.manage`.
 
 ## Réglages facultatifs (Windows)
 
@@ -25,9 +25,9 @@ Sans ces réglages, le module fonctionne. Les e-mails restent en attente et les 
 
 ## Parcours de démonstration
 
-- Avec Amina, proposer un événement, choisir une localité et un parking, puis sélectionner les places libres sur le plan.
+- Avec un premier compte, proposer un événement, choisir une localité et un parking, puis sélectionner les places libres sur le plan.
 - Avec un compte administrateur, dans le back office, confirmer et publier la proposition.
-- Avec Youssef, ouvrir l’événement et demander deux places. Le formulaire propose des places voisines sur le plan. Les places séparées sont possibles sur demande. Le lien invités du plan permet aussi de sélectionner une place mise à disposition par l’organisateur.
+- Avec un deuxième compte, ouvrir l’événement et demander deux places. Le formulaire propose des places voisines sur le plan. Les places séparées sont possibles sur demande. Le lien invités du plan permet aussi de sélectionner une place mise à disposition par l’organisateur.
 
 ## Fonctions de démonstration
 

@@ -3,7 +3,6 @@ $exemple = lettreCourriel($typeCourriel, exempleCourriel($typeCourriel), 'exempl
 $libellesCourriel = array_merge(...array_values(typesCourriel()));
 ?>
 <h1>E-mails</h1>
-<p class="courriels-intro">Voici tous les messages envoyés par ParkShare, avec des informations d’exemple. «&nbsp;M’envoyer un exemple&nbsp;» écrit seulement à votre compte Gmail connecté.</p>
 <div class="courriels">
   <nav class="courriels-types" aria-label="Types d’e-mails">
     <?php foreach (typesCourriel() as $groupe => $types): ?>
@@ -49,7 +48,7 @@ $libellesCourriel = array_merge(...array_values(typesCourriel()));
 <section class="courriels-envois">
   <h2>Derniers envois</h2>
   <?php if (!$historiqueCourriels): ?>
-    <p>Aucun message pour le moment. Les confirmations de réservation sont suivies à part.</p>
+    <p>Aucun message pour le moment.</p>
   <?php else: ?>
   <div class="tableau" role="region" aria-label="Derniers envois" tabindex="0">
     <table>

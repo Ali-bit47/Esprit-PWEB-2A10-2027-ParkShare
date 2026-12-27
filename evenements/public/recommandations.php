@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__.'/../config/bootstrap.php';
 ouvrirSession();
+chargerSite();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -10,9 +11,12 @@ function terminerRecommandations(int $code, array $donnees): never {
     exit(json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 }
 
-$profil = profilEvenements();
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['jeton']) || !hash_equals($_SESSION['jeton'], (string) ($_POST['jeton'] ?? '')) || $profil === 'Admin') {
+$compte = compteEvenements();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['jeton']) || !hash_equals($_SESSION['jeton'], (string) ($_POST['jeton'] ?? ''))) {
     terminerRecommandations(403, ['error'=>'Actualisez la page, puis réessayez.']);
+}
+if ($compte === '0') {
+    terminerRecommandations(401, ['connexion'=>demanderConnexion('index.php?page=evenements', 'Connectez-vous pour recevoir vos recommandations.')]);
 }
 $db = connexion();
 if (isset($_POST['enregistrer'])) {
@@ -22,20 +26,20 @@ if (isset($_POST['enregistrer'])) {
         terminerRecommandations(422, ['error'=>'Décrivez vos goûts en 200 caractères maximum.']);
     }
     if (!$interets && $gouts === '') terminerRecommandations(422, ['error'=>'Choisissez au moins un type d’événement.']);
-    enregistrerPreferences($db, $profil, $interets, $gouts);
+    enregistrerPreferences($db, $compte, $interets, $gouts);
 }
-$preferences = preferencesParticipant($db, $profil);
+$preferences = preferencesParticipant($db, $compte);
 // First visit: the page asks for the interests before anything else.
 if (!$preferences) terminerRecommandations(200, ['manque'=>true]);
 
 $favoris = is_string($_POST['favoris'] ?? null) && preg_match('/^\d{1,9}(?:,\d{1,9}){0,79}$/D', $_POST['favoris']) ? array_map('intval', explode(',', $_POST['favoris'])) : [];
 sort($favoris);
 // Nothing changed since the last click: the same answer, without asking the AI again. A new booking changes the key.
-$cle = sha1(json_encode([$profil, $preferences, $favoris,
-    requete($db, 'SELECT evenement_id, statut FROM reservations WHERE participant=? ORDER BY evenement_id', [$profil])->fetchAll(),
+$cle = sha1(json_encode([$compte, $preferences, $favoris,
+    requete($db, 'SELECT evenement_id, statut FROM reservations WHERE participant=? ORDER BY evenement_id', [$compte])->fetchAll(),
     array_map(static fn (EvenementModel $ev): array => [$ev->getId(), $ev->getTitre(), $ev->getDateDebut(), placesRestantesEvenement($ev) > 0], evenementsAVenir($db))],
     JSON_THROW_ON_ERROR));
-$gardees = recommandationsEnregistrees($profil);
+$gardees = recommandationsEnregistrees($compte);
 if ($gardees && $gardees['ia'] && $gardees['cle'] === $cle && $gardees['quand'] > time() - 1800) {
     terminerRecommandations(200, ['nombre'=>count($gardees['choix'])]);
 }
@@ -44,9 +48,9 @@ if (count($appels) >= 8) terminerRecommandations(429, ['error'=>'Réessayez dans
 $_SESSION['recommandations_appels'] = [...$appels, time()];
 session_write_close();
 
-$resultat = recommanderEvenements($db, $profil, $favoris, $preferences);
+$resultat = recommanderEvenements($db, $compte, $favoris, $preferences);
 ouvrirSession();
-// The profile may have changed during the answer.
-if (profilEvenements() === $profil) $_SESSION['recommandations'] = $resultat + ['profil'=>$profil, 'cle'=>$cle, 'quand'=>time()];
+// The person may have signed out during the answer.
+if (compteEvenements() === $compte) $_SESSION['recommandations'] = $resultat + ['compte'=>$compte, 'cle'=>$cle, 'quand'=>time()];
 session_write_close();
 terminerRecommandations(200, ['nombre'=>count($resultat['choix'])]);

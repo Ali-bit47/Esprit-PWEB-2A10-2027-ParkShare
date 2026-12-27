@@ -17,9 +17,8 @@ $db = connexion();
 $horsEvenement = 0;
 if (isset($_GET['hors_evenement'])) {
     ouvrirSession(['read_and_close' => true]);
-    $profil = profilEvenements();
     $proprietaire = requete($db, 'SELECT propose_par FROM evenements WHERE id=?', [(int) $_GET['hors_evenement']])->fetchColumn();
-    if ($proprietaire !== false && ($profil === 'Admin' || $proprietaire === $profil)) $horsEvenement = (int) $_GET['hors_evenement'];
+    if ($proprietaire !== false && (memeCompte($proprietaire, compteEvenements()) || peutGererEvenements())) $horsEvenement = (int) $_GET['hors_evenement'];
 }
 $parkings = catalogueParking($db, $ville);
 $idPlan = filter_input(INPUT_GET, 'plan', FILTER_VALIDATE_INT);

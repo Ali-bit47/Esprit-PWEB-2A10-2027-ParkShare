@@ -12,15 +12,14 @@
   </div>
   <div class="billet-apercu-contact">
     <dl>
-      <?php foreach (['nom' => ['Nom complet', 'prenom', 'mon nom'], 'telephone' => ['Téléphone', 'telephone', 'mon téléphone'], 'email' => ['E-mail', 'email', 'mon e-mail']] as $cle => [$libelle, $champ, $quoi]): ?>
+      <?php foreach (['nom' => ['Nom complet', 'prenom', 'mon nom'], 'telephone' => ['Téléphone', 'telephone', 'mon téléphone'], 'email' => ['E-mail', '', '']] as $cle => [$libelle, $champ, $quoi]): ?>
         <div>
           <dt><?= $libelle ?></dt>
           <dd data-apercu="<?= $cle ?>"></dd>
-          <button type="button" data-modifier="<?= $champ ?>" aria-label="Modifier <?= $quoi ?>" hidden>Modifier</button>
+          <?php if ($champ): ?><button type="button" data-modifier="<?= $champ ?>" aria-label="Modifier <?= $quoi ?>" hidden>Modifier</button><?php endif ?>
         </div>
       <?php endforeach ?>
     </dl>
-    <p class="billet-apercu-note pour-billet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg> Votre QR code sera prêt dès la confirmation.</p>
     <p class="billet-apercu-note pour-attente">Si une place se libère, vous aurez jusqu’à 30 minutes pour la confirmer dans Mes réservations.</p>
   </div>
 </article>

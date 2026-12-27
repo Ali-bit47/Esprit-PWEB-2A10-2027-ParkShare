@@ -1,7 +1,7 @@
 <?php
 // Barres du site autour du module, dans une fonction pour ne pas mélanger leurs variables avec celles de la page.
-// Attend $admin, $page, $profil et $jeton. $sousMenu = false cache le menu du module.
-(static function (bool $admin, string $page, string $profil, string $jeton, bool $sousMenu): void {
+// Attend $admin et $page. $sousMenu = false cache le menu du module.
+(static function (bool $admin, string $page, bool $sousMenu): void {
     $currentPage = $admin ? 'admin_evenements' : 'evenements';
     $vues = dirname(__DIR__, 2) . '/app/Views/';
     if ($admin) {
@@ -14,4 +14,4 @@
     if ($sousMenu) {
         require __DIR__ . '/sous-menu.php';
     }
-})($admin, $page ?? '', $profil, $jeton, $sousMenu ?? true);
+})($admin, $page ?? '', $sousMenu ?? true);

@@ -22,8 +22,8 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
 <?php require __DIR__ . '/tete-styles.php' ?>
 <script src="assistant.js?v=<?= filemtime(dirname(__DIR__) . '/public/assistant.js') ?>" defer></script>
 </head>
-<body id="top" class="<?= $admin ? 'back ' : 'front ' ?><?= $formulaireEvenement || $pagePropositions ? 'participant page-proposer' : ($admin ? ($pageParticipants ? 'admin page-participants' : 'admin') : match ($page) { '' => 'participant accueil-module', 'evenements' => 'participant page-explorer', 'detail', 'changer-places' => 'participant page-detail', 'reservations' => 'participant page-mes-reservations', default => 'participant' }) ?>">
-<?php require __DIR__ . '/entete.php' ?>
+<body id="top" class="<?= $admin ? 'back ' : 'front ' ?><?= $formulaireEvenement || $pagePropositions ? 'participant page-proposer' : ($admin ? ($pageParticipants ? 'admin page-participants' : ($page === '' ? 'admin page-gestion' : 'admin')) : match ($page) { '' => 'participant accueil-module', 'evenements' => 'participant page-explorer', 'detail', 'changer-places' => 'participant page-detail', 'reservations' => 'participant page-mes-reservations', default => 'participant' }) ?>">
+<?php $sousMenu = !$accueilEvenements; require __DIR__ . '/entete.php' ?>
 <main>
 <?php if ($message): ?>
   <?php if ($pageMesReservations || $pageChangement): ?>
@@ -46,9 +46,9 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
       <h1 id="titre-accueil">Les événements<br> commencent <em>ici.</em></h1>
       <p>Trouvez un événement en Tunisie et choisissez votre place de parking sur le plan.</p>
       <?php if ($prochainBillet): ?>
-        <a class="accueil-billet" href="?page=reservations&amp;billet=<?= (int) $prochainBillet['id'] ?>#billet-<?= (int) $prochainBillet['id'] ?>" aria-label="Voir mon billet pour <?= e($prochainBillet['titre']) ?>">
+        <a class="accueil-billet" href="<?= e(lienMesBillets((int) $prochainBillet['id'], (int) $prochainBillet['quantite'])) ?>" aria-label="Voir <?= $prochainBillet['quantite'] > 1 ? 'mes billets' : 'mon billet' ?> pour <?= e($prochainBillet['titre']) ?>">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM15 8v2m0 4v2"/></svg>
-          Voir mon billet <span aria-hidden="true">→</span>
+          Voir <?= $prochainBillet['quantite'] > 1 ? 'mes billets' : 'mon billet' ?> <span aria-hidden="true">→</span>
         </a>
       <?php endif ?>
     </div>
@@ -67,7 +67,7 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
   <?php require __DIR__ . '/formulaire-evenement.php'; ?>
 
 <?php elseif ($admin && $page === 'suppression' && $event): ?>
-  <a class="retour" href="<?= $admin ? 'index.php' : '?page=evenements' ?>">← Tous les événements</a>
+  <a class="retour" href="?page=gestion">← Tous les événements</a>
   <h1>Supprimer un événement</h1>
   <section class="panneau suppression">
     <h2><?= e($event['titre']) ?></h2>
@@ -75,7 +75,7 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
     <form method="post" class="actions">
       <?php champsAction('supprimer', $id, $jeton) ?>
       <input type="hidden" name="confirme" value="1">
-      <a class="bouton secondaire" href="index.php">Annuler</a>
+      <a class="bouton secondaire" href="?page=gestion">Annuler</a>
       <button>Supprimer définitivement</button>
     </form>
   </section>
@@ -128,6 +128,15 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
       </dialog>
   <?php if ($dejaReserve): ?>
     <a class="bouton" href="?page=reservations#reservation-<?= $id ?>"><?= $monStatut === 'confirmee' ? 'Voir ma réservation' : 'Voir ma demande en attente' ?></a>
+  <?php elseif ($peutReserver && $compte === '0'): ?>
+    <section class="panneau reservation-connexion">
+      <h2><?= $reste ? 'Réservez votre place' : 'Rejoignez la liste d’attente' ?></h2>
+      <p><?= $reste ? 'Connectez-vous avec votre compte ParkShare pour choisir vos places sur le plan du parking.' : 'Cet événement est complet. Connectez-vous avec votre compte ParkShare pour être prévenu si une place se libère.' ?></p>
+      <div class="actions">
+        <a class="bouton" href="?page=detail&amp;id=<?= $id ?>&amp;reserver=1">Se connecter et réserver</a>
+        <a class="bouton secondaire" href="<?= e(url('register')) ?>">Créer un compte</a>
+      </div>
+    </section>
   <?php elseif ($peutReserver): ?>
     <form method="post" id="reservation" class="reservation-page-form" <?= $avecSelection ? 'data-reservation-etapes' : '' ?> novalidate data-places-max="<?= (int) ($reste ?: $event['capacite']) ?>" data-capacite="<?= (int) $event['capacite'] ?>">
       <?php champsAction($reste ? 'reserver' : 'attendre', $id, $jeton) ?>
@@ -161,19 +170,11 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
       <div class="reservation-contact" data-contact>
       <section data-etape-coordonnees>
         <h2 tabindex="-1">Mes coordonnées</h2>
-        <p class="contact-intro">Elles figurent sur votre billet et servent à vous joindre au sujet de cette réservation.</p>
-        <?php if ($dernierContact && !array_filter(array_intersect_key($saisieReservation, ['prenom' => 1, 'nom' => 1, 'telephone' => 1]))): ?>
-          <button type="button" class="contact-reprendre" data-reprendre data-prenom="<?= e($dernierContact['prenom']) ?>" data-nom="<?= e($dernierContact['nom']) ?>" data-telephone="<?= e($dernierContact['telephone']) ?>" data-email="<?= e($dernierContact['email'] ?? '') ?>">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>
-            <span>Reprendre mes dernières coordonnées<small><?= e($dernierContact['prenom'] . ' ' . $dernierContact['nom']) ?></small></span>
-          </button>
-        <?php endif ?>
-        <?php $contact = $saisieReservation; $prefixeContact = 'reservation'; $contactAvecEmail = true; require __DIR__ . '/champs-coordonnees.php'; ?>
+        <?php $contact = $saisieReservation + ($monCompte ?? []); $prefixeContact = 'reservation'; $contactAvecEmail = true; require __DIR__ . '/champs-coordonnees.php'; ?>
       </section>
       <section class="reservation-verification" data-etape-verification hidden>
         <div data-verification-titre hidden>
           <h2 tabindex="-1">Tout est correct ?</h2>
-          <p class="contact-intro">Relisez votre nom et votre numéro avant de confirmer.</p>
         </div>
         <?php require __DIR__ . '/billet-apercu.php'; ?>
       </section>
@@ -241,7 +242,7 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
     <aside class="panneau alerte-offres" aria-labelledby="titre-rappels">
       <h2 id="titre-rappels">Dans les prochaines 24 heures</h2>
       <?php foreach ($rappels as $rappel): ?>
-        <p><?= e($rappel['titre']) ?> · <?= e(dateLisible($rappel['date_debut'])) ?> <a href="?page=reservations&amp;billet=<?= (int) $rappel['id'] ?>#billet-<?= (int) $rappel['id'] ?>">Voir mon billet</a>
+        <p><?= e($rappel['titre']) ?> · <?= e(dateLisible($rappel['date_debut'])) ?> <a href="<?= e(lienMesBillets((int) $rappel['id'], (int) $rappel['quantite'])) ?>">Voir <?= $rappel['quantite'] > 1 ? 'mes billets' : 'mon billet' ?></a>
           <?php if ($itineraireRappel = itineraireReservation($rappel)): ?><a href="<?= e($itineraireRappel) ?>" target="_blank" rel="noopener noreferrer">Itinéraire</a><?php endif ?>
         </p>
       <?php endforeach ?>
@@ -267,7 +268,7 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
   <?php if (!$lignes): ?>
     <div class="reservation-vide">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM15 8v2m0 4v2"/></svg>
-      <p><strong><?= $reservations ? 'Aucune réservation à venir' : 'Vous n’avez pas encore de réservation' ?></strong>Votre billet et son QR code apparaîtront ici dès que vous aurez réservé une place.</p>
+      <p><strong><?= $reservations ? 'Aucune réservation à venir' : 'Vous n’avez pas encore de réservation' ?></strong></p>
       <a class="bouton" href="?page=evenements">Trouver un événement</a>
     </div>
   <?php endif ?>
@@ -276,6 +277,8 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
       $reservationId = (int) $item['id'];
       $codesPlaces = str_replace(' · ', "\u{a0}·\u{a0}", $placesBillets[$item['reservation_id']] ?? '');
       $avecBillet = $item['reservation'] === 'confirmee' && $item['billet'];
+      $billetsItem = $billetsReservations[$item['reservation_id']] ?? [];
+      $vueBillet = $billetsItem ? '/billets-reservation.php' : '/billet-reservation.php';
     ?>
     <?php if ($active): ?>
       <?php require __DIR__ . '/reservation-carte.php'; ?>
@@ -295,7 +298,7 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
             <?php if ($item['reservation'] === 'annulee' && evenementReservable($item)): ?><a class="bouton secondaire" href="?page=detail&amp;id=<?= $reservationId ?>&amp;reserver=1">Réserver à nouveau</a><?php endif ?>
           </div>
         <?php endif ?>
-      <?php if ($avecBillet) require __DIR__ . '/billet-reservation.php'; ?>
+      <?php if ($avecBillet) require __DIR__ . $vueBillet; ?>
       </details>
       <form method="post" class="archive-retirer"><?php champsAction('masquer-archive', $reservationId, $jeton) ?><button aria-label="Retirer « <?= e($item['titre']) ?> » de mes archives" title="Retirer de mes archives"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
       </div>
@@ -311,28 +314,14 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
       <form method="dialog"><button autofocus>Fermer</button></form>
     </dialog>
   <?php endif ?>
+<?php elseif ($admin): ?>
+  <?php require __DIR__ . '/gestion.php'; ?>
 <?php else: ?>
-  <?php if ($admin): ?>
-    <div class="ligne">
-      <h1>Gestion des événements</h1>
-      <a class="bouton" href="?page=form">+ Créer un événement</a>
-    </div>
-    <form method="get" class="recherche" id="recherche-evenements">
-      <input name="q" aria-label="Rechercher" placeholder="Rechercher par titre ou lieu" value="<?= e($q) ?>">
-      <select name="statut" aria-label="Statut">
-        <option value="">Tous les statuts</option>
-        <?php foreach (['brouillon', 'a_valider', 'publie', 'annule'] as $statut): ?>
-          <option value="<?= $statut ?>" <?= ($_GET['statut'] ?? '') === $statut ? 'selected' : '' ?>><?= e($statuts[$statut]) ?></option>
-        <?php endforeach ?>
-      </select>
-      <noscript><button class="secondaire">Rechercher</button></noscript>
-    </form>
-  <?php else: ?>
     <div class="explorer-evenements">
       <div class="explorer-gauche">
     <section class="explorer-banniere">
       <h1 class="explorer-titre">Trouver un événement</h1>
-      <form method="get" class="recherche explorer-recherche" id="recherche-evenements" data-profil="<?= e($profil) ?>">
+      <form method="get" class="recherche explorer-recherche" id="recherche-evenements" data-compte="<?= e($compte) ?>">
         <input type="hidden" name="page" value="evenements">
         <?php if ($placesIA || $parkingIA): ?>
           <input type="hidden" name="places" value="<?= $placesIA ?>">
@@ -359,7 +348,7 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
             <input id="lieu-evenement" name="lieu" aria-label="Lieu" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="villes-tunisie" placeholder="Tous les lieux" value="<?= e($_GET['lieu'] ?? '') ?>">
           </label>
           <button type="button" class="effacer-lieu" id="effacer-lieu" aria-label="Effacer le lieu">×</button>
-          <button type="button" class="ouvrir-lieux" id="ouvrir-lieux" aria-label="Afficher les villes" aria-controls="villes-tunisie" aria-expanded="false">⌄</button>
+          <button type="button" class="ouvrir-lieux" id="ouvrir-lieux" aria-label="Afficher les villes" aria-controls="villes-tunisie" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <ul id="villes-tunisie" class="liste-lieux" role="listbox" aria-label="Villes" hidden></ul>
         </div>
         <button type="submit" class="panorama-rechercher" aria-label="Rechercher">
@@ -393,45 +382,33 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
       <aside id="zone-carte" class="panneau explorer-lieu" aria-labelledby="titre-zone-carte">
         <h2 id="titre-zone-carte" class="panorama-a11y">Carte des événements</h2>
         <div id="carte-evenements" aria-label="Carte des événements en Tunisie"></div>
-        <div class="atlas-image" id="atlas-image" hidden>
-          <div class="atlas-image-plan">
-            <img src="images/atlas-tunisie-sans-epingles.png" width="1024" height="1536" alt="Vue illustrée de la Tunisie">
-            <?php foreach (['Bizerte'=>[48,5], 'Tunis'=>[52,17], 'Sousse'=>[64,26], 'Kairouan'=>[46,28],
-              'Sfax'=>[65,38], 'Gafsa'=>[30,42], 'Tozeur'=>[17,48], 'Gabès'=>[56,49],
-              'Djerba'=>[74,49], 'Médenine'=>[65,57], 'Tataouine'=>[59,65]] as $ville => [$x,$y]): ?>
-              <button type="button" class="atlas-point" style="--x:<?= $x ?>%;--y:<?= $y ?>%"
-                data-ville="<?= e($ville) ?>" aria-label="Zoomer sur <?= e($ville) ?>" title="Zoomer sur <?= e($ville) ?>"></button>
-            <?php endforeach ?>
-            <div id="atlas-evenements" aria-label="Événements publiés"></div>
-          </div>
-        </div>
         <div class="atlas-vues" aria-label="Cadrage de la carte">
           <button type="button" id="carte-vue-tunisie" aria-pressed="true">Tunisie entière</button>
           <button type="button" id="carte-vue-tunis" aria-pressed="false">Grand Tunis</button>
+          <button type="button" class="carte-outil" id="carte-parcourir" aria-pressed="false" aria-label="Parcourir les événements" title="Parcourir les événements"><svg class="marche" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.500"/><circle cx="18" cy="5" r="2.500"/><path d="M8.500 19H15a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h6.500"/></svg><svg class="arret" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+          <button type="button" class="carte-outil" id="carte-pres" aria-pressed="false" aria-label="Autour de moi" title="Autour de moi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
         </div>
         <p id="etat-carte" role="status">Chargement de la carte…</p>
       </aside>
       </div>
       </div>
       <div class="explorer-colonne">
-        <h2 class="explorer-liste-titre"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18"/></svg>Événements à venir</h2>
-        <section class="explorer-calendrier" data-jours="<?= e(implode(',', array_keys($joursEvenements))) ?>" aria-label="Filtrer par date" hidden>
+        <h2 class="explorer-titre">Événements à venir</h2>
+        <section class="explorer-calendrier" aria-label="Choisir une date" hidden>
           <div class="explorer-calendrier-entete">
-            <button type="button" data-periode="-1" aria-label="Jours précédents">‹</button>
-            <strong id="explorer-mois"></strong>
-            <button type="button" data-periode="1" aria-label="Jours suivants">›</button>
+            <div class="explorer-periode">
+              <button type="button" data-periode="-1" aria-label="Dates précédentes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+              <strong id="explorer-mois"></strong>
+              <button type="button" data-periode="1" aria-label="Dates suivantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="explorer-filtres-rapides">
+              <button type="button" id="explorer-toutes-dates" aria-pressed="true">Toutes les dates</button>
+              <button type="button" id="explorer-weekend" aria-pressed="false">Ce week-end</button>
+              <button type="button" id="explorer-favoris" aria-pressed="false">Mes favoris</button>
+            </div>
           </div>
           <div id="explorer-jours"></div>
-          <div class="explorer-filtres-rapides">
-            <button type="button" id="explorer-toutes-dates" aria-pressed="true">Toutes les dates</button>
-            <button type="button" id="explorer-weekend" aria-pressed="false">Ce week-end</button>
-            <button type="button" id="explorer-favoris" aria-pressed="false">Mes favoris</button>
-          </div>
         </section>
-        <div class="explorer-vues">
-          <button type="button" class="secondaire" id="explorer-vue-liste" aria-pressed="false" hidden>Voir la liste</button>
-          <button type="button" class="secondaire" id="explorer-reco" aria-pressed="false" hidden><i aria-hidden="true">✦</i> <span>Recommandations</span></button>
-        </div>
         <p id="explorer-reco-etat" role="status" hidden></p>
         <form id="explorer-gouts" data-jeton="<?= e($jeton) ?>" hidden>
           <fieldset>
@@ -446,115 +423,71 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
             <button type="submit">Enregistrer et voir mes recommandations</button>
             <button type="button" class="secondaire" data-gouts-fermer>Fermer</button>
           </div>
-          <small>Vos choix sont enregistrés dans votre compte et vous pouvez les changer à tout moment. Avec les événements que vous avez réservés, aimés ou proposés, ils sont transmis à un service d’IA externe, sans votre nom.</small>
+          <small>Vos choix et les événements que vous avez réservés, aimés ou proposés sont transmis à un service d’IA externe, sans votre nom.</small>
         </form>
         <p id="explorer-message-partage" role="status" hidden></p>
         <div class="explorer-carrousel">
           <button type="button" class="explorer-fleche precedente" data-evenement="-1" aria-label="Événement précédent" hidden><svg viewBox="0 0 244 393" aria-hidden="true" focusable="false"><path d="M47 12 231 197 48 381 15 348 164 198 13 45Z"/></svg></button>
           <button type="button" class="explorer-fleche suivante" data-evenement="1" aria-label="Événement suivant" hidden><svg viewBox="0 0 244 393" aria-hidden="true" focusable="false"><path d="M47 12 231 197 48 381 15 348 164 198 13 45Z"/></svg></button>
 
-  <?php endif ?>
   <div id="resultats-evenements" aria-live="polite">
-  <?php if ($admin): ?>
-    <div class="tableau"><table><thead><tr><th>Événement</th><th>Statut</th><th>Places</th><th>Actions</th></tr></thead><tbody>
-  <?php endif ?>
   <?php
     $affiches = 0;
     $lieuFiltre = trim((string) ($_GET['lieu'] ?? ''));
     $isoGouvernorat = (string) ($_GET['gouvernorat'] ?? '');
-    $gouvernoratFiltre = !$admin ? filtreGouvernorat($isoGouvernorat, $lieuFiltre) : null;
+    $gouvernoratFiltre = filtreGouvernorat($isoGouvernorat, $lieuFiltre);
     if ($gouvernoratFiltre && $isoGouvernorat === '') $lieuFiltre = '';
-    $zonesFiltrees = $isoGouvernorat === 'grand-tunis' && !$admin
+    $zonesFiltrees = $isoGouvernorat === 'grand-tunis'
         ? array_filter(array_map('filtreGouvernorat', ['TN-11', 'TN-12', 'TN-13', 'TN-14']))
         : array_filter([$gouvernoratFiltre]);
     $localitesFiltre = $zonesFiltrees ? localitesTunisie() : [];
     $jourFiltre = (string) ($_GET['jour'] ?? '');
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $jourFiltre)) $jourFiltre = '';
-    $weekend = !$admin && ($_GET['periode'] ?? '') === 'weekend';
+    $weekend = ($_GET['periode'] ?? '') === 'weekend';
     $samedi = new DateTimeImmutable('today', new DateTimeZone('Africa/Tunis'));
     $ecartSamedi = 6 - (int) $samedi->format('N');
     $samedi = $samedi->modify(sprintf('%+d days', $ecartSamedi));
     $joursWeekend = [$samedi->format('Y-m-d'), $samedi->modify('+1 day')->format('Y-m-d')];
-    $filtreFavoris = !$admin && isset($_GET['favoris']) && $_GET['favoris'] !== '';
+    $filtreFavoris = isset($_GET['favoris']) && $_GET['favoris'] !== '';
     $idsFavoris = $filtreFavoris ? array_flip(explode(',', (string) $_GET['favoris'])) : [];
     $prochaineDate = null;
     $categorieFiltre = (string) ($_GET['categorie'] ?? '');
   ?>
-  <?php if ($recommandations):
-      $sources = $recommandations['sources'];
-      $derniere = array_pop($sources);
-  ?>
-    <p class="explorer-reco-note"><?php if (!empty($recommandations['faible'])): ?>Aucun événement ne correspond vraiment à vos goûts pour le moment. Voici les plus proches.<?php else: ?><?= $recommandations['ia'] ? 'Choisis pour vous par l’assistant' : 'Choisis pour vous' ?> d’après <?= e($sources ? implode(', ', $sources) . ' et ' . $derniere : $derniere) ?>, le plus proche en premier.<?php endif ?> <button type="button" data-gouts-ouvrir>Modifier mes centres d’intérêt</button></p>
+  <?php if ($recommandations): ?>
+    <p class="explorer-reco-note"><?php if (!empty($recommandations['faible'])): ?>Aucun événement ne correspond vraiment à vos goûts pour le moment. Voici les plus proches.<?php endif ?> <button type="button" data-gouts-ouvrir>Modifier mes centres d’intérêt</button></p>
   <?php endif ?>
   <?php foreach ($events as $item):
       $reste = placesRestantesEvenement($item);
       if (!evenementCorrespond($item, $q)) {
           continue;
       }
-      if (!$admin && $selectionIA !== '' && !in_array((string) $item->getId(), explode(',', $selectionIA), true)) {
+      if ($selectionIA !== '' && !in_array((string) $item->getId(), explode(',', $selectionIA), true)) {
           continue;
       }
-      if ($admin && ($_GET['statut'] ?? '') !== '' && $item->getStatut() !== $_GET['statut']) {
-          continue;
-      }
-      if (!$admin && $lieuFiltre !== '' && mb_stripos($item->getLieu(), $lieuFiltre) === false) {
+      if ($lieuFiltre !== '' && mb_stripos($item->getLieu(), $lieuFiltre) === false) {
           continue;
       }
       if ($zonesFiltrees && !array_filter($zonesFiltrees, fn ($zone) => lieuDansGouvernorat($item->getLieu(), $zone, $localitesFiltre, $item->getPosition()))) continue;
-      if (!$admin && ($item->getStatut() !== 'publie' || strtotime($item->getDateDebut()) <= time())) {
+      if ($item->getStatut() !== 'publie' || strtotime($item->getDateDebut()) <= time()) {
           continue;
       }
-      if (!$admin) {
-          $categorieFiche = categorieEvenement($item);
-          if (isset(categoriesEvenements()[$categorieFiltre]) && $categorieFiche !== $categorieFiltre) continue;
-          $jourEvenement = substr($item->getDateDebut(), 0, 10);
-          if ($filtreFavoris && !isset($idsFavoris[$item->getId()])) continue;
-          if ($prochaineDate === null || $jourEvenement < $prochaineDate) $prochaineDate = $jourEvenement;
-          if ($weekend && !in_array($jourEvenement, $joursWeekend, true)) continue;
-          if ($jourFiltre !== '' && $jourEvenement !== $jourFiltre) continue;
-      }
+      $categorieFiche = categorieEvenement($item);
+      if (isset(categoriesEvenements()[$categorieFiltre]) && $categorieFiche !== $categorieFiltre) continue;
+      $jourEvenement = substr($item->getDateDebut(), 0, 10);
+      if ($filtreFavoris && !isset($idsFavoris[$item->getId()])) continue;
+      if ($prochaineDate === null || $jourEvenement < $prochaineDate) $prochaineDate = $jourEvenement;
+      if ($weekend && !in_array($jourEvenement, $joursWeekend, true)) continue;
+      if ($jourFiltre !== '' && $jourEvenement !== $jourFiltre) continue;
       $affiches++;
   ?>
-    <?php if ($admin): ?>
-      <tr>
-        <td><div class="cellule-event"><img src="<?= e(photoEvenement($item)) ?>" alt=""><div><strong><?= e($item->getTitre()) ?></strong><br><?= e($item->getLieu()) ?><?php if ($item->getProposePar()): ?><br><small>Proposé par <?= e($item->getProposePar()) ?></small><?php endif ?></div></div></td>
-        <td><span class="badge <?= e($item->getStatut()) ?>"><?= e($statuts[$item->getStatut()]) ?></span></td>
-        <td><?= e($item->getPlacesConfirmees()) ?> / <?= e($item->getCapacite()) ?></td>
-        <td><div class="actions">
-          <?php if ($item->getStatut() === 'a_valider'): ?>
-            <form method="post">
-              <?php champsAction('confirmer-evenement', (int) $item->getId(), $jeton) ?>
-              <button>Confirmer</button>
-            </form>
-            <?php if ($item->getProposePar() !== null): ?>
-              <details>
-                <summary>Refuser</summary>
-                <form method="post">
-                  <?php champsAction('refuser-evenement', (int) $item->getId(), $jeton) ?>
-                  <label>Motif <textarea name="motif" rows="2"></textarea></label>
-                  <button class="secondaire">Envoyer le refus</button>
-                </form>
-              </details>
-            <?php endif ?>
-          <?php endif ?>
-          <a class="action-icone" href="?page=participants&amp;id=<?= (int) $item->getId() ?>" title="Participants" aria-label="Participants">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/></svg>
-          </a>
-          <a class="action-icone" href="?page=form&amp;id=<?= (int) $item->getId() ?>" title="Modifier" aria-label="Modifier">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </a>
-          <a class="action-icone action-supprimer" href="?page=suppression&amp;id=<?= (int) $item->getId() ?>" title="Supprimer" aria-label="Supprimer">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
-          </a>
-        </div></td>
-      </tr>
-    <?php else: ?>
       <?php
         $dateCarte = new DateTimeImmutable($item->getDateDebut());
         $moisCarte = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-        $dateCarteCourte = $dateCarte->format('j') . ' ' . $moisCarte[(int) $dateCarte->format('n') - 1] . ' · ' . $dateCarte->format('H \h i');
+        $dateCarteCourte = $dateCarte->format('j') . ' ' . $moisCarte[(int) $dateCarte->format('n') - 1] . ' · ' . str_replace(' ', "\u{A0}", $dateCarte->format('H \h i'));
+        $jourSemaine = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][(int) $dateCarte->format('N') - 1];
+        $titreLong = mb_strlen($item->getTitre()) > 20 || max(array_map('mb_strlen', explode(' ', $item->getTitre()))) > 10;
       ?>
-      <article class="panneau carte carte-resultat" data-theme="<?= e($item->getCategorie()) ?>" data-jour="<?= e(substr($item->getDateDebut(), 0, 10)) ?>" data-lieu="<?= e($item->getLieu()) ?>" <?php if ($position = $item->getPosition()): ?>data-lat="<?= $position[0] ?>" data-lng="<?= $position[1] ?>"<?php endif ?> data-titre="<?= e($item->getTitre()) ?>" data-detail="?page=detail&amp;id=<?= (int) $item->getId() ?>" tabindex="-1">
+      <article class="carte-resultat" data-jour="<?= e(substr($item->getDateDebut(), 0, 10)) ?>" data-lieu="<?= e($item->getLieu()) ?>" <?php if ($position = $item->getPosition()): ?>data-lat="<?= $position[0] ?>" data-lng="<?= $position[1] ?>"<?php endif ?> data-titre="<?= e($item->getTitre()) ?>" data-detail="?page=detail&amp;id=<?= (int) $item->getId() ?>" tabindex="-1">
         <img class="photo" src="<?= e(photoEvenement($item)) ?>" alt="">
         <button type="button" class="explorer-coeur" data-favori="<?= (int) $item->getId() ?>" aria-label="Ajouter aux favoris" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 13A5.3 5.3 0 0 1 12 6.4a5.3 5.3 0 0 1 8.2 6.6Z"/></svg>
@@ -563,14 +496,13 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg>
         </button>
         <div class="explorer-legende">
-          <h2><?= e($item->getTitre()) ?></h2>
+          <h2<?= $titreLong ? ' class="titre-long"' : '' ?>><?= e($item->getTitre()) ?></h2>
           <?php if ($recommandations): $rang = $rangs[$item->getId()]; ?><p class="explorer-raison"><?php if (empty($recommandations['faible'])): ?><strong>✦ N° <?= $rang + 1 ?> pour vous</strong><?php endif ?> <?= e($recommandations['choix'][$rang]['raison']) ?></p><?php endif ?>
-          <?php $creditEvenement = $item->creditPhoto; require __DIR__ . '/credit-photo-evenement.php'; ?>
           <div class="event-meta">
             <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><?= e($item->getLieu()) ?></span>
-            <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/></svg><time datetime="<?= e($dateCarte->format(DATE_ATOM)) ?>" aria-label="<?= e(dateLisible($item->getDateDebut())) ?>"><?= e($dateCarteCourte) ?></time></span>
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16"/></svg><time datetime="<?= e($dateCarte->format(DATE_ATOM)) ?>" aria-label="<?= e(dateLisible($item->getDateDebut())) ?>"><span class="jour-semaine"><?= $jourSemaine ?> </span><?= e($dateCarteCourte) ?></time></span>
           </div>
-          <span class="badge <?= $reste ? 'places' : 'complet' ?>"><?= $reste ? $reste . ' place(s) restante(s)' : 'Complet' ?></span>
+          <span class="badge <?= $reste ? 'places' : 'complet' ?>"><?= $reste ? $reste . ($reste > 1 ? ' places restantes' : ' place restante') : 'Complet' ?></span>
           <?php $monStatut = $mesStatuts[$item->getId()] ?? null; ?>
           <?php if (in_array($monStatut, ['confirmee', 'en_attente'], true)): ?>
             <div class="event-reservee">
@@ -584,29 +516,32 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
             </div>
           <?php else: ?>
             <div class="event-actions">
-              <a class="bouton secondaire event-details" href="?page=detail&amp;id=<?= (int) $item->getId() ?>">Voir les détails</a>
               <a class="bouton" href="?page=detail&amp;id=<?= (int) $item->getId() ?>&amp;reserver=1&amp;places=<?= $placesIA ?>&amp;entree=<?= (int)$entreeIA ?>"><?= $reste ? 'Réserver ma place' : "Liste d’attente" ?></a>
+              <a class="bouton secondaire event-details" href="?page=detail&amp;id=<?= (int) $item->getId() ?>">Voir les détails</a>
             </div>
           <?php endif ?>
         </div>
         <?php require __DIR__ . '/fiche-details.php'; ?>
       </article>
-    <?php endif ?>
   <?php endforeach ?>
-  <?php if ($admin): ?></tbody></table></div><?php endif ?>
-  <?php if (!$admin): ?><p class="compte-resultats"><?= $affiches ?> résultat(s)</p><?php endif ?>
   <?php if (!$affiches): ?>
     <div class="panneau explorer-vide">
       <p><?= $filtreFavoris && $idsFavoris === ['aucun' => 0] ? 'Vous n’avez pas encore de favoris.' : 'Aucun événement à afficher.' ?></p>
-      <?php if (!$admin && $prochaineDate !== null): ?>
-        <button type="button" data-prochaine-date="<?= e($prochaineDate) ?>">Voir les prochaines dates</button>
-      <?php elseif (!$admin && ($q !== '' || $lieuFiltre !== '' || $isoGouvernorat !== '' || $filtreFavoris || $jourFiltre !== '' || $weekend || $categorieFiltre !== '' || $selectionIA !== '' || $recommandations)): ?>
+      <?php if ($prochaineDate !== null): ?>
+        <button type="button" data-prochaines-dates>Voir les prochaines dates</button>
+      <?php elseif ($q !== '' || $lieuFiltre !== '' || $isoGouvernorat !== '' || $filtreFavoris || $jourFiltre !== '' || $weekend || $categorieFiltre !== '' || $selectionIA !== '' || $recommandations): ?>
         <a class="bouton secondaire" href="?page=evenements">Voir tous les événements</a>
       <?php endif ?>
     </div>
   <?php endif ?>
   </div>
-  <?php if (!$admin): ?></div></div></div><?php endif ?>
+        </div>
+        <div class="explorer-vues">
+          <button type="button" id="explorer-vue-liste" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01"/></svg><span>Voir la liste</span></button>
+          <button type="button" id="explorer-reco" aria-pressed="false" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3.500 2.200 6.300 6.300 2.200-6.300 2.200L12 20.500l-2.200-6.300L3.500 12l6.300-2.200Z"/></svg></i><span>Recommandations</span></button>
+        </div>
+      </div>
+    </div>
 <?php endif ?>
 </main>
 <?php require __DIR__ . '/pied.php' ?>
@@ -624,7 +559,12 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
 <?php if ($formulaireEvenement): ?><script src="proposition-extras.js?v=<?= filemtime(dirname(__DIR__) . '/public/proposition-extras.js') ?>" defer></script><?php endif ?>
 <script src="controle-saisie.js?v=<?= filemtime(dirname(__DIR__) . '/public/controle-saisie.js') ?>" defer></script>
 <?php if ($page === 'reservations'): ?><script src="qrcode.js" defer></script><?php endif ?>
+<?php if ($admin && $page === ''): ?>
+<script src="infobulles.js?v=<?= filemtime(dirname(__DIR__) . '/public/infobulles.js') ?>" defer></script>
+<script src="<?= fichierModule('gestion.js') ?>" defer></script>
+<?php endif ?>
 <?php if ($admin && $page === 'participants'): ?>
+<script src="infobulles.js?v=<?= filemtime(dirname(__DIR__) . '/public/infobulles.js') ?>" defer></script>
 <script src="jsqr.js" defer></script>
 <script src="controle-billet.js?v=<?= filemtime(dirname(__DIR__) . '/public/controle-billet.js') ?>" defer></script>
 <?php endif ?>

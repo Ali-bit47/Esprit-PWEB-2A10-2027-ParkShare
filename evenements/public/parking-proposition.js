@@ -20,8 +20,8 @@ let localiteAffichee;
 let selectionInitiale = Number(parkingPropose?.dataset.selection || 0);
 const comparaisonParkings = document.querySelector('#comparaison-parkings');
 const optionsComparaison = document.querySelector('#options-comparaison-parkings');
-const profilBrouillon = formulaireParking.dataset.brouillonProfil;
-const cleBrouillon = profilBrouillon ? 'parkshare:proposition:' + profilBrouillon : '';
+const compteBrouillon = formulaireParking.dataset.brouillonCompte;
+const cleBrouillon = compteBrouillon ? 'parkshare:proposition:' + compteBrouillon : '';
 const champsBrouillon = ['titre', 'categorie', 'lieu', 'lieu_catalogue', 'latitude_lieu',
     'longitude_lieu', 'localite_id', 'parking_propose', 'date', 'heure', 'date_fin', 'heure_fin', 'image_url',
     'description', 'organisateur_public', 'public_evenement', 'image_suggestion', 'credit_photo', 'image_auto'];
@@ -39,7 +39,6 @@ if (cleBrouillon) {
             }
             formulaireParking.elements.image_suggestion.dispatchEvent(new Event('change'));
             selectionInitiale = Number(brouillon.parking_propose) || 0;
-            etatBrouillon.textContent = 'Brouillon récupéré.';
         }
         effacerBrouillon.hidden = !brouillon;
     } catch {}
@@ -59,28 +58,24 @@ function sauvegarderBrouillonProposition() {
     brouillon.parking_propose ||= String(selectionInitiale || '');
     try {
         localStorage.setItem(cleBrouillon, JSON.stringify(brouillon));
-        etatBrouillon.textContent = 'Brouillon enregistré sur cet appareil.';
+        etatBrouillon.textContent = '';
         effacerBrouillon.hidden = false;
     } catch {
         etatBrouillon.textContent = 'La sauvegarde locale est indisponible.';
     }
 }
 
-function afficherComparaison(parkings, ville) {
+function afficherComparaison(parkings) {
     if (!comparaisonParkings) return;
     const format = new Intl.NumberFormat('fr-TN', {maximumFractionDigits: 1});
-    const origine = pointClique;
-    const distance = origine && typeof L !== 'undefined'
-        ? L.latLng(origine).distanceTo([ville.lat, ville.lng]) / 1000 : null;
     const cartes = parkings.map(parking => {
         const carte = document.createElement('li');
         const nom = document.createElement('strong');
         const infos = document.createElement('small');
         const bouton = document.createElement('button');
-        const places = parking.libres === null ? 'Disponibilité après saisie du créneau' : parking.libres + ' place(s) libre(s)';
-        const distanceTexte = distance === null ? 'Distance non renseignée' : format.format(distance) + ' km (centre de la localité)';
+        const places = parking.libres === null ? '' : parking.libres + ' place(s) libre(s)';
         nom.textContent = parking.nom;
-        infos.textContent = [distanceTexte, places, format.format(parking.tarif_millimes / 1000) + ' DT / h / place'].join(' · ');
+        infos.textContent = [places, format.format(parking.tarif_millimes / 1000) + ' DT / h / place'].filter(Boolean).join(' · ');
         bouton.type = 'button';
         bouton.className = 'secondaire';
         bouton.textContent = 'Choisir';
@@ -196,10 +191,8 @@ function afficherLocaliteSurCarte(ville, zoomer) {
         else cerclePosition = L.circle(position, {
             radius:Math.max(precisionPosition, 1), color:'#E8623D', weight:1, fillOpacity:.13, interactive:false
         }).addTo(carteLieu);
-        aideCarteLieu.textContent = 'Ma position · précision ± ' + Math.ceil(precisionPosition) + ' m. Parkings près de ' + ville.nom + '.';
-    } else {
-        aideCarteLieu.textContent = 'Lieu sélectionné · ' + (champLieuParking.value || ville.nom);
     }
+    aideCarteLieu.textContent = '';
 }
 
 function initialiserCarteLieu() {
@@ -528,11 +521,6 @@ async function actualiserParkings(zoomer = false, creneauSeulement = false) {
             option.dataset.credit = parking.credit;
             option.dataset.source = parking.source;
             option.dataset.licence = parking.licence;
-            option.dataset.disponibilite = parking.libres ?? '';
-            const origine = pointClique;
-            if (origine && typeof L !== 'undefined') {
-                option.dataset.distance = (L.latLng(origine).distanceTo([ville.lat, ville.lng]) / 1000).toLocaleString('fr-TN', {maximumFractionDigits: 1});
-            }
             option.disabled = parking.libres === 0;
             if (!option.disabled) disponibles++;
             if (Number(parking.id) === choixActuel) option.selected = true;
@@ -541,12 +529,12 @@ async function actualiserParkings(zoomer = false, creneauSeulement = false) {
         parkingPropose.replaceChildren(new Option('Choisissez un parking', ''), ...options);
         selectionInitiale = 0;
         afficherApercuParking();
-        afficherComparaison(parkings, ville);
+        afficherComparaison(parkings);
         aideParking.textContent = parkings.find(parking => Number(parking.id) === choixActuel)?.libres === 0
             ? 'Le parking sélectionné est complet sur ce créneau. Changez le créneau ou le parking.'
             : parkings[0]?.libres === null
-                ? parkings.length + ' parking(s) de démo · renseignez le créneau pour voir la disponibilité.'
-                : disponibles + ' parking(s) disponible(s) sur ' + parkings.length + ' pour ce créneau.';
+                ? 'Renseignez le créneau pour voir la disponibilité.'
+                : disponibles ? '' : 'Aucun parking disponible sur ce créneau. Changez le créneau ou le lieu.';
     } catch {
         if (!requete.signal.aborted) aideParking.textContent = 'Impossible de charger les parkings. Réessayez.';
     }
@@ -555,16 +543,6 @@ async function actualiserParkings(zoomer = false, creneauSeulement = false) {
 function afficherApercuParking() {
     formulaireParking.dispatchEvent(new Event('parking-actualise'));
     const visuel = parkingPropose.selectedOptions[0]?.dataset;
-    const details = document.querySelector('#details-parking-selectionne');
-    if (details) {
-        details.textContent = parkingPropose.value ? [
-            visuel?.disponibilite !== '' && visuel?.disponibilite != null
-                ? visuel.disponibilite + ' place(s) libre(s) sur le créneau'
-                : 'Disponibilité après choix d’un créneau valide',
-            visuel?.distance ? visuel.distance + ' km à vol d’oiseau jusqu’au centre de la localité' : '',
-            'Entrée indiquée sur le plan lorsqu’elle est renseignée'
-        ].filter(Boolean).join(' · ') : '';
-    }
     apercuParking.hidden = !visuel?.image;
     if (!visuel?.image) return;
     const photo = apercuParking.querySelector('img');
@@ -573,7 +551,7 @@ function afficherApercuParking() {
     apercuParking.querySelector('[data-legende-parking]').textContent = visuel.legende;
     const source = apercuParking.querySelector('[data-source-parking]');
     const licence = apercuParking.querySelector('[data-licence-parking]');
-    source.hidden = licence.hidden = !visuel.source;
+    source.hidden = licence.hidden = source.parentElement.hidden = !visuel.source;
     if (visuel.source) {
         source.href = visuel.source;
         source.textContent = visuel.credit;

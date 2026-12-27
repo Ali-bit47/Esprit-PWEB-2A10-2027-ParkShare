@@ -8,6 +8,7 @@
     const boutonsCategories = document.querySelectorAll('[data-categorie-filtre]');
     const partage = document.querySelector('#explorer-message-partage');
     let vueListe = false;
+    let finPartage;
     boutonsCategories.forEach(button => button.addEventListener('click', () => {
         categorie.value = button.dataset.categorieFiltre;
         boutonsCategories.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
@@ -16,7 +17,7 @@
     liste.addEventListener('click', () => {
         vueListe = !vueListe;
         liste.setAttribute('aria-pressed', String(vueListe));
-        liste.textContent = vueListe ? 'Voir le carousel' : 'Voir la liste';
+        liste.querySelector('span').textContent = vueListe ? 'Voir en grand' : 'Voir la liste';
         results.classList.toggle('explorer-liste-compacte', vueListe);
         showCard();
     });
@@ -28,6 +29,8 @@
             await navigator.clipboard.writeText(url.href);
             partage.hidden = false;
             partage.textContent = 'Lien de l’événement copié.';
+            clearTimeout(finPartage);
+            finPartage = setTimeout(() => { partage.hidden = true; }, 4000);
         } catch {
             window.prompt('Copiez le lien de l’événement', url.href);
         }
@@ -36,7 +39,7 @@
     const weekend = document.querySelector('#explorer-weekend');
     const favoriteFilter = document.querySelector('#explorer-favoris');
     const favoriteField = form.elements.favoris;
-    const storageKey = 'parkshare-favoris:' + form.dataset.profil;
+    const storageKey = 'parkshare-favoris:' + form.dataset.compte;
     let favoriteIds = new Set();
     try {
         const stored = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
@@ -74,44 +77,100 @@
     favoriteFilter.addEventListener('click', () => {
         favoriteField.value = favoriteField.value ? '' : favoriteValue();
         refreshFavorites();
+        refreshDateFilters();
         form.requestSubmit();
     });
     const allDates = document.querySelector('#explorer-toutes-dates');
-    const eventDates = new Set(calendar.dataset.jours.split(','));
-    const days = document.querySelector('#explorer-jours');
+    const strip = document.querySelector('#explorer-jours');
     const month = document.querySelector('#explorer-mois');
+    const periods = calendar.querySelectorAll('[data-periode]');
     const format = options => new Intl.DateTimeFormat('fr-TN', {...options, timeZone: 'UTC'});
     const monthFormat = format({month: 'long', year: 'numeric'});
-    const weekdayFormat = format({weekday: 'short'});
+    const shortMonthFormat = format({month: 'short'});
+    const weekdayFormat = format({weekday: 'long'});
     const dateFormat = format({dateStyle: 'full'});
-    const key = date => date.toISOString().slice(0, 10);
+    const dateOf = value => new Date(value + 'T12:00:00Z');
+    const slide = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const cards = () => [...results.querySelectorAll('.carte-resultat')];
-    const initialDay = selectedDay.value || cards()[0]?.dataset.jour || key(new Date());
-    const anchor = new Date(initialDay + 'T12:00:00Z');
-    let firstDay = new Date(Number.isNaN(anchor.getTime()) ? Date.now() : anchor);
-    firstDay.setUTCDate(firstDay.getUTCDate() - 2);
+    const tiles = () => [...strip.children];
 
+    // Une vignette par événement affiché, dans le même ordre que les fiches.
+    function renderDates() {
+        strip.replaceChildren(...cards().map(card => {
+            const date = dateOf(card.dataset.jour);
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'explorer-date';
+            tile.dataset.day = card.dataset.jour;
+            tile.setAttribute('aria-label', dateFormat.format(date) + ' : ' + card.dataset.titre);
+            const heading = document.createElement('span');
+            const number = document.createElement('strong');
+            number.textContent = date.getUTCDate();
+            heading.append(number, document.createElement('small'));
+            const photo = document.createElement('img');
+            photo.src = card.querySelector('.photo').src;
+            photo.alt = '';
+            const title = document.createElement('span');
+            title.className = 'explorer-date-titre';
+            title.textContent = card.dataset.titre;
+            tile.append(heading, photo, title);
+            return tile;
+        }));
+        strip.hidden = !strip.children.length;
+        strip.scrollLeft = 0;
+    }
+    const inView = tile => tile.offsetLeft >= strip.scrollLeft - 4
+        && tile.offsetLeft + tile.offsetWidth <= strip.scrollLeft + strip.clientWidth + 4;
+
+    // Le mois suit la vignette choisie. Les vignettes d’un autre mois indiquent le leur à la place du jour.
+    function refreshPeriod() {
+        const entries = tiles();
+        const visible = entries.filter(inView);
+        const reference = entries[active] && inView(entries[active]) ? entries[active] : visible[0];
+        const shown = dateOf(reference?.dataset.day || selectedDay.value || new Date().toISOString().slice(0, 10));
+        const label = monthFormat.format(shown);
+        month.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+        entries.forEach(tile => {
+            const date = dateOf(tile.dataset.day);
+            tile.querySelector('small').textContent = (monthFormat.format(date) === label ? weekdayFormat : shortMonthFormat).format(date);
+        });
+        const end = strip.scrollWidth - strip.clientWidth;
+        periods.forEach(button => {
+            button.hidden = end < 5;
+            button.disabled = button.dataset.periode < 0 ? strip.scrollLeft < 5 : strip.scrollLeft > end - 5;
+        });
+    }
     let active = 0;
-    function highlightFeaturedDay() {
-        const featuredDay = !vueListe && !selectedDay.value ? cards()[active]?.dataset.jour : null;
-        days.querySelectorAll('[data-day]').forEach(button =>
-            button.classList.toggle('jour-en-vedette', button.dataset.day === featuredDay));
+    function highlightTile() {
+        const entries = tiles();
+        entries.forEach((tile, index) => tile.setAttribute('aria-pressed', String(index === active)));
+        const tile = entries[active];
+        if (tile && !inView(tile)) strip.scrollTo({left: tile.offsetLeft - entries[0].offsetLeft, behavior: slide()});
+        refreshPeriod();
     }
     function showCard() {
         const entries = cards();
         liste.hidden = entries.length === 0;
         entries.forEach((entry, index) => { entry.hidden = !vueListe && active !== index; });
         arrows.forEach(arrow => { arrow.hidden = vueListe || entries.length < 2; });
-        highlightFeaturedDay();
+        highlightTile();
+        // La carte met en avant le même événement.
+        results.dataset.affiche = entries[active]?.dataset.detail ?? '';
+        results.dispatchEvent(new CustomEvent('explorer:affiche'));
     }
-    results.addEventListener('explorer:selectionner', event => {
-        const index = cards().findIndex(card => card.dataset.detail === event.detail);
-        if (index < 0) return;
+    function selectCard(detail) {
+        const index = cards().findIndex(card => card.dataset.detail === detail);
+        if (index < 0) return false;
         active = index;
         showCard();
+        return true;
+    }
+    results.addEventListener('explorer:selectionner', event => {
+        if (!selectCard(event.detail)) return;
         cards()[active].focus({preventScroll: true});
         cards()[active].scrollIntoView({block: 'nearest'});
     });
+    results.addEventListener('explorer:suivre', event => selectCard(event.detail));
     arrows.forEach(arrow => arrow.addEventListener('click', () => {
         const count = cards().length;
         if (count < 2) return;
@@ -120,50 +179,30 @@
     }));
     new MutationObserver(() => {
         active = 0;
+        renderDates();
         showCard();
         refreshFavorites();
     }).observe(results, {childList: true});
-    showCard();
-
-    function renderCalendar() {
-        const dates = Array.from({length: 4}, (_, offset) => {
-            const date = new Date(firstDay);
-            date.setUTCDate(date.getUTCDate() + offset);
-            return date;
-        });
-        const firstMonth = monthFormat.format(dates[0]);
-        const lastMonth = monthFormat.format(dates[3]);
-        month.textContent = firstMonth === lastMonth ? firstMonth : firstMonth + ' – ' + lastMonth;
-        days.replaceChildren(...dates.map(date => {
-            const button = document.createElement('button');
-            const label = document.createElement('span');
-            const number = document.createElement('strong');
-            button.type = 'button';
-            button.dataset.day = key(date);
-            button.setAttribute('aria-label', dateFormat.format(date));
-            button.setAttribute('aria-pressed', String(selectedDay.value === button.dataset.day));
-            if (eventDates.has(button.dataset.day)) {
-                button.classList.add('jour-avec-evenement');
-                button.setAttribute('aria-label', dateFormat.format(date) + ', événements prévus');
-            }
-            label.textContent = weekdayFormat.format(date);
-            number.textContent = date.getUTCDate();
-            button.append(label, number);
-            return button;
-        }));
-        highlightFeaturedDay();
-    }
-    calendar.querySelectorAll('[data-periode]').forEach(button => button.addEventListener('click', () => {
-        firstDay.setUTCDate(firstDay.getUTCDate() + 4 * Number(button.dataset.periode));
-        renderCalendar();
+    strip.addEventListener('click', event => {
+        const tile = event.target.closest('.explorer-date');
+        if (!tile) return;
+        active = tiles().indexOf(tile);
+        showCard();
+        if (vueListe) cards()[active].scrollIntoView({block: 'nearest', behavior: slide()});
+    });
+    periods.forEach(button => button.addEventListener('click', () => {
+        const [first, second] = tiles();
+        if (!second) return;
+        const width = second.offsetLeft - first.offsetLeft;
+        const count = Math.max(1, Math.floor((strip.clientWidth + 4) / width));
+        strip.scrollBy({left: Number(button.dataset.periode) * width * count, behavior: slide()});
     }));
+    strip.addEventListener('scroll', refreshPeriod, {passive: true});
+
     function refreshDateFilters() {
         const hasWeekend = form.elements.periode.value === 'weekend';
         weekend.setAttribute('aria-pressed', String(hasWeekend));
-        allDates.setAttribute('aria-pressed', String(!selectedDay.value && !hasWeekend));
-        days.querySelectorAll('[data-day]').forEach(day =>
-            day.setAttribute('aria-pressed', String(day.dataset.day === selectedDay.value)));
-        highlightFeaturedDay();
+        allDates.setAttribute('aria-pressed', String(!selectedDay.value && !hasWeekend && !favoriteField.value));
     }
     function selectDate(value) {
         form.elements.periode.value = '';
@@ -172,7 +211,10 @@
         form.requestSubmit();
     }
     allDates.addEventListener('click', () => {
-        if (selectedDay.value || form.elements.periode.value) selectDate('');
+        if (!selectedDay.value && !form.elements.periode.value && !favoriteField.value) return;
+        favoriteField.value = '';
+        refreshFavorites();
+        selectDate('');
     });
     weekend.addEventListener('click', () => {
         form.elements.periode.value = form.elements.periode.value ? '' : 'weekend';
@@ -181,22 +223,16 @@
         form.requestSubmit();
     });
     results.addEventListener('click', event => {
-        const next = event.target.closest('[data-prochaine-date]');
-        if (!next) return;
-        firstDay = new Date(next.dataset.prochaineDate + 'T12:00:00Z');
-        renderCalendar();
-        selectDate(next.dataset.prochaineDate);
-        days.firstElementChild?.focus();
+        if (!event.target.closest('[data-prochaines-dates]')) return;
+        selectDate('');
+        allDates.focus();
     });
-    days.addEventListener('click', event => {
-        const button = event.target.closest('[data-day]');
-        if (!button) return;
-        selectDate(selectedDay.value === button.dataset.day ? '' : button.dataset.day);
-    });
-    renderCalendar();
     refreshDateFilters();
     refreshFavorites();
     calendar.hidden = false;
+    renderDates();
+    showCard();
+    new ResizeObserver(refreshPeriod).observe(strip);
     if (favoriteField.value && favoriteField.value !== favoriteValue()) {
         favoriteField.value = favoriteValue();
         form.requestSubmit();

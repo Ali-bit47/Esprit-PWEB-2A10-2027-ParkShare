@@ -153,7 +153,7 @@ function pdfBillet(donnees, photo) {
     contenu.push('xref\n0 6\n0000000000 65535 f \n');
     offsets.slice(1).forEach(offset => contenu.push(String(offset).padStart(10, '0') + ' 00000 n \n'));
     contenu.push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + longueur + '\n%%EOF\n');
-    return new File(contenu, 'billet-parkshare.pdf', {type:'application/pdf'});
+    return new File(contenu, donnees.fichier || 'billet-parkshare.pdf', {type:'application/pdf'});
 }
 
 for (const bloc of document.querySelectorAll('[data-document-billet]')) {
@@ -173,7 +173,7 @@ for (const bloc of document.querySelectorAll('[data-document-billet]')) {
     telecharger.addEventListener('click', async () => {
         try {
             sauvegarder(pdfBillet(bloc.dataset, await photo));
-            statut.textContent = 'Billet PDF prêt.';
+            statut.textContent = '';
         } catch {
             statut.textContent = 'Impossible de créer le PDF. Réessayez.';
         }

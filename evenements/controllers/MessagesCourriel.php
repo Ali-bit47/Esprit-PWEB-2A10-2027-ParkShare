@@ -80,7 +80,7 @@ function messageCourriel(string $type, array $d): array
     $module = adresseSite() . '/evenements/public/index.php';
     $site = adresseSite() . '/index.php';
     $reservations = $module . '?page=reservations';
-    $billet = $r ? $reservations . '&billet=' . $r['id'] . '#billet-' . $r['id'] : '';
+    $billet = $r ? $reservations . '&billet=' . $r['id'] . (($r['quantite'] ?? 1) > 1 ? '&ouvrir=1' : '') . '#billet-' . $r['id'] : '';
     $explorer = ['Voir les événements', $module . '?page=evenements'];
     $itineraire = !empty($r['itineraire']) ? ['Ouvrir l’itinéraire vers le parking', $r['itineraire']] : null;
     $parking = !empty($r['parking']) ? [['Parking', $r['parking']]] : [];
@@ -90,14 +90,15 @@ function messageCourriel(string $type, array $d): array
     $heure = $r ? heureCourriel($r['date_debut']) : '';
     $plusieurs = ($r['quantite'] ?? 1) > 1;
     $places = $plusieurs ? 'Vos places sont' : 'Votre place est';
+    $voirBillet = $plusieurs ? 'Voir mes billets' : 'Voir mon billet';
 
     $m = match ($type) {
         'reservation-confirmee' => [
             'ton' => 'ok', 'bandeau' => 'Réservation confirmée',
             'sujet' => "Réservation confirmée : $t, $jour",
             'titre' => $plusieurs ? 'Vos places vous attendent' : 'Votre place vous attend',
-            'texte' => [$bonjour, 'C’est noté. Présentez votre billet QR à l’entrée du parking.'],
-            'details' => $details, 'bouton' => ['Voir mon billet', $billet], 'lien' => $itineraire,
+            'texte' => [$bonjour, $plusieurs ? 'C’est noté. Chaque place a son propre billet QR : envoyez à chaque personne le sien.' : 'C’est noté. Présentez votre billet QR à l’entrée du parking.'],
+            'details' => $details, 'bouton' => [$voirBillet, $billet], 'lien' => $itineraire,
             'note' => 'Le fichier joint ajoute l’événement à votre agenda.',
         ],
         'liste-attente' => [
@@ -127,22 +128,22 @@ function messageCourriel(string $type, array $d): array
             'sujet' => dansCombien($r['date_debut']) . " : $t",
             'titre' => 'Votre événement approche',
             'texte' => [$bonjour, $places . ' toujours ' . ($plusieurs ? 'réservées' : 'réservée') . '. Un empêchement ? Libérez ' . ($plusieurs ? 'vos places' : 'votre place') . ' pour qu’une autre personne puisse venir.'],
-            'details' => $details, 'bouton' => ['Voir mon billet', $billet], 'lien' => $itineraire,
+            'details' => $details, 'bouton' => [$voirBillet, $billet], 'lien' => $itineraire,
         ],
         'rappel-veille' => [
             'ton' => 'info', 'bandeau' => dansCombien($r['date_debut']) . ' à ' . $heure,
             'sujet' => 'C’est ' . mb_strtolower(dansCombien($r['date_debut'])) . " à $heure : $t",
             'titre' => 'C’est ' . mb_strtolower(dansCombien($r['date_debut'])) . ' !',
-            'texte' => [$bonjour, 'Gardez votre billet QR à portée de main. Il sera demandé à l’entrée.'],
-            'details' => $details, 'bouton' => ['Voir mon billet', $billet], 'lien' => $itineraire,
+            'texte' => [$bonjour, $plusieurs ? 'Gardez vos billets QR à portée de main. Un billet par place sera demandé à l’entrée.' : 'Gardez votre billet QR à portée de main. Il sera demandé à l’entrée.'],
+            'details' => $details, 'bouton' => [$voirBillet, $billet], 'lien' => $itineraire,
         ],
         'places-modifiees' => [
             'ton' => 'ok', 'bandeau' => 'Places mises à jour',
             'sujet' => ($plusieurs ? 'Vos nouvelles places' : 'Votre nouvelle place') . " : $t",
             'titre' => $plusieurs ? 'Vos places ont changé' : 'Votre place a changé',
-            'texte' => [$bonjour, 'Votre billet QR reste valable. Il affiche déjà le nouvel emplacement.'],
+            'texte' => [$bonjour, $plusieurs ? 'Vos billets QR restent valables. Ils affichent déjà les nouveaux emplacements.' : 'Votre billet QR reste valable. Il affiche déjà le nouvel emplacement.'],
             'details' => [...$parking, [...placesCourriel($r), implode(', ', $d['anciennes'] ?? [])]],
-            'bouton' => ['Voir mon billet', $billet], 'lien' => $itineraire,
+            'bouton' => [$voirBillet, $billet], 'lien' => $itineraire,
         ],
         'coordonnees-modifiees' => [
             'ton' => 'ok', 'bandeau' => 'Coordonnées mises à jour',
@@ -254,8 +255,8 @@ function messageCourriel(string $type, array $d): array
             'sujet' => "À valider : $t, proposé par " . ($d['organisateur'] ?? ''),
             'titre' => 'Une proposition attend votre réponse',
             'texte' => ['Bonjour,', ($d['organisateur'] ?? '') . ' propose un nouvel événement. Vous pouvez le publier ou le refuser avec un motif.'],
-            'details' => $d['lignes'] ?? [], 'bouton' => ['Ouvrir la gestion des événements', $module],
-            'note' => 'Choisissez le profil Admin pour répondre.',
+            'details' => $d['lignes'] ?? [], 'bouton' => ['Ouvrir la gestion des événements', $module . '?page=gestion'],
+            'note' => 'Connectez-vous avec un compte administrateur pour répondre.',
         ],
         'compte-bienvenue' => [
             'ton' => 'ok', 'bandeau' => 'Compte créé',
@@ -382,21 +383,21 @@ function exempleCourriel(string $type): array
         'offre_jusqua' => date('Y-m-d H:i:s', time() + 1800), 'arrive_le' => date('Y-m-d H:i:s'),
     ];
     $quand = ucfirst(dateLongue(date('Y-m-d'))) . ', ' . heureCourriel('now');
-    $donnees = ['prenom' => 'Amina', 'organisateur' => 'Amina', 'fiche' => $fiche];
+    $donnees = ['prenom' => 'Salma', 'organisateur' => 'Salma Trabelsi', 'fiche' => $fiche];
     if (preg_match('/^(proposition|organisateur|admin)-/', $type)) {
         unset($donnees['fiche']['quantite']);
         $donnees['lignes'] = [['Parking', $fiche['parking']], ['Places gardées', '24']];
     }
     return match ($type) {
         'places-modifiees' => $donnees + ['anciennes' => ['1er étage · B07', '1er étage · B08']],
-        'coordonnees-modifiees' => $donnees + ['lignes' => [['Nom complet', 'Amina Ben Salah'], ['Téléphone', '22 345 678', '20 123 456']]],
+        'coordonnees-modifiees' => $donnees + ['lignes' => [['Nom complet', 'Salma Trabelsi'], ['Téléphone', '22 345 678', '20 123 456']]],
         'evenement-modifie' => $donnees + ['quoi' => 'Nouvel horaire', 'lignes' => [['Horaire', '19 h 00', '20 h 30'], ['Parking', $fiche['parking'], 'Parking du Port, Carthage']]],
         'proposition-refusee' => $donnees + ['motif' => 'L’adresse du lieu est incomplète. Ajoutez la rue, puis renvoyez la proposition.'],
-        'compte-bienvenue', 'compte-cree' => ['prenom' => 'Amina', 'lignes' => [['E-mail de connexion', 'amina@exemple.com'], ['Type de compte', 'Automobiliste']]],
-        'compte-email' => ['prenom' => 'Amina', 'lignes' => [['Adresse', 'amina.nouvelle@exemple.com', 'amina@exemple.com'], ['Date', $quand]]],
-        'compte-mot-de-passe', 'compte-verrouille' => ['prenom' => 'Amina', 'minutes' => 15, 'lignes' => [['Date', $quand]]],
-        'compte-role' => ['prenom' => 'Amina', 'lignes' => [['Rôle', 'Propriétaire', 'Automobiliste']]],
-        'compte-bloque', 'compte-debloque', 'compte-supprime' => ['prenom' => 'Amina'],
+        'compte-bienvenue', 'compte-cree' => ['prenom' => 'Salma', 'lignes' => [['E-mail de connexion', 'vous@exemple.com'], ['Type de compte', 'Automobiliste']]],
+        'compte-email' => ['prenom' => 'Salma', 'lignes' => [['Adresse', 'nouvelle.adresse@exemple.com', 'ancienne.adresse@exemple.com'], ['Date', $quand]]],
+        'compte-mot-de-passe', 'compte-verrouille' => ['prenom' => 'Salma', 'minutes' => 15, 'lignes' => [['Date', $quand]]],
+        'compte-role' => ['prenom' => 'Salma', 'lignes' => [['Rôle', 'Propriétaire', 'Automobiliste']]],
+        'compte-bloque', 'compte-debloque', 'compte-supprime' => ['prenom' => 'Salma'],
         default => $donnees,
     };
 }

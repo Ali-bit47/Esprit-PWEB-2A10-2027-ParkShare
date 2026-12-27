@@ -23,6 +23,12 @@ function lienPublicBillet(int $evenementId, string $code): string
     return $base ? rtrim($base, '/') . '/' . $chemin : $chemin;
 }
 
+// Adresse d’un billet dans « Mes réservations ». Avec plusieurs places, tous les billets s’ouvrent.
+function lienMesBillets(int $evenementId, int $places): string
+{
+    return '?page=reservations&billet=' . $evenementId . ($places > 1 ? '&ouvrir=1' : '') . '#billet-' . $evenementId;
+}
+
 function dateLisible(string $date): string
 {
     return date('d/m/Y à H:i', strtotime($date));

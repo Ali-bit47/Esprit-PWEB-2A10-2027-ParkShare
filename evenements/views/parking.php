@@ -4,13 +4,13 @@
 <body id="top" class="<?= $admin ? 'back admin' : 'front participant' ?> page-parking">
 <?php if ($brouillonEnregistre): ?>
 <script>
-try { localStorage.removeItem(<?= json_encode('parkshare:proposition:' . $profil, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>); } catch {}
+try { localStorage.removeItem(<?= json_encode('parkshare:proposition:' . $compte, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>); } catch {}
 </script>
 <?php endif ?>
 <?php $sousMenu = $gestion; require __DIR__ . '/entete.php' ?>
 <main>
 <?php if ($organisateur): ?><a href="index.php?page=mes-propositions">← Suivre mes propositions</a>
-<?php elseif ($gestion): ?><a href="index.php">← Tous les événements</a><?php endif ?>
+<?php elseif ($gestion): ?><a href="index.php?page=gestion">← Tous les événements</a><?php endif ?>
 <?php
 $selectionManuelle = $peutConfigurer && !$quota;
 $tarif = tarifParking($parkingModele->getNiveaux());
@@ -73,7 +73,7 @@ $memeJour = $dateFin && $dateFin->format('Y-m-d') === substr($debut, 0, 10);
   <figure>
     <?php $visuel = visuelParking($parkingId, $parkingModele->getNiveaux(), $parking['ville'] ?? ''); ?>
     <img src="<?= e($visuel['image']) ?>" alt="<?= e($visuel['legende']) ?>">
-    <figcaption><?php require __DIR__ . '/credit-parking.php'; ?></figcaption>
+    <?php if ($visuel['source']): ?><figcaption><?php require __DIR__ . '/credit-parking.php'; ?></figcaption><?php endif ?>
   </figure>
   <div class="recu-corps">
   <?php if ($selectionManuelle): ?>
@@ -114,7 +114,7 @@ $memeJour = $dateFin && $dateFin->format('Y-m-d') === substr($debut, 0, 10);
       <div class="recu-total"><p>Total estimé</p><output><?= e(montantDT((int) $quota['total_millimes'])) ?></output></div>
     <?php endif ?>
     <?php if ($planModifiable): ?><a class="bouton" href="?<?= e(http_build_query($params + ['niveau'=>$niveau, 'modifier'=>'1'])) ?>" data-lien-etage>Modifier le plan</a><?php endif ?>
-    <?php if ($event['statut'] === 'publie'): ?><p><a href="<?= e($lienInvite) ?>">Ouvrir le lien privé invités</a></p><p><a href="parking.php?csv=1&amp;id=<?= $id ?>">Exporter CSV</a></p><?php else: ?><p>Le lien invités sera disponible après confirmation.</p><?php endif ?>
+    <?php if ($event['statut'] === 'publie'): ?><p><a href="<?= e($lienInvite) ?>">Ouvrir le lien privé invités</a></p><p><a href="parking.php?csv=1&amp;id=<?= $id ?>">Exporter CSV</a></p><?php endif ?>
   <?php elseif ($maPlace): ?>
     <h2>Votre place</h2>
     <p class="recu-ma-place"><?= e(nomNiveau((int) $maPlace['niveau'])) ?> · <?= nomPlace((int) $maPlace['numero']) ?></p>

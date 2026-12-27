@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 function reservationDepuisLigne(array $ligne): ReservationModel
 {
-    return new ReservationModel((int) $ligne['id'], $ligne['participant'], $ligne['statut'],
+    return new ReservationModel((int) $ligne['id'], $ligne['participant'] === null ? null : (string) $ligne['participant'], $ligne['statut'],
         $ligne['prenom'], $ligne['nom'], $ligne['telephone'], (int) $ligne['quantite']);
 }
 
 function nomCompletParticipant(ReservationModel $reservation): string
 {
     return trim(($reservation->getPrenom() ?? '') . ' ' . ($reservation->getNom() ?? ''))
-        ?: $reservation->getParticipant();
+        ?: nomCompte($reservation->getParticipant());
 }
 
 function placesRestantes(PDO $db, int $id, int $capacite): int
@@ -47,7 +47,7 @@ function promouvoirListeAttente(PDO $db, int $id): void
     $plan = placesDisponiblesSurPlan($db, $id);
     $choix = choisirPlacesAdjacentes($plan ?? [], (int) $demande['quantite'], (bool) $demande['places_separees']);
     if ($plan !== null && !$choix) return;
-    attribuerGroupe($db, (int) $demande['id'], $choix, $demande['participant']);
+    attribuerGroupe($db, (int) $demande['id'], $choix, nomCompletParticipant(reservationDepuisLigne($demande)));
     requete($db, "UPDATE reservations SET offre_jusqua=LEAST(DATE_ADD(NOW(), INTERVAL 30 MINUTE), ?) WHERE id=?", [$event['date_debut'], $demande['id']]);
 }
 
@@ -64,10 +64,8 @@ function reserver(PDO $db, int $id, string $participant, bool $attendre, array $
     $places = placesRestantes($db, $id, (int) $event['capacite']);
     [$prenom, $nom, $telephone] = coordonneesReservation($form);
     $plan = placesDisponiblesSurPlan($db, $id);
-    $email=trim((string)($form['email']??''));
-    if ($email!=='' && (strlen($email)>254 || !filter_var($email,FILTER_VALIDATE_EMAIL))) {
-        throw new DomainException('Vérifiez votre adresse e-mail.');
-    }
+    // La confirmation part toujours à l’adresse du compte.
+    $email = compteSite($participant)['email'] ?? null;
     $selection = $form['places_plan'] ?? [];
     $quantite = filter_var($form['quantite'] ?? '', FILTER_VALIDATE_INT);
     if ($plan !== null && ($form['quantite_depuis_plan'] ?? '') === '1' && is_array($selection)) {
@@ -96,10 +94,11 @@ function reserver(PDO $db, int $id, string $participant, bool $attendre, array $
     $reservationId = (int) requete($db, 'SELECT id FROM reservations WHERE evenement_id=? AND participant=?', [$id,$participant])->fetchColumn();
     requete($db, 'UPDATE reservations SET offre_jusqua=NULL, places_separees=?, billet=?, arrive_le=NULL, archive_masquee=0 WHERE id=?',
         [(int) $separees, $nouveauStatut === 'confirmee' ? bin2hex(random_bytes(16)) : null, $reservationId]);
+    oublierBilletsPlaces($db, $reservationId);
     requete($db,"UPDATE reservations SET email=?, confirmation_due=IF(statut='confirmee',NOW(),NULL),
-        confirmation_envoyee=NULL,rappel_envoye=NULL WHERE id=?",[$email?:null,$reservationId]);
+        confirmation_envoyee=NULL,rappel_envoye=NULL WHERE id=?",[$email,$reservationId]);
     if ($nouveauStatut === 'confirmee') {
-        attribuerGroupe($db, $reservationId, $choix, $participant);
+        attribuerGroupe($db, $reservationId, $choix, "$prenom $nom");
     } else {
         promouvoirListeAttente($db, $id);
     }
@@ -159,11 +158,21 @@ function participantsEvenement(PDO $db, int $id): array
 {
     return requete(
         $db,
-        'SELECT id, participant, statut, prenom, nom, telephone, quantite, arrive_le FROM reservations WHERE evenement_id = ? ORDER BY participant',
+        'SELECT id, participant, statut, prenom, nom, telephone, quantite, arrive_le FROM reservations WHERE evenement_id = ? ORDER BY nom, prenom, id',
         [$id]
     )->fetchAll();
 }
 
+// Les places de parking de chaque réservation, déjà mises en mots.
+function placesParticipants(PDO $db, int $id): array
+{
+    $places = [];
+    foreach (requete($db, 'SELECT p.reservation_id,p.niveau,p.numero FROM places_evenement p
+        JOIN reservations r ON r.id=p.reservation_id WHERE r.evenement_id=? ORDER BY p.niveau,p.numero', [$id]) as $place) {
+        $places[$place['reservation_id']][] = nomNiveau((int) $place['niveau']) . ' · ' . nomPlace((int) $place['numero']);
+    }
+    return $places;
+}
 
 function coordonneesReservation(array $form): array
 {
@@ -183,28 +192,22 @@ function coordonneesReservation(array $form): array
     return [$prenom,$nom,$telephone];
 }
 
-// Coordonnées de la dernière réservation de ce compte, proposées pour ne pas tout réécrire.
-function dernierContact(PDO $db, string $participant): ?array
+function modifierCoordonneesReservation(PDO $db, int $id, string $participant, array $form): void
 {
-    return requete($db, "SELECT prenom,nom,telephone,email FROM reservations WHERE participant=? AND prenom<>'' AND nom<>'' AND telephone<>'' ORDER BY id DESC LIMIT 1", [$participant])->fetch() ?: null;
-}
-
-function modifierCoordonneesReservation(PDO $db, int $id, string $profil, array $form): void
-{
-    $reservation = reservationsParticipant($db, $profil, $id)[0] ?? null;
+    $reservation = reservationsParticipant($db, $participant, $id)[0] ?? null;
     if (!$reservation || !evenementReservable($reservation) || $reservation['arrive_le']
         || !in_array($reservation['reservation'], ['confirmee', 'en_attente'], true)) {
         throw new DomainException('Les coordonnées de cette réservation ne peuvent plus être modifiées.');
     }
     [$prenom,$nom,$telephone] = coordonneesReservation($form);
     requete($db, 'UPDATE reservations SET prenom=?,nom=?,telephone=? WHERE id=? AND participant=?',
-        [$prenom,$nom,$telephone,$reservation['reservation_id'],$profil]);
+        [$prenom,$nom,$telephone,$reservation['reservation_id'],$participant]);
 }
 
-function reservationsParticipant(PDO $db, string $profil, ?int $evenementId = null): array
+function reservationsParticipant(PDO $db, string $participant, ?int $evenementId = null): array
 {
     $filtre = $evenementId === null ? '' : ' AND e.id=?';
-    $params = $evenementId === null ? [$profil] : [$profil, $evenementId];
+    $params = $evenementId === null ? [$participant] : [$participant, $evenementId];
     return requete($db, 'SELECT e.*, r.statut AS reservation, r.quantite, r.id AS reservation_id, r.offre_jusqua, r.billet, r.arrive_le, r.archive_masquee, r.prenom, r.nom AS nom_participant, r.telephone, q.id AS quota_id, q.fin AS fin_parking, q.acces_consigne, q.acces_photo,
         p.id AS parking_id, p.nom AS parking_nom, p.ville AS parking_ville, p.niveaux AS parking_niveaux
         FROM reservations r JOIN evenements e ON e.id=r.evenement_id
@@ -263,16 +266,17 @@ function planDeplacement(PDO $db, array $reservation): array
         [$reservation['reservation_id'], $reservation['quota_id'], $reservation['reservation_id']])->fetchAll();
 }
 
-function changerPlaces(PDO $db, int $id, string $profil, mixed $selection): void
+function changerPlaces(PDO $db, int $id, string $participant, mixed $selection): void
 {
-    $reservation = reservationsParticipant($db, $profil, $id)[0] ?? null;
+    $reservation = reservationsParticipant($db, $participant, $id)[0] ?? null;
     if (!$reservation || !reservationModifiable($reservation)) {
         throw new DomainException('Cette réservation ne peut plus être modifiée.');
     }
     $reservationId = (int) $reservation['reservation_id'];
     $plan = planDeplacement($db, $reservation);
     $choix = validerChoixPlaces($plan, $selection, (int) $reservation['quantite']);
-    attribuerGroupe($db, $reservationId, array_filter($choix, static fn ($place) => !$place['actuelle']), $profil);
+    attribuerGroupe($db, $reservationId, array_filter($choix, static fn ($place) => !$place['actuelle']),
+        trim($reservation['prenom'] . ' ' . $reservation['nom_participant']) ?: nomCompte($participant));
     foreach ($plan as $place) {
         if (!$place['actuelle'] || in_array($place, $choix, true)) continue;
         requete($db, 'UPDATE places_evenement SET reservation_id=NULL, invite=NULL
@@ -340,12 +344,12 @@ function choisirPlacesAdjacentes(array $plan, int $quantite, bool $separees): ar
     return $separees && count($plan) >= $quantite ? array_slice($plan, 0, $quantite) : [];
 }
 
-function attribuerGroupe(PDO $db, int $reservationId, array $places, string $participant): void
+function attribuerGroupe(PDO $db, int $reservationId, array $places, string $nom): void
 {
     foreach ($places as $place) {
         $modification = requete($db, 'UPDATE places_evenement SET reservation_id=?, invite=?
             WHERE quota_id=? AND niveau=? AND numero=? AND invite IS NULL AND reservation_id IS NULL',
-            [$reservationId,$participant,$place['quota_id'],$place['niveau'],$place['numero']]);
+            [$reservationId,mb_substr($nom, 0, 100),$place['quota_id'],$place['niveau'],$place['numero']]);
         if (!$modification->rowCount()) {
             throw new DomainException('Place désormais indisponible : ' . nomNiveau((int) $place['niveau'])
                 . ' · ' . nomPlace((int) $place['numero']) . '. Choisissez une autre place sur le plan.');
@@ -366,13 +370,15 @@ function confirmerOffre(PDO $db, int $id, string $participant): void
           AND r.offre_jusqua>NOW() AND e.statut='publie' AND e.date_debut>NOW()",
         [bin2hex(random_bytes(16)),$id,$participant]);
     if (!$modification->rowCount()) throw new DomainException('Cette offre n’est plus disponible.');
+    oublierBilletsPlaces($db, (int) requete($db, 'SELECT id FROM reservations WHERE evenement_id=? AND participant=?', [$id, $participant])->fetchColumn());
     promouvoirListeAttente($db, $id);
 }
 
 function identifierBilletControle(PDO $db, int $id, string $saisie): array
 {
     if (preg_match('/^[0-9a-f]{32}$/D', $saisie)) {
-        $evenements = requete($db, 'SELECT DISTINCT evenement_id FROM reservations WHERE billet=? LIMIT 2', [$saisie])
+        $evenements = requete($db, 'SELECT evenement_id FROM reservations WHERE billet=?
+            UNION SELECT r.evenement_id FROM billets_places b JOIN reservations r ON r.id=b.reservation_id WHERE b.code=? LIMIT 2', [$saisie, $saisie])
             ->fetchAll(PDO::FETCH_COLUMN);
         return [count($evenements) === 1 ? (int) $evenements[0] : $id, $saisie];
     }
@@ -386,15 +392,28 @@ function identifierBilletControle(PDO $db, int $id, string $saisie): array
     return $evenement && is_string($code) ? [$evenement, $code] : [$id, ''];
 }
 
+// Une réservation confirmée dont le billet n’a jamais été ouvert reçoit son code ici.
+// Avec $billetId, c’est le code d’une seule de ses places.
+function billetReservation(PDO $db, int $id, int $reservationId, int $billetId = 0): string
+{
+    if ($billetId) return (string) requete($db, 'SELECT code FROM billets_places WHERE id=? AND reservation_id=?', [$billetId, $reservationId])->fetchColumn();
+    requete($db, "UPDATE reservations SET billet=? WHERE id=? AND evenement_id=? AND statut='confirmee' AND billet IS NULL",
+        [bin2hex(random_bytes(16)), $reservationId, $id]);
+    return (string) requete($db, 'SELECT billet FROM reservations WHERE id=? AND evenement_id=?', [$reservationId, $id])->fetchColumn();
+}
+
 function controleBillet(PDO $db, int $id, string $billet): array
 {
     if (!preg_match('/^[0-9a-f]{32}$/D', $billet)) return ['etat' => 'invalide'];
-    $ligne = requete($db, 'SELECT r.id AS reservation_id, r.statut AS reservation, r.arrive_le,
-        e.*, q.parking_id, p.nom AS nom, p.ville, p.niveaux
+    $chercher = static fn(string $filtre, string|int $valeur): array|false => requete($db, 'SELECT r.id AS reservation_id, r.statut AS reservation, r.arrive_le, r.quantite,
+        r.participant, r.prenom, r.nom AS nom_participant, e.*, q.parking_id, p.nom AS nom, p.ville, p.niveaux
         FROM reservations r JOIN evenements e ON e.id=r.evenement_id
         LEFT JOIN quotas_parking q ON q.evenement_id=e.id
         LEFT JOIN parkings_demo p ON p.id=q.parking_id
-        WHERE r.evenement_id=? AND r.billet=?', [$id, $billet])->fetch();
+        WHERE r.evenement_id=? AND ' . $filtre . '=?', [$id, $valeur])->fetch();
+    $ligne = $chercher('r.billet', $billet);
+    $billetPlace = $ligne ? false : requete($db, 'SELECT id, reservation_id FROM billets_places WHERE code=?', [$billet])->fetch();
+    if ($billetPlace) $ligne = $chercher('r.id', (int) $billetPlace['reservation_id']);
     if (!$ligne) return ['etat' => 'invalide'];
     if ($ligne['reservation'] === 'annulee' || $ligne['statut'] === 'annule') return ['etat' => 'annule'];
     if ($ligne['reservation'] !== 'confirmee' || $ligne['statut'] !== 'publie') return ['etat' => 'invalide'];
@@ -402,6 +421,24 @@ function controleBillet(PDO $db, int $id, string $billet): array
         [$ligne['reservation_id']])->fetchAll();
     $ligne['places'] = array_map(static fn(array $place): string =>
         nomNiveau((int) $place['niveau']) . ' · ' . nomPlace((int) $place['numero']), $places);
+    $ligne['nom_complet'] = trim($ligne['prenom'] . ' ' . $ligne['nom_participant']) ?: nomCompte($ligne['participant']);
+    if ($billets = billetsPlaces($db, (int) $ligne['reservation_id'])) {
+        $restants = array_filter($billets, static fn(array $b): bool => !$b['arrive_le']);
+        $ligne['total'] = count($billets);
+        $ligne['arrivees'] = $ligne['total'] - count($restants);
+        if ($billetPlace) {
+            $trouves = array_values(array_filter($billets, static fn(array $b): bool => $b['id'] === $billetPlace['id']));
+            if (!$trouves) return ['etat' => 'invalide'];
+            [$place] = $trouves;
+            $ligne = ['billet_id' => (int) $place['id'], 'position' => $place['position'], 'quantite' => 1,
+                'places' => array_filter([$place['place']]), 'arrive_le' => $place['arrive_le']] + $ligne;
+        } else {
+            // Le code de toute la réservation vaut pour les places qui ne sont pas encore arrivées.
+            $ligne['places'] = array_values(array_filter(array_column($restants ?: $billets, 'place')));
+            $ligne['quantite'] = count($restants) ?: $ligne['total'];
+            $ligne['arrive_le'] = $restants ? null : max(array_column($billets, 'arrive_le'));
+        }
+    }
     $ligne['etat'] = $ligne['arrive_le'] ? 'utilise' : 'valide';
     return $ligne;
 }
@@ -409,9 +446,8 @@ function controleBillet(PDO $db, int $id, string $billet): array
 function pointerBillet(PDO $db, int $id, string $billet): void
 {
     if (!preg_match('/^[0-9a-f]{32}$/D', $billet)) throw new DomainException('Code de billet invalide.');
-    $reservation = requete($db, "SELECT r.id,r.arrive_le FROM reservations r JOIN evenements e ON e.id=r.evenement_id
-        WHERE r.evenement_id=? AND r.billet=? AND r.statut='confirmee' AND e.statut='publie'", [$id,$billet])->fetch();
-    if (!$reservation) throw new DomainException('Ce billet est invalide pour cet événement.');
-    if ($reservation['arrive_le']) throw new DomainException('Billet déjà utilisé.');
-    requete($db, 'UPDATE reservations SET arrive_le=NOW() WHERE id=?', [$reservation['id']]);
+    $controle = controleBillet($db, $id, $billet);
+    if ($controle['etat'] === 'utilise') throw new DomainException('Billet déjà utilisé.');
+    if ($controle['etat'] !== 'valide') throw new DomainException('Ce billet est invalide pour cet événement.');
+    enregistrerArrivee($db, $controle, true);
 }

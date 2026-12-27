@@ -8,6 +8,7 @@
     const submit = box.querySelector('[type=submit]');
     const webPhoto = document.querySelector('#ps-photo-web');
     const creating = box.dataset.mode === 'creation';
+    const managing = box.dataset.mode === 'gestion';
     const fields = creating ? document.querySelector('form.evenement-form').elements : null;
     const contextKeys = ['titre','categorie','lieu','date','heure','date_fin','heure_fin','description','organisateur_public','public_evenement'];
     let draft, title, request;
@@ -27,7 +28,7 @@
     };
     async function apply(d) {
         if (!creating) {
-            const params = new URLSearchParams({page:'evenements'});
+            const params = new URLSearchParams({page:managing ? 'gestion' : 'evenements'});
             for (const k of ['categorie','lieu','q','periode','places','parking','entree']) if (d[k]) params.set(k,d[k]);
             if (d.evenements) params.set('selection',d.evenements.map(e => e.id).join(','));
             if (d.date) params.set('jour',d.date);
@@ -86,7 +87,7 @@
             const d = await response.json();
             if (d.error) {output.textContent=d.error;return;}
             if (d.evenements && !d.evenements.length) {
-                output.textContent = 'Aucun événement à venir ne correspond à cette recherche. Essayez avec d’autres mots.';
+                output.textContent = (managing ? 'Aucun événement' : 'Aucun événement à venir') + ' ne correspond à cette recherche. Essayez avec d’autres mots.';
                 return;
             }
             // Avec un lieu, une date ou un parking, la liste affichée ensuite sera plus courte : seul le sujet est annoncé.
@@ -102,16 +103,11 @@
                         const photo = document.createElement('img');
                         photo.src = d.photo_web.url;
                         photo.alt = 'Photo proposée · ' + d.photo_web.sujet;
-                        const credit = document.createElement('a');
-                        credit.href = d.photo_web.source;
-                        credit.target = '_blank';
-                        credit.rel = 'noopener noreferrer';
-                        credit.textContent = [d.photo_web.auteur || 'Wikimedia Commons', d.photo_web.licence].join(' · ');
                         photo.addEventListener('error', () => {
                             d.photo_web = null;
                             webPhoto.textContent = 'La photo trouvée ne peut pas être affichée. Vous pouvez continuer et en ajouter une.';
                         }, {once:true});
-                        webPhoto.replaceChildren(photo, credit);
+                        webPhoto.replaceChildren(photo);
                     } else {
                         output.textContent += '\n\nAucune photo réutilisable trouvée pour ce sujet. Vous pouvez ajouter la vôtre.';
                     }

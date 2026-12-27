@@ -155,7 +155,7 @@ if (suggestion) {
             detail: suite[0].closest('[data-plan-niveau]').dataset.planNiveau
         }));
         suggestion.setAttribute('aria-pressed', 'true');
-        message.textContent = 'Suggestion sélectionnée. Vous pouvez encore la modifier avant de confirmer.';
+        message.textContent = '';
         afficherSelection();
     }
 

@@ -23,7 +23,7 @@ function evenementDepuisLigne(array $ligne): EvenementModel
 {
     return new EvenementModel(
         (int) $ligne['id'], $ligne['titre'], $ligne['lieu'], $ligne['date_debut'],
-        (int) $ligne['capacite'], $ligne['statut'], $ligne['propose_par'],
+        (int) $ligne['capacite'], $ligne['statut'], $ligne['propose_par'] === null ? null : (string) $ligne['propose_par'],
         $ligne['image_url'], (int) $ligne['confirmees'], $ligne['categorie'] ?? '',
         isset($ligne['latitude_lieu'], $ligne['longitude_lieu']) ? [(float) $ligne['latitude_lieu'], (float) $ligne['longitude_lieu']] : null,
         json_decode($ligne['options_publiques'] ?? '{}', true)['credit_photo'] ?? null,
@@ -128,7 +128,7 @@ function enregistrer(PDO $db, int $id, array $form, array $fichier = [], ?string
     if ($id && !$existant) {
         throw new DomainException('Cet événement n’existe plus.');
     }
-    if ($id && $proposePar !== null && ($existant['propose_par'] !== $proposePar || !in_array($existant['statut'], ['brouillon', 'a_valider'], true))) {
+    if ($id && $proposePar !== null && (!memeCompte($existant['propose_par'], $proposePar) || !in_array($existant['statut'], ['brouillon', 'a_valider'], true))) {
         throw new DomainException('Cette proposition ne peut plus être modifiée.');
     }
     $categorie = (string) ($form['categorie'] ?? $existant['categorie'] ?? '');
@@ -254,21 +254,21 @@ function refuserEvenement(PDO $db, int $id, string $motif): void
 
 // L’organisateur change d’avis avant la réponse de l’administrateur. Ses places de parking sont libérées
 // et la proposition quitte sa liste : un événement annulé sans places n’y est plus affiché.
-function retirerProposition(PDO $db, int $id, string $profil): void
+function retirerProposition(PDO $db, int $id, string $compte): void
 {
-    $retrait = requete($db, "UPDATE evenements SET statut='annule' WHERE id=? AND propose_par=? AND statut='a_valider'", [$id, $profil]);
+    $retrait = requete($db, "UPDATE evenements SET statut='annule' WHERE id=? AND propose_par=? AND statut='a_valider'", [$id, $compte]);
     if (!$retrait->rowCount()) throw new DomainException('Cette proposition n’est plus en attente. Vérifiez son état ci-dessous.');
     requete($db, 'DELETE FROM quotas_parking WHERE evenement_id=?', [$id]);
 }
 
 // Parking, nombre de places gardées et prix de chaque proposition d’un organisateur.
-function suiviPropositions(PDO $db, string $profil): array
+function suiviPropositions(PDO $db, string $compte): array
 {
     $suivi = [];
     foreach (requete($db, 'SELECT e.id, e.lieu, p.id AS parking_id, p.nom, p.ville, q.total_millimes AS total,
             (SELECT COUNT(*) FROM places_evenement s WHERE s.quota_id=q.id) AS places
         FROM evenements e LEFT JOIN quotas_parking q ON q.evenement_id=e.id
-        JOIN parkings_demo p ON p.id=COALESCE(q.parking_id, e.parking_propose_id) WHERE e.propose_par=?', [$profil]) as $ligne) {
+        JOIN parkings_demo p ON p.id=COALESCE(q.parking_id, e.parking_propose_id) WHERE e.propose_par=?', [$compte]) as $ligne) {
         $nom = nomAfficheParking((int) $ligne['parking_id'], ['nom' => $ligne['nom'], 'ville' => $ligne['ville'] ?: $ligne['lieu']]);
         $prefixe = $ligne['lieu'] . ' · ';
         $ligne['nom'] = str_starts_with($nom, $prefixe) ? substr($nom, strlen($prefixe)) : $nom;

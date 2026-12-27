@@ -40,9 +40,57 @@ function peutGererEvenements(): bool
     return !empty($_SESSION['user_id']) && in_array('evenements.manage', $permissions[$_SESSION['role'] ?? ''] ?? [], true);
 }
 
-// Amina et Youssef sont les participants de démonstration. Admin demande un compte administrateur du site.
-function profilEvenements(): string
+// Numéro du compte connecté, en texte. « 0 » : visiteur.
+function compteEvenements(): string
 {
-    $profil = $_SESSION['profil'] ?? 'Amina';
-    return $profil === 'Youssef' || ($profil === 'Admin' && peutGererEvenements()) ? $profil : 'Amina';
+    return (string) (int) ($_SESSION['user_id'] ?? 0);
+}
+
+// La ligne (réservation, proposition) appartient-elle à ce compte ?
+function memeCompte(mixed $proprietaire, string $compte): bool
+{
+    return $compte !== '0' && (string) $proprietaire === $compte;
+}
+
+// Nom, e-mail et téléphone viennent toujours de la table users du site. Null si le compte est supprimé.
+function compteSite(mixed $id): ?array
+{
+    static $comptes = [];
+    $id = (int) $id;
+    if (!$id) return null;
+    if (!array_key_exists($id, $comptes)) {
+        require_once dirname(__DIR__, 2) . '/config/database.php';
+        $recherche = Database::getConnexion()->prepare('SELECT prenom, nom, email, telephone FROM users WHERE id = ?');
+        $recherche->execute([$id]);
+        $comptes[$id] = $recherche->fetch() ?: null;
+    }
+    return $comptes[$id];
+}
+
+function nomCompte(mixed $id): string
+{
+    $compte = compteSite($id);
+    return $compte ? trim($compte['prenom'] . ' ' . $compte['nom']) : 'Compte supprimé';
+}
+
+// Prépare la connexion et renvoie son adresse. $retour : page du module rouverte juste après.
+function demanderConnexion(string $retour, string $raison): string
+{
+    $_SESSION['intended'] = 'evenements';
+    $_SESSION['evenements_retour'] = $retour;
+    flash('info', $raison);
+    return url('login');
+}
+
+function exigerCompte(string $retour, string $raison = 'Connectez-vous pour accéder à cette page.'): void
+{
+    if (compteEvenements() !== '0') return;
+    header('Location: ' . demanderConnexion($retour, $raison), true, 303);
+    exit;
+}
+
+// Page affichée, avec ses paramètres : elle est rouverte après la connexion.
+function pageDemandee(string $fichier): string
+{
+    return $fichier . '?' . http_build_query(array_filter($_GET, 'is_string'));
 }

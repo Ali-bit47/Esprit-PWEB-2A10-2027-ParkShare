@@ -67,11 +67,11 @@ Entités `Forum` (thème) et `Publication` liées par `publications.forum_id` : 
 
 Le module est dans le dossier `evenements/`. Il utilise les menus, le pied de page, les couleurs et la session du site.
 
-- **Installation** : importer `database/evenements_module.sql` **après** `database/parkshare.sql`. Le script crée la base `parkshare_demo_evenements` et 15 événements à venir. L’utilisateur MySQL est celui de `config/config.php`.
+- **Installation** : importer `database/evenements_module.sql` **après** `database/parkshare.sql`. Le script crée la base `parkshare_evenements` et 15 événements à venir. L’utilisateur MySQL est celui de `config/config.php`.
 - **Front Office** : `index.php?action=evenements`. Recherche sur la carte, réservation des places sur le plan, billet QR, liste d’attente, proposition d’un événement.
 - **Back Office** : `index.php?action=admin_evenements`, avec la permission `evenements.manage`. Validation des propositions, participants, contrôle des billets, e-mails.
-- **Participants de démonstration** : Amina et Youssef, à choisir dans « Profil de démo ». Les réservations ne sont pas encore reliées aux comptes du site.
-- **Sur toutes les pages** : l’assistant « Besoin d’aide ? » (sauf dans le forum, qui a le sien) et le filtre qui remplace les gros mots par des étoiles.
+- **Comptes** : ceux du site. Explorer et les fiches sont ouverts à tous. Il faut être connecté pour réserver ou proposer un événement. Les e-mails partent à l’adresse du compte.
+- **Sur toutes les pages** : l’assistant (sauf dans le forum, qui a le sien) et le filtre qui remplace les gros mots par des étoiles.
 - **Réglages facultatifs** (envoi des e-mails, fonctions IA) : voir [evenements/README.md](evenements/README.md).
 
 ---

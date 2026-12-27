@@ -7,6 +7,5 @@
 <script src="<?= asset($script) ?>"></script>
 <?php endforeach; ?>
 <?php $moderationModule = 'evenements/public/'; require dirname(__DIR__, 3) . '/evenements/views/moderation.php'; ?>
-<?php $chatbotModule = 'evenements/public/'; require dirname(__DIR__, 3) . '/evenements/views/chatbot.php'; ?>
 </body>
 </html>

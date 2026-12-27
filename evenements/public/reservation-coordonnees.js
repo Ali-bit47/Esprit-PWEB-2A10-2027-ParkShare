@@ -1,8 +1,6 @@
 // Coordonnées : chaque champ est vérifié ici et son message s’affiche dessous. Le serveur refait les mêmes contrôles.
 (() => {
     const NOM = /^[\p{L}\p{M}]+(?:[ '’.\-]+[\p{L}\p{M}]+)*\.?$/u;
-    const EMAIL = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;
-    const DOMAINES = ['gmail.com', 'yahoo.fr', 'yahoo.com', 'hotmail.com', 'hotmail.fr', 'outlook.com', 'outlook.fr', 'live.fr', 'live.com', 'icloud.com', 'topnet.tn', 'planet.tn', 'mail.com', 'ymail.com', 'gmx.com', 'aol.com'];
     const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)');
     const pluriel = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 
@@ -27,34 +25,12 @@
             if (n < 8) return 'Il manque ' + pluriel(8 - n, 'chiffre') + ' : il en faut exactement 8.';
             return n > 8 ? 'Il y a ' + pluriel(n - 8, 'chiffre') + ' de trop : il en faut exactement 8.' : '';
         },
-        email(champ) {
-            const valeur = champ.value.trim();
-            if (!valeur) return '';
-            if (!valeur.includes('@')) return 'Il manque le « @ ». Exemple : vous@exemple.com.';
-            return EMAIL.test(valeur) && valeur.length <= 254 ? '' : 'Cette adresse est incomplète. Exemple : vous@exemple.com.';
-        },
         quantite(champ) {
             const limite = Number(champ.form.dataset.placesMax);
             const n = Number(champ.value);
             return /^\d+$/.test(champ.value) && n >= 1 && n <= limite ? '' : limite === 1 ? 'Une seule place est possible.' : 'Choisissez un nombre de places entre 1 et ' + limite + '.';
         }
     };
-
-    function distance(a, b) {
-        let ligne = Array.from({length:b.length + 1}, (_, i) => i);
-        for (let i = 1; i <= a.length; i++) {
-            const suivante = [i];
-            for (let j = 1; j <= b.length; j++) suivante[j] = Math.min(ligne[j] + 1, suivante[j - 1] + 1, ligne[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-            ligne = suivante;
-        }
-        return ligne[b.length];
-    }
-    function domaineProche(email) {
-        const [nom, domaine] = email.trim().toLowerCase().split('@');
-        if (!nom || !domaine || DOMAINES.includes(domaine)) return '';
-        const proche = DOMAINES.slice(0, 10).map(d => [distance(domaine, d), d]).sort((a, b) => a[0] - b[0])[0];
-        return proche[0] <= 2 ? email.trim().split('@')[0] + '@' + proche[1] : '';
-    }
 
     // Branche les messages d’un formulaire. Renvoie une fonction qui vérifie tout et place le curseur sur la première erreur.
     function brancherChamps(formulaire) {
@@ -83,14 +59,6 @@
             return correct;
         };
 
-        function proposerDomaine(champ) {
-            const bouton = bloc(champ).querySelector('[data-correction]');
-            if (!bouton) return;
-            const correction = regles.email(champ) ? '' : domaineProche(champ.value);
-            bouton.hidden = !correction;
-            bouton.dataset.correction = correction;
-            bouton.textContent = correction ? 'Vouliez-vous dire ' + correction + ' ?' : '';
-        }
         function formaterTelephone(champ) {
             const avant = champ.value.slice(0, champ.selectionStart ?? champ.value.length).replace(/\D/g, '').length;
             const total = champ.value.replace(/\D/g, '').length;
@@ -112,7 +80,6 @@
             champ.addEventListener('input', () => {
                 const zone = bloc(champ);
                 const complet = champ.name === 'telephone' && formaterTelephone(champ) >= 8;
-                if (champ.name === 'email') proposerDomaine(champ);
                 if (complet || zone.classList.contains('invalide')) verifier(champ);
                 else zone.classList.remove('valide');
             });
@@ -132,12 +99,6 @@
                 bloc(champ).classList.remove('valide');
             }
         }));
-        formulaire.querySelector('[data-correction]')?.addEventListener('click', evenement => {
-            formulaire.elements.email.value = evenement.currentTarget.dataset.correction;
-            formulaire.elements.email.dispatchEvent(new Event('input', {bubbles:true}));
-            formulaire.elements.email.focus();
-            verifier(formulaire.elements.email);
-        });
 
         return () => {
             const fautifs = champs.filter(champ => !verifier(champ));
@@ -172,7 +133,6 @@
     const retour = trouver('[data-etape-retour]');
     const confirmer = trouver('[data-etape-confirmer]');
     const attente = trouver('.reservation-attente');
-    const reprendre = trouver('[data-reprendre]');
     const texteConfirmer = confirmer.textContent;
     let etape = ordre[0];
     let listeAttente = !avecPlan;
@@ -188,7 +148,7 @@
         const places = avecPlan && !listeAttente ? [...formulaire.querySelectorAll('[name="places_plan[]"]:checked')].map(place => place.dataset.placeLibelle) : [];
         remplir('nom', [champs.prenom.value.trim(), champs.nom.value.trim()].filter(Boolean).join(' '), 'Votre nom');
         remplir('telephone', numero && '+216 ' + grouper(numero), '+216 ·· ··· ···');
-        remplir('email', champs.email.value.trim(), etape === 'verification' ? 'Non renseigné : pas de confirmation par e-mail' : 'Facultatif');
+        remplir('email', champs.email.value, 'Non renseigné');
         remplir('places', places.join(', ') || pluriel(Number(champs.quantite.value) || 1, 'place') + ' en attente');
         billet.classList.toggle('plusieurs-places', places.length > 2);
         billet.classList.toggle('en-attente', listeAttente);
@@ -245,7 +205,7 @@
         const haut = etapes.getBoundingClientRect().top;
         if (haut < 0 || haut > innerHeight * .6) etapes.scrollIntoView({block:'start', behavior:mouvementReduit.matches ? 'auto' : 'smooth'});
         if (nouvelle === 'plan') return entrer([plan], sens);
-        if (!revoir) entrer([...coordonnees.querySelectorAll('h2, .contact-intro, [data-reprendre], [data-champ]')], sens);
+        if (!revoir) entrer([...coordonnees.querySelectorAll('h2, [data-champ]')], sens);
         else entrer([trouver('[data-verification-titre]')], sens);
         if (mouvementReduit.matches || !billet.getClientRects().length) return;
         // Le billet glisse de sa place d’aperçu à sa place de vérification.
@@ -290,16 +250,6 @@
         else aller('coordonnees', {champ:champ === 'places' ? 'quantite' : champ});
     });
     formulaire.addEventListener('input', mettreAJourBillet);
-    reprendre?.addEventListener('click', () => {
-        for (const nom of ['prenom', 'nom', 'telephone', 'email']) {
-            const champ = formulaire.elements[nom];
-            champ.value = reprendre.dataset[nom] ?? '';
-            champ.dispatchEvent(new Event('input', {bubbles:true}));
-        }
-        reprendre.hidden = true;
-        toutVerifier();
-        if (!formulaire.querySelector('.invalide')) verifierBouton.focus();
-    });
     formulaire.addEventListener('submit', evenement => {
         if (envoye) return evenement.preventDefault();
         if (etape !== 'verification') {

@@ -1,26 +1,25 @@
 {
   "pages": {
-    "module": {"site": "module", "fichier": "index.php", "interne": true, "titre": "Événements"},
-    "accueil": {"site": "module", "fichier": "index.php", "params": {"page": ""}, "acces": "participant", "titre": "Accueil des événements"},
-    "evenements": {"site": "module", "fichier": "index.php", "params": {"page": "evenements"}, "acces": "participant", "titre": "Explorer les événements", "mots": "explorer|explore|liste des evenements|event list|carte|map"},
-    "proposer": {"site": "module", "fichier": "index.php", "params": {"page": "proposer"}, "acces": "participant", "titre": "Proposer un événement", "admin": "admin-creer"},
-    "reservations": {"site": "module", "fichier": "index.php", "params": {"page": "reservations"}, "acces": "participant", "titre": "Mes réservations", "mots": "mes reservations|my (?:reservations?|bookings?)|حجوزاتي"},
-    "mes-propositions": {"site": "module", "fichier": "index.php", "params": {"page": "mes-propositions"}, "acces": "participant", "titre": "Mes propositions"},
-    "detail": {"site": "module", "fichier": "index.php", "params": {"page": "detail"}, "id": true, "acces": "participant", "titre": "Fiche d’un événement"},
-    "changer-places": {"site": "module", "fichier": "index.php", "params": {"page": "changer-places"}, "id": true, "interne": true, "acces": "participant", "titre": "Changer de place"},
+    "accueil": {"site": "module", "fichier": "index.php", "params": {"page": ""}, "titre": "Accueil des événements"},
+    "evenements": {"site": "module", "fichier": "index.php", "params": {"page": "evenements"}, "titre": "Explorer les événements", "mots": "explorer|explore|liste des evenements|event list|carte|map"},
+    "proposer": {"site": "module", "fichier": "index.php", "params": {"page": "proposer"}, "acces": "connecte", "titre": "Proposer un événement", "admin": "admin-creer"},
+    "reservations": {"site": "module", "fichier": "index.php", "params": {"page": "reservations"}, "acces": "connecte", "titre": "Mes réservations", "mots": "mes reservations|my (?:reservations?|bookings?)|حجوزاتي"},
+    "mes-propositions": {"site": "module", "fichier": "index.php", "params": {"page": "mes-propositions"}, "acces": "connecte", "titre": "Mes propositions"},
+    "detail": {"site": "module", "fichier": "index.php", "params": {"page": "detail"}, "id": true, "titre": "Fiche d’un événement"},
+    "changer-places": {"site": "module", "fichier": "index.php", "params": {"page": "changer-places"}, "id": true, "interne": true, "acces": "connecte", "titre": "Changer de place"},
     "parking": {"site": "module", "fichier": "parking.php", "id": true, "interne": true, "titre": "Plan du parking"},
-    "admin-evenements": {"site": "module", "fichier": "index.php", "params": {"page": ""}, "acces": "admin", "titre": "Gestion des événements", "mots": "gestion des evenements|manage events"},
-    "admin-creer": {"site": "module", "fichier": "index.php", "params": {"page": "form", "id": ""}, "acces": "admin", "titre": "Créer un événement (Admin)"},
-    "admin-modifier": {"site": "module", "fichier": "index.php", "params": {"page": "form"}, "id": true, "interne": true, "acces": "admin", "titre": "Modifier un événement"},
-    "admin-participants": {"site": "module", "fichier": "index.php", "params": {"page": "participants"}, "id": true, "interne": true, "acces": "admin", "titre": "Participants"},
+    "admin-evenements": {"site": "module", "fichier": "index.php", "params": {"page": "gestion"}, "acces": "gestion", "titre": "Gestion des événements", "mots": "gestion des evenements|manage events"},
+    "admin-creer": {"site": "module", "fichier": "index.php", "params": {"page": "form", "id": ""}, "acces": "gestion", "titre": "Créer un événement (Admin)"},
+    "admin-modifier": {"site": "module", "fichier": "index.php", "params": {"page": "form"}, "id": true, "interne": true, "acces": "gestion", "titre": "Modifier un événement"},
+    "admin-participants": {"site": "module", "fichier": "index.php", "params": {"page": "participants"}, "id": true, "interne": true, "acces": "gestion", "titre": "Participants"},
     "site-accueil": {"site": "compte", "params": {"action": "home"}, "titre": "Accueil du site"},
-    "connexion": {"site": "compte", "params": {"action": "login"}, "acces": "visiteur", "titre": "Connexion"},
-    "inscription": {"site": "compte", "params": {"action": "register"}, "acces": "visiteur", "titre": "Créer un compte"},
+    "connexion": {"site": "compte", "params": {"action": "login"}, "acces": "visiteur", "mots": "me connecter|se connecter|connexion|log ?in|sign ?in", "titre": "Connexion"},
+    "inscription": {"site": "compte", "params": {"action": "register"}, "acces": "visiteur", "mots": "creer un compte|inscri|sign ?up|register|create an account|حساب", "titre": "Créer un compte"},
     "profil": {"site": "compte", "params": {"action": "profile"}, "acces": "connecte", "titre": "Mon espace", "mots": "mon profil|mon espace|my profile|my account"},
-    "profil-modifier": {"site": "compte", "params": {"action": "profile_edit"}, "acces": "connecte", "titre": "Modifier mes informations"},
-    "mot-de-passe": {"site": "compte", "params": {"action": "password"}, "acces": "connecte", "titre": "Changer mon mot de passe"},
+    "profil-modifier": {"site": "compte", "params": {"action": "profile_edit"}, "acces": "connecte", "mots": "modifier mon (?:profil|compte)|edit my (?:profile|account)|supprimer mon compte|delete my account", "titre": "Modifier mes informations"},
+    "mot-de-passe": {"site": "compte", "params": {"action": "password"}, "acces": "connecte", "mots": "mot de passe|password", "titre": "Changer mon mot de passe"},
     "tableau-de-bord": {"site": "compte", "params": {"action": "admin"}, "acces": "backoffice", "titre": "Tableau de bord", "mots": "tableau de bord|dashboard|back ?office"},
-    "utilisateurs": {"site": "compte", "params": {"action": "users"}, "acces": "gestion", "titre": "Gestion des utilisateurs"},
+    "utilisateurs": {"site": "compte", "params": {"action": "users"}, "acces": "gestion", "mots": "utilisateurs?|\\busers?\\b|bloquer|block", "titre": "Gestion des utilisateurs"},
     "utilisateur-ajouter": {"site": "compte", "params": {"action": "user_create"}, "acces": "gestion", "titre": "Ajouter un utilisateur"}
   },
   "visites": {
@@ -34,9 +33,8 @@
         {"page": "evenements", "cible": ".explorer-recherche", "fr": "Cherchez un événement par nom ou par lieu. « ✦ Recherche IA » comprend même une phrase entière.", "en": "Search for an event by name or place. “✦ Recherche IA” even understands a full sentence."},
         {"page": "evenements", "cible": ".explorer-carrousel", "fr": "Chaque carte est un événement. « Voir les détails » agrandit la carte, « Réserver ma place » ouvre le plan du parking.", "en": "Each card is an event. “Voir les détails” expands the card, “Réserver ma place” opens the parking plan."},
         {"page": "evenements", "cible": ["#zone-carte", ".explorer-cartographie"], "fr": "La carte montre où se passent les événements.", "en": "The map shows where the events take place."},
-        {"page": "evenements", "cible": ".explorer-proposer", "fr": "Vous organisez quelque chose ? C’est ici que vous proposez votre événement.", "en": "Organising something? This is where you suggest your event."},
-        {"page": "reservations", "cible": "main h1", "fr": "Vos billets et vos places sont rangés ici, avec le QR code à montrer à l’entrée.", "en": "Your tickets and parking spots are kept here, with the QR code to show at the entrance."},
-        {"page": "module", "cible": "form.profil", "fr": "Ce menu change de profil : Amina et Youssef participent, Admin gère les événements. Demandez-moi un tutoriel quand vous voulez !", "en": "This menu switches profile: Amina and Youssef take part, Admin manages events. Ask me for a tutorial any time!"}
+        {"page": "evenements", "cible": ".module-barre a[href*='page=mes-propositions']", "fr": "Vous organisez quelque chose ? Ouvrez « Mes propositions » pour proposer votre événement et suivre sa validation.", "en": "Organising something? Open “Mes propositions” to suggest your event and follow its approval."},
+        {"page": "evenements", "cible": ".module-barre a[href*='page=reservations']", "fr": "Une fois connecté, vous retrouvez ici vos billets et vos places, avec le QR code à montrer à l’entrée. Demandez-moi un tutoriel quand vous voulez !", "en": "Once signed in, you find your tickets and parking spots here, with the QR code to show at the entrance. Ask me for a tutorial any time!"}
       ]
     },
     "creer-evenement": {
@@ -81,7 +79,7 @@
         {"page": "evenements", "cible": ".champ-evenement", "saisie": true, "fr": "Tapez un mot ici : la liste se met à jour toute seule. « ✦ Recherche IA » accepte une phrase complète.", "en": "Type a word here: the list updates by itself. “✦ Recherche IA” accepts a full sentence."},
         {"page": "evenements", "cible": ".champ-lieu", "saisie": true, "fr": "Choisissez une ville pour ne voir que les événements autour.", "en": "Choose a town to see only the events around it."},
         {"page": "evenements", "cible": ".explorer-categories", "fr": "Filtrez par type : Mariage, Concert, Sport ou Autre.", "en": "Filter by type: Mariage (wedding), Concert, Sport or Autre (other)."},
-        {"page": "evenements", "cible": ".explorer-calendrier", "fr": "Cliquez sur un jour, ou sur « Ce week-end ». Les jours marqués ont un événement.", "en": "Click a day, or “Ce week-end” (this weekend). Marked days have an event."},
+        {"page": "evenements", "cible": ".explorer-calendrier", "fr": "Cliquez sur une date pour voir son événement, ou sur « Ce week-end ».", "en": "Click a date to see its event, or “Ce week-end” (this weekend)."},
         {"page": "evenements", "cible": "#zone-carte", "fr": "Sur la carte, cliquez sur un repère pour voir l’événement.", "en": "On the map, click a marker to see the event."},
         {"page": "evenements", "cible": [".event-details", ".explorer-carrousel"], "fr": "Cliquez sur « Voir les détails » pour tout savoir sur l’événement affiché.", "en": "Click “Voir les détails” to learn everything about the event shown."}
       ]
@@ -116,6 +114,7 @@
       ]
     },
     "reserver": {
+      "compte": true,
       "titre": {"fr": "Réserver une place", "en": "Book a parking spot"},
       "quand": "book, reserve a parking spot or join the waiting list; set evenement if a listed event is named",
       "mots": "reserv(?!ations)|book\\b|booking|place de parking|parking spot|liste d attente|waiting list|n7ebb? blassa|نحجز|احجز|حجز",
@@ -124,11 +123,11 @@
         {"page": "detail", "cible": ["#reservation .choix-plan .plan-defilant", "#reservation [name=quantite]:not([type=hidden])"], "saisie": true, "fr": "Choisissez vos places : cliquez sur une ou plusieurs places libres.", "en": "Choose your spots: click one or more free places.", "absent": {"fr": "Vous avez déjà une réservation pour cet événement, ou il n’accepte plus de réservation. Regardez dans « Mes réservations ».", "en": "You already have a booking for this event, or it no longer accepts bookings. Check “Mes réservations”."}},
         {"page": "detail", "cible": "#suggestion-places", "facultatif": true, "fr": "Vous venez à plusieurs voitures ? « Places voisines » trouve des places côte à côte.", "en": "Coming with several cars? “Places voisines” finds spots side by side."},
         {"page": "detail", "cible": "[data-etape-suivante]", "attendre": "clic", "facultatif": true, "fr": "Cliquez sur « Continuer ». Il faut au moins une place choisie.", "en": "Click “Continuer”. At least one spot must be selected."},
-        {"page": "detail", "cible": ".reservation-champs", "saisie": true, "fr": "Écrivez votre prénom, votre nom et votre téléphone à 8 chiffres.", "en": "Type your first name, last name and 8-digit phone number."},
-        {"page": "detail", "cible": ".ps-email", "saisie": true, "facultatif": true, "fr": "Avec votre e-mail, vous recevez une confirmation et un rappel. C’est facultatif.", "en": "With your email, you get a confirmation and a reminder. It is optional."},
+        {"page": "detail", "cible": ".reservation-champs", "saisie": true, "fr": "Vérifiez votre prénom, votre nom et votre téléphone à 8 chiffres. Ils viennent de votre compte et vous pouvez les changer ici.", "en": "Check your first name, last name and 8-digit phone number. They come from your account and you can change them here."},
+        {"page": "detail", "cible": ".ps-email", "facultatif": true, "fr": "La confirmation et les rappels partent à l’adresse de votre compte.", "en": "The confirmation and the reminders go to your account’s email address."},
         {"page": "detail", "cible": "[data-etape-verifier]", "attendre": "clic", "fr": "Cliquez ici pour relire vos coordonnées. Si un champ est à corriger, un message s’affiche dessous.", "en": "Click here to review your details. If a field needs fixing, a message appears below it."},
         {"page": "detail", "cible": "[data-etape-confirmer]", "attendre": "envoi", "fr": "Tout est bon ? C’est à vous de cliquer ici pour valider.", "en": "All good? It is up to you to click here to confirm."},
-        {"page": "reservations", "cible": ".reservation-billet", "fr": "Voici votre billet. Montrez ce QR code à l’entrée du parking.", "en": "Here is your ticket. Show this QR code at the parking entrance.", "absent": {"fr": "Pas encore de billet ici. Si vous êtes sur la liste d’attente, l’offre apparaîtra sur cette page.", "en": "No ticket here yet. If you are on the waiting list, the offer will appear on this page."}}
+        {"page": "reservations", "cible": ".reservation-billet", "fr": "Voici votre billet. Son QR code se montre à l’entrée du parking. Avec plusieurs places, chaque place a son billet.", "en": "Here is your ticket. Show its QR code at the parking entrance. With several spots, each spot has its own ticket.", "absent": {"fr": "Pas encore de billet ici. Si vous êtes sur la liste d’attente, l’offre apparaîtra sur cette page.", "en": "No ticket here yet. If you are on the waiting list, the offer will appear on this page."}}
       ]
     },
     "billet": {
@@ -136,7 +135,7 @@
       "quand": "find, download or share a ticket or QR code, add to calendar, get directions",
       "mots": "billet|ticket|qr|pdf|calendrier|calendar|itineraire|directions|تذكرة",
       "etapes": [
-        {"page": "reservations", "cible": ".reservation-billet", "fr": "Voici votre billet. Le QR code se montre à l’entrée du parking.", "en": "Here is your ticket. Show the QR code at the parking entrance.", "absent": {"fr": "Vous n’avez pas encore de billet. Réservez d’abord une place : demandez-moi « réserver une place ».", "en": "You have no ticket yet. Book a spot first: ask me to “book a parking spot”."}, "finSiAbsent": true},
+        {"page": "reservations", "cible": ".reservation-billet", "fr": "Voici votre billet. Le QR code se montre à l’entrée du parking. Avec plusieurs places, « Voir mes billets » ouvre un billet par place.", "en": "Here is your ticket. Show the QR code at the parking entrance. With several spots, “Voir mes billets” opens one ticket per spot.", "absent": {"fr": "Vous n’avez pas encore de billet. Réservez d’abord une place : demandez-moi « réserver une place ».", "en": "You have no ticket yet. Book a spot first: ask me to “book a parking spot”."}, "finSiAbsent": true},
         {"page": "reservations", "cible": "[data-billet-pdf]", "facultatif": true, "fr": "Ce bouton enregistre le billet en PDF sur votre appareil. Celui d’à côté sert à le partager.", "en": "This button saves the ticket as a PDF to your device. The one next to it shares it."},
         {"page": "reservations", "cible": ".reservation-liens a[href*='calendrier']", "facultatif": true, "fr": "Ajoutez la date à votre calendrier en un clic.", "en": "Add the date to your calendar in one click."},
         {"page": "reservations", "cible": ".reservation-liens a[target=_blank]", "facultatif": true, "fr": "Ce lien ouvre l’itinéraire jusqu’au parking.", "en": "This link opens directions to the parking."}
@@ -172,27 +171,18 @@
         {"page": "parking", "cible": "main a[href*='lien=']", "fr": "Voici le lien privé à envoyer à vos invités. Chacun choisit sa place.", "en": "Here is the private link to send to your guests. Each one picks a spot.", "absent": {"fr": "Le lien apparaît ici une fois l’événement confirmé par un administrateur.", "en": "The link appears here once an administrator has approved the event."}}
       ]
     },
-    "changer-profil": {
-      "titre": {"fr": "Changer de profil de démo", "en": "Switch demo profile"},
-      "quand": "switch between Amina, Youssef and Admin",
-      "mots": "changer de profil|profil de demo|switch (?:profile|user)|amina|youssef",
-      "etapes": [
-        {"page": "module", "cible": "form.profil", "fr": "Choisissez Amina, Youssef ou Admin, puis cliquez sur « Changer ».", "en": "Choose Amina, Youssef or Admin, then click “Changer”."}
-      ]
-    },
     "admin-decouvrir": {
       "titre": {"fr": "Découvrir la gestion", "en": "Discover event management"},
-      "quand": "general tour for the Admin profile",
+      "quand": "general tour of event management for an administrator",
       "etapes": [
         {"page": "admin-evenements", "cible": "main a[href='?page=form']", "fr": "Créez un événement ici.", "en": "Create an event here."},
-        {"page": "admin-evenements", "cible": "#recherche-evenements", "fr": "Cherchez un événement ou filtrez par statut.", "en": "Search for an event or filter by status."},
-        {"page": "admin-evenements", "cible": "#resultats-evenements .actions .action-icone", "fr": "Sur chaque ligne : participants, modification, suppression. Les propositions à valider ont en plus « Confirmer » et « Refuser ».", "en": "On each line: participants, edit, delete. Events waiting for approval also have “Confirmer” and “Refuser”."},
-        {"page": "module", "cible": "form.profil", "fr": "Revenez au profil Amina ou Youssef pour voir le site comme un participant.", "en": "Go back to Amina or Youssef to see the site as a participant."}
+        {"page": "admin-evenements", "cible": "#recherche-evenements", "fr": "Cherchez un événement, filtrez par statut, passez en calendrier ou exportez la liste.", "en": "Search for an event, filter by status, switch to the calendar or export the list."},
+        {"page": "admin-evenements", "cible": "#resultats-evenements .actions .action-icone", "fr": "Sur chaque ligne : participants, modification, copie, suppression. Les propositions à valider ont en plus « Confirmer » et « Refuser ».", "en": "On each line: participants, edit, duplicate, delete. Events waiting for approval also have “Confirmer” and “Refuser”."}
       ]
     },
     "admin-creer-evenement": {
       "titre": {"fr": "Créer un événement (Admin)", "en": "Create an event (Admin)"},
-      "quand": "create an event with the Admin profile",
+      "quand": "create an event as an administrator",
       "etapes": [
         {"page": "admin-evenements", "cible": "main a[href='?page=form']", "attendre": "clic", "fr": "Cliquez sur « + Créer un événement ».", "en": "Click “+ Créer un événement”."},
         {"page": "admin-creer", "cible": "label:has([name=titre])", "saisie": true, "fr": "Écrivez le titre. « ✦ Créer avec l’IA », plus haut, peut aussi tout remplir.", "en": "Type the title. “✦ Créer avec l’IA”, above, can also fill in everything."},
@@ -208,29 +198,29 @@
     },
     "admin-valider": {
       "titre": {"fr": "Valider une proposition", "en": "Approve a suggested event"},
-      "quand": "approve, confirm, publish or refuse a proposed event (Admin profile)",
+      "quand": "approve, confirm, publish or refuse a proposed event (administrators)",
       "mots": "valid|approuv|approv|publier une proposition|refuser",
       "etapes": [
-        {"page": "admin-evenements", "cible": "#recherche-evenements [name=statut]", "fr": "Choisissez « À valider » pour ne voir que les événements en attente.", "en": "Choose “À valider” to see only the events waiting for approval."},
+        {"page": "admin-evenements", "cible": ".gestion-onglets", "fr": "Choisissez « À valider » pour ne voir que les événements en attente.", "en": "Choose “À valider” to see only the events waiting for approval."},
         {"page": "admin-evenements", "cible": "form:has([value='confirmer-evenement']) button", "fr": "« Confirmer » publie l’événement pour tout le monde.", "en": "“Confirmer” publishes the event for everyone.", "absent": {"fr": "Aucun événement n’attend de validation pour le moment.", "en": "No event is waiting for approval at the moment."}, "finSiAbsent": true},
         {"page": "admin-evenements", "cible": "#resultats-evenements .actions details summary", "facultatif": true, "fr": "« Refuser » demande un motif. L’organisateur le lira et pourra corriger.", "en": "“Refuser” asks for a reason. The organiser will read it and can correct the event."}
       ]
     },
     "admin-participants": {
       "titre": {"fr": "Participants et arrivées", "en": "Participants and check-in"},
-      "quand": "participant list, check-in, scan a ticket, export participants (Admin profile)",
+      "quand": "participant list, check-in, scan a ticket, export participants (administrators)",
       "mots": "participants?|check ?in|scan|arrivees?",
       "etapes": [
         {"page": "admin-evenements", "cible": "#resultats-evenements a[title=Participants]", "attendre": "clic", "fr": "Cliquez sur l’icône Participants de l’événement voulu.", "en": "Click the Participants icon of the event you want."},
-        {"page": "admin-participants", "cible": ".participants-indicateurs", "fr": "Le résumé : capacité, places confirmées, arrivées et places restantes.", "en": "The summary: capacity, confirmed spots, arrivals and spots left."},
-        {"page": "admin-participants", "cible": ".participants-table", "fr": "Tous les participants, leur place et leur statut.", "en": "All participants, their spot and their status."},
+        {"page": "admin-participants", "cible": ".participants-indicateurs", "fr": "Le résumé : places arrivées, capacité, places confirmées et restantes.", "en": "The summary: spots arrived, capacity, confirmed spots and spots left."},
+        {"page": "admin-participants", "cible": ".participants-table", "fr": "Tous les participants et leurs places. « Marquer arrivé » enregistre une arrivée sans billet.", "en": "All participants and their spots. “Marquer arrivé” records an arrival without a ticket."},
         {"page": "admin-participants", "cible": ".participants-controle", "fr": "À l’entrée : scannez le QR du billet, ouvrez son image ou tapez son code, puis validez l’arrivée.", "en": "At the entrance: scan the ticket QR, open its image or type its code, then confirm the arrival."},
         {"page": "admin-participants", "cible": ".participants-liste-entete a", "fr": "« Exporter CSV » télécharge la liste pour Excel.", "en": "“Exporter CSV” downloads the list for Excel."}
       ]
     },
     "admin-modifier": {
       "titre": {"fr": "Modifier ou supprimer un événement", "en": "Edit or delete an event"},
-      "quand": "edit, cancel, unpublish or delete an existing event (Admin profile)",
+      "quand": "edit, cancel, unpublish or delete an existing event (administrators)",
       "mots": "(?:modifier|supprimer|edit|delete|remove).{0,20}(?:evenement|event)",
       "etapes": [
         {"page": "admin-evenements", "cible": "#resultats-evenements a[title=Supprimer]", "fr": "La corbeille supprime l’événement et ses réservations. Une page de confirmation s’affiche avant.", "en": "The bin deletes the event and its bookings. A confirmation page appears first."},
@@ -239,56 +229,6 @@
         {"page": "admin-modifier", "cible": "label:has([name=statut])", "fr": "Le statut décide de ce que voit le public. Attention : quitter « Publié » annule les réservations.", "en": "The status decides what the public sees. Careful: leaving “Publié” cancels the bookings."},
         {"page": "admin-modifier", "cible": "#places-evenement", "facultatif": true, "fr": "Le plan du parking est ici. Cliquez sur une place pour l’ajouter ou la retirer.", "en": "The parking plan is here. Click a spot to add or remove it."},
         {"page": "admin-modifier", "cible": ".evenement-actions button", "fr": "Cliquez sur « Enregistrer » pour garder vos changements.", "en": "Click “Enregistrer” to keep your changes."}
-      ]
-    },
-    "creer-compte": {
-      "titre": {"fr": "Créer un compte", "en": "Create an account"},
-      "quand": "sign up, register an account",
-      "mots": "creer un compte|inscri|sign ?up|register|create an account|حساب",
-      "etapes": [
-        {"page": "inscription", "cible": ".choice-group", "saisie": true, "fr": "Dites-nous qui vous êtes : Automobiliste (je cherche une place) ou Propriétaire (je loue ma place).", "en": "Tell us who you are: Automobiliste (I need a spot) or Propriétaire (I rent out my spot)."},
-        {"page": "inscription", "cible": "#form-register .form-grid", "saisie": true, "fr": "Remplissez vos informations. Le mot de passe demande 8 caractères, une majuscule, une minuscule et un chiffre. Ne me l’écrivez jamais.", "en": "Fill in your details. The password needs 8 characters, a capital letter, a small letter and a digit. Never write it to me."},
-        {"page": "inscription", "cible": "#form-register .check", "saisie": true, "fr": "Lisez et acceptez les conditions si vous êtes d’accord.", "en": "Read and accept the terms if you agree."},
-        {"page": "inscription", "cible": "#form-register [type=submit]", "fr": "Cliquez sur « Créer mon compte ». Vous pourrez ensuite vous connecter.", "en": "Click “Créer mon compte”. You will then be able to sign in."}
-      ]
-    },
-    "se-connecter": {
-      "titre": {"fr": "Se connecter", "en": "Sign in"},
-      "quand": "log in, sign in, login problems",
-      "mots": "connecter|connexion|log ?in|sign ?in",
-      "etapes": [
-        {"page": "connexion", "cible": "#form-login", "saisie": true, "fr": "Tapez votre e-mail et votre mot de passe, puis « Se connecter ». Après 5 erreurs, le compte est bloqué 15 minutes.", "en": "Type your email and password, then “Se connecter”. After 5 mistakes, the account is locked for 15 minutes."},
-        {"page": "connexion", "cible": ".switch-link", "fr": "Pas encore de compte ? Créez-en un ici.", "en": "No account yet? Create one here."}
-      ]
-    },
-    "modifier-profil": {
-      "titre": {"fr": "Modifier mon profil", "en": "Edit my profile"},
-      "quand": "change name, phone, email of the user's site account, or delete the account",
-      "mots": "modifier mon (?:profil|compte)|edit my (?:profile|account)|supprimer mon compte|delete my account",
-      "etapes": [
-        {"page": "profil", "cible": "main a[href*='profile_edit'], .content a[href*='profile_edit']", "fr": "Ce bouton ouvre le formulaire pour changer vos informations.", "en": "This button opens the form to change your details."},
-        {"page": "profil", "cible": "#form-delete-account", "facultatif": true, "fr": "Ici, vous pouvez supprimer votre compte avec votre mot de passe. C’est définitif.", "en": "Here you can delete your account with your password. This cannot be undone."},
-        {"page": "profil-modifier", "cible": "#form-profile", "saisie": true, "fr": "Changez vos informations, puis cliquez sur « Enregistrer ».", "en": "Change your details, then click “Enregistrer”."}
-      ]
-    },
-    "mot-de-passe": {
-      "titre": {"fr": "Changer mon mot de passe", "en": "Change my password"},
-      "quand": "change the password of the site account",
-      "mots": "mot de passe|password",
-      "etapes": [
-        {"page": "mot-de-passe", "cible": "#form-password", "saisie": true, "fr": "Tapez l’ancien mot de passe, le nouveau deux fois, puis « Changer le mot de passe ». Ne me l’écrivez jamais.", "en": "Type the old password, the new one twice, then “Changer le mot de passe”. Never write it to me."}
-      ]
-    },
-    "gerer-utilisateurs": {
-      "titre": {"fr": "Gérer les utilisateurs", "en": "Manage users"},
-      "quand": "add, search, block, edit or export site users (site Administrator account)",
-      "mots": "utilisateurs?|\\busers?\\b|bloquer|block",
-      "etapes": [
-        {"page": "utilisateurs", "cible": "#form-filters", "fr": "Cherchez un compte ou filtrez par rôle et statut. La liste se met à jour toute seule.", "en": "Search for an account or filter by role and status. The list updates by itself."},
-        {"page": "utilisateurs", "cible": "#users-results .actions", "fr": "Sur chaque ligne : voir la fiche, modifier, bloquer ou supprimer le compte.", "en": "On each line: view, edit, block or delete the account."},
-        {"page": "utilisateurs", "cible": "#export-link", "facultatif": true, "fr": "« Exporter (CSV) » télécharge la liste filtrée.", "en": "“Exporter (CSV)” downloads the filtered list."},
-        {"page": "utilisateurs", "cible": ".top-actions .btn-primary", "attendre": "clic", "fr": "Cliquez sur « Ajouter un utilisateur ».", "en": "Click “Ajouter un utilisateur”."},
-        {"page": "utilisateur-ajouter", "cible": "#form-user", "saisie": true, "fr": "Remplissez l’identité, le rôle et le mot de passe, puis cliquez sur « Créer le compte ».", "en": "Fill in the identity, the role and the password, then click “Créer le compte”."}
       ]
     }
   }

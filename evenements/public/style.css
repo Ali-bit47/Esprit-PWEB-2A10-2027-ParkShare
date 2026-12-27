@@ -137,16 +137,12 @@ tr:last-child td { border-bottom:0; }
 }
 .a_valider { background:#FCEBD5; color:#8A5300; }
 .explorer-evenements { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(290px,1fr); gap:16px 22px; align-items:start; }
-.explorer-evenements #resultats-evenements { grid-column:1; grid-row:1; display:flex; flex-direction:column; min-width:0; }
-.compte-resultats { order:-1; color:#55626B; margin:0 0 12px; }
 .explorer-lieu { grid-column:2; grid-row:1; width:100%; min-width:0; padding:18px; }
 .explorer-lieu label { font-weight:700; display:block; margin-bottom:8px; }
 .explorer-lieu input { width:100%; margin-bottom:14px; }
 #carte-evenements { height:440px; border-radius:12px; background:#F0EBE6; }
-#etat-carte { font-size:.8rem; margin:8px 0 0; }
-#carte-evenements button { margin-top:8px; }
 @media(max-width:760px) {
-  .explorer-lieu, .explorer-evenements #resultats-evenements { grid-column:1; grid-row:auto; }
+  .explorer-lieu { grid-column:1; grid-row:auto; }
   #carte-evenements { height:320px; }
 }
 .ref-creer { left:1.5%; top:26.4%; width:47.8%; height:70.9%; }
@@ -163,13 +159,12 @@ tr:last-child td { border-bottom:0; }
 .explorer-recherche label { display:grid; gap:5px; font-size:.82rem; font-weight:700; }
 .explorer-recherche input:not([type=hidden]) { width:100%; }
 .page-explorer .explorer-lieu { padding:12px; }
-.page-explorer .carte { grid-template-columns:minmax(120px,40%) minmax(0,1fr); }
 @media(max-width:760px) {
-  .page-explorer .explorer-lieu, .page-explorer #resultats-evenements { grid-column:1; grid-row:auto; }
+  .page-explorer .explorer-lieu { grid-column:1; grid-row:auto; }
   .page-explorer .explorer-lieu { order:2; }
 }
 @media(max-width:520px) {
-  .explorer-recherche, .page-explorer .carte { grid-template-columns:1fr; }
+  .explorer-recherche { grid-template-columns:1fr; }
 }
 .choix-parking { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; }
 .choix-parking select { width:100%; }
@@ -179,9 +174,6 @@ tr:last-child td { border-bottom:0; }
 @media(max-width:420px) {
   .choix-parking { grid-template-columns:1fr; }
 }
-.event-meta { display:grid; gap:5px; margin:0 0 9px; font-size:.9rem; }
-.event-meta span { display:flex; align-items:center; gap:7px; }
-.event-meta svg { width:17px; height:17px; fill:none; stroke:#B03F1D; stroke-width:1.8; flex:none; }
 .page-explorer #carte-evenements { height:clamp(400px,34vw,610px); }
 .page-explorer .explorer-lieu { position:sticky; top:14px; box-shadow:0 7px 24px #26323A12; }
 .reservation-champs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
@@ -218,7 +210,6 @@ tr:last-child td { border-bottom:0; }
 .choix-plan .case-parking:focus-within { outline:2px solid #26323A; outline-offset:1px; }
 .choix-plan .case-parking:has(input:disabled) { opacity:.65; cursor:default; }
 .option-plan { display:block; margin-top:10px; font-size:.85rem; }
-.page-explorer .carte-resultat { box-shadow:0 8px 24px #26323A10; }
 @media (max-width:840px) {
   .accueil-hero, .page-detail .detail { grid-template-columns:1fr; }
   .accueil-hero img { min-height:0; height:230px; }
@@ -229,8 +220,7 @@ tr:last-child td { border-bottom:0; }
   .page-explorer #carte-evenements { height:340px; }
 }
 @media(max-width:480px) {
-  .page-explorer .carte-resultat, .reservation-champs { grid-template-columns:1fr; }
-  .page-explorer .carte-resultat .photo { height:150px; }
+  .reservation-champs { grid-template-columns:1fr; }
 }
 /* Option C · Cartes et carte */
 .page-explorer { background:#F6F3F0; }
@@ -260,42 +250,19 @@ tr:last-child td { border-bottom:0; }
 .liste-lieux li:hover, .liste-lieux li[aria-selected="true"] { background:#FFF4EF; color:#16395f; }
 .page-explorer .explorer-lancer { border-radius:999px; padding:10px 22px; }
 .page-explorer .explorer-evenements { max-width:1440px; margin:0 auto; padding:0 clamp(14px,2.5vw,36px) 28px; grid-template-columns:minmax(0,62fr) minmax(275px,38fr); gap:20px; }
-.page-explorer #resultats-evenements { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
-.page-explorer .compte-resultats, .page-explorer #resultats-evenements > p { grid-column:1 / -1; margin:0; }
-.page-explorer .carte-resultat { display:block; padding:0; overflow:hidden; border-radius:15px; margin:0; background:#FFFDFB; box-shadow:0 5px 18px #26323A12; }
-.page-explorer .carte-resultat .photo { width:100%; height:auto; aspect-ratio:1.58; object-fit:cover; border-radius:0; }
-.page-explorer .carte-resultat > div { padding:12px; }
-.page-explorer .carte-resultat h2 { font-size:clamp(18px,1.75vw,25px); margin:0 0 7px; }
-.event-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
-.page-explorer .event-actions .bouton { width:auto; border-radius:999px; margin:0; padding:7px 10px; font-size:.8rem; }
-.page-explorer .event-actions .event-details { background:#FFF4EF; border-color:#F3C4B4; color:#B03F1D; }
-.page-explorer .event-actions .bouton:not(.secondaire) { background:#E8623D; color:white; }
 .page-explorer .explorer-lieu { padding:0; overflow:hidden; border-radius:17px; }
 .page-explorer #carte-evenements { height:clamp(350px,35vw,540px); }
-.page-explorer #etat-carte { padding-inline:12px; }
 @media(max-width:900px) {
   .page-explorer .explorer-evenements { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
-  .page-explorer #resultats-evenements { grid-template-columns:1fr; }
 }
 @media(max-width:680px) {
   .page-explorer .explorer-evenements { grid-template-columns:1fr; }
-  .page-explorer .explorer-lieu, .page-explorer #resultats-evenements { grid-column:1; grid-row:auto; }
+  .page-explorer .explorer-lieu { grid-column:1; grid-row:auto; }
   .page-explorer .explorer-lieu { order:2; }
   .page-explorer .explorer-recherche { grid-template-columns:1fr 1fr; gap:8px; }
   .page-explorer .explorer-lancer { grid-column:1 / -1; justify-self:start; }
 }
 /* Repères du plan */
-#carte-evenements .repere-pastille {
-  display:block; width:max-content; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  transform:translate(-50%,-115%); padding:4px 10px; border:2px solid #fff;
-  border-radius:999px; color:#fff; background:#26323A;
-  box-shadow:0 2px 6px #26323A5c; font:700 12px/1.15 var(--police);
-}
-#carte-evenements .repere-pastille.avec-evenements { background:#E8623D; }
-#carte-evenements .repere-evenement:focus-visible .repere-pastille { outline:2px solid #26323A; outline-offset:2px; }
-#carte-evenements .leaflet-control-zoom { border:1px solid #E6E0DA; border-radius:5px; overflow:hidden; box-shadow:0 1px 5px #26323A30; }
-#carte-evenements .leaflet-control-zoom a { background:#fff; color:#26323A; }
-#carte-evenements .leaflet-control-zoom a:hover { background:#F0EBE6; }
 .carte-choix-lieu { min-width:0; }
 .formulaire.evenement-form-carte { grid-template-columns:minmax(0,1fr); max-width:960px; }
 #carte-lieu-proposition { height:250px; border:1px solid #E6E0DA; border-radius:12px; background:#F0EBE6; isolation:isolate; }
@@ -315,9 +282,7 @@ tr:last-child td { border-bottom:0; }
 .page-explorer .explorer-evenements { display:grid; grid-template-columns:minmax(0,58fr) minmax(0,42fr); gap:12px; max-width:none; padding:0; margin:0; align-items:start; }
 .page-explorer .explorer-lieu { position:sticky; top:0; grid-column:auto; grid-row:auto; order:0; margin:0; border:0; border-radius:22px 22px 0 0; overflow:hidden; box-shadow:none; }
 .page-explorer #carte-evenements { height:calc(100dvh - 80px); min-height:480px; }
-.page-explorer #etat-carte { position:absolute; bottom:0; left:0; margin:0; padding:4px 8px; font-size:.72rem; z-index:500; color:#26323A; background:#F6F3F0e8; }
 .panorama-a11y { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.explorer-colonne { min-width:0; padding:clamp(12px,1.5vw,26px); border-radius:22px 22px 0 0; background:#F6F3F0; }
 .page-explorer .explorer-banniere { display:block; margin:0 0 22px; padding:0; background:transparent; }
 .page-explorer .explorer-titre { position:static; width:auto; height:auto; clip-path:none; white-space:normal; margin:0 0 20px; color:#26323A; font-size:clamp(26px,3vw,45px); letter-spacing:-.045em; }
 .page-explorer .explorer-recherche { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:10px; }
@@ -327,55 +292,11 @@ tr:last-child td { border-bottom:0; }
 .page-explorer .explorer-recherche input::placeholder { color:#55626B; opacity:1; }
 .panorama-rechercher { display:grid; place-items:center; width:54px; height:54px; padding:0; border-radius:13px; background:#E8623D; border-color:#E8623D; }
 .panorama-rechercher svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-.page-explorer #resultats-evenements { grid-template-columns:minmax(0,1fr); gap:16px; }
-.page-explorer .compte-resultats { order:1; color:#55626B; font-size:.85rem; }
-.page-explorer .carte-resultat { border:1px solid #E6E0DA; border-radius:17px; background:#FFFFFF; box-shadow:0 6px 18px #26323A16; }
-.page-explorer .carte-resultat .photo { aspect-ratio:2.9; width:100%; height:auto; }
-.page-explorer .carte-resultat > div { padding:12px 16px; }
-.page-explorer .carte-resultat h2 { color:#26323A; font-size:clamp(20px,2vw,30px); }
-#carte-evenements .repere-pastille { width:24px; height:24px; padding:0; border-radius:50% 50% 50% 4px; transform:rotate(-45deg); font-size:0; overflow:visible; }
-#carte-evenements .repere-pastille.avec-evenements { background:#E8623D; }
-:is(#carte-evenements,#atlas-evenements) .theme-mariage { --couleur-evenement:#D9502B; }
-:is(#carte-evenements,#atlas-evenements) .theme-musique { --couleur-evenement:#D9502B; }
-:is(#carte-evenements,#atlas-evenements) .theme-marche { --couleur-evenement:#D9502B; }
-:is(#carte-evenements,#atlas-evenements) .theme-culture { --couleur-evenement:#D9502B; }
-:is(#carte-evenements,#atlas-evenements) .theme-sport { --couleur-evenement:#2E7D4F; }
-:is(#carte-evenements,#atlas-evenements) .theme-spectacle { --couleur-evenement:#E8623D; }
-:is(#carte-evenements,#atlas-evenements) .theme-conference { --couleur-evenement:#235b93; }
-#carte-evenements .repere-pastille.avec-evenements { background:var(--couleur-evenement,#E8623D); }
-#carte-evenements .repere-pastille:not(.avec-evenements)::after { content:""; position:absolute; inset:9px; border:2px solid #fff; border-radius:50%; }
-#carte-evenements .fond-atlas { filter:hue-rotate(18deg) saturate(1.46) brightness(1.04); }
-#carte-evenements path.contour-gouvernorat:focus { outline:none; }
-#carte-evenements path.contour-gouvernorat:focus-visible { stroke:#B03F1D; stroke-width:2; }
-#carte-evenements .atlas-symbole { display:grid; place-items:center; width:100%; height:100%; color:#fff; font:700 18px/1 var(--police); transform:rotate(45deg); }
-#carte-evenements .atlas-symbole svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-#carte-evenements .atlas-evenement-lien { display:inline-flex; align-items:center; gap:7px; margin:3px 0; }
-#carte-evenements .atlas-evenement-lien .atlas-symbole { width:25px; height:25px; flex:none; transform:none; border-radius:6px; background:var(--couleur-evenement,#E8623D); }
-#carte-evenements .atlas-evenement-lien svg { width:17px; height:17px; }
-#atlas-evenements { position:absolute; inset:0; pointer-events:none; }
-.atlas-groupe-evenements { position:absolute; display:flex; gap:2px; transform:translate(calc(-100% - 6px),calc(-100% - 5px)); }
-.atlas-epingle { display:grid; place-items:center; width:clamp(15px,1.4vw,19px); aspect-ratio:1; color:#fff; background:var(--couleur-evenement,#E8623D); border:1.5px solid white; border-radius:50% 50% 50% 3px; box-shadow:0 1px 4px #26323A5c; transform:rotate(-45deg); pointer-events:auto; }
-.atlas-epingle .atlas-symbole { display:grid; place-items:center; transform:rotate(45deg); }
-.atlas-epingle svg { width:clamp(10px,1vw,13px); height:clamp(10px,1vw,13px); fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-#carte-evenements .atlas-nom { pointer-events:none; }
-#carte-evenements .atlas-nom span { display:block; width:max-content; transform:translate(-50%,-50%); font:700 14px/1.2 var(--police); text-shadow:1px 1px 2px #fff,-1px -1px 2px #fff; }
-#carte-evenements .atlas-ville span { color:#26323A; font-size:19px; }
-#carte-evenements .atlas-ville-nationale span { color:#26323A; font-size:clamp(10px,1vw,14px); }
-#carte-evenements .atlas-eau span { color:#175479; font-style:italic; letter-spacing:.05em; }
-.atlas-vues { position:absolute; z-index:500; top:12px; right:12px; display:flex; gap:4px; padding:4px; border-radius:12px; background:#F6F3F0; box-shadow:0 3px 12px #26323A30; }
-.atlas-vues button { color:#26323A; background:transparent; border:0; border-radius:8px; padding:7px 10px; font-size:.78rem; }
-.atlas-vues button[aria-pressed="true"] { color:white; background:#D9502B; }
 #effacer-gouvernorat { margin-top:10px; }
 #effacer-gouvernorat[hidden] { display:none; }
-.atlas-image { position:absolute; inset:0; display:grid; place-items:center; background:#F0EBE6; container-type:size; }
-.atlas-image[hidden], .atlas-vues button[hidden] { display:none; }
-.atlas-image-plan { position:relative; width:min(100cqw,66.6667cqh); }
-.atlas-image-plan img { display:block; width:100%; height:auto; }
 .atlas-point { position:absolute; left:var(--x); top:var(--y); transform:translate(-50%,-50%); width:18%; height:4%; min-height:24px; padding:0; background:transparent; border:0; }
 .atlas-point:hover { background:#FFFFFF44; }
 .atlas-point:focus-visible { outline:2px solid #D9502B; }
-.atlas-vues { flex-wrap:wrap; max-width:calc(100% - 24px); }
-.explorer-lieu:has(.atlas-image:not([hidden])) #etat-carte { display:none; }
 /* Explorer */
 .page-explorer { background:#F0EBE6; color:#26323A; }
 .page-explorer main { width:min(100%,1600px); padding:clamp(12px,2.3vw,34px); margin:auto; }
@@ -393,24 +314,13 @@ tr:last-child td { border-bottom:0; }
 .page-explorer #effacer-gouvernorat { justify-self:start; margin-top:0; }
 .page-explorer .explorer-evenements { gap:clamp(14px,2vw,26px); }
 .page-explorer .explorer-lieu { border-radius:22px; border:1px solid #E6E0DA; }
-.page-explorer .explorer-colonne { padding:clamp(14px,2vw,26px); border-radius:22px; background:#F6F3F0; border:1px solid #E6E0DA; }
-.explorer-liste-titre { margin:0 0 3px; font:700 26px/1.15 var(--police); color:#26323A; }
-.page-explorer .compte-resultats { order:-1; color:#55626B; }
-.page-explorer .carte-resultat { background:#fff; border:1px solid #E6E0DA; border-radius:16px; box-shadow:0 6px 18px #8FA0AA12; }
-.page-explorer .carte-resultat .photo { aspect-ratio:2.3; }
-.page-explorer .carte-resultat h2 { font:700 clamp(22px,2.5vw,34px)/1.1 var(--police); color:#26323A; }
-.page-explorer .event-actions { gap:8px; margin-top:12px; }
-.page-explorer .event-actions .bouton { border-radius:9px; padding:8px 12px; }
-.page-explorer .event-actions .bouton:not(.secondaire) { background:#E8623D; border-color:#E8623D; }
 @media (max-width:900px) {
   .page-explorer .explorer-banniere { grid-template-columns:1fr; }
 }
-#carte-evenements .atlas-gouvernorat { color:#26323A; font-weight:700; }
 @media (max-width:800px) {
   .page-explorer .explorer-evenements { grid-template-columns:1fr; }
   .page-explorer .explorer-lieu { position:relative; }
   .page-explorer #carte-evenements { height:42dvh; min-height:240px; }
-  .page-explorer .carte-resultat .photo { aspect-ratio:2.35; }
 }
 .module-entete { margin-bottom:18px; padding:20px 24px; background:#F6F3F0; border:1px solid #E6E0DA; border-radius:20px; }
 .module-entete h1 { margin:0; }
@@ -418,7 +328,6 @@ tr:last-child td { border-bottom:0; }
 @media (max-width:600px) {
   .page-explorer .explorer-recherche { grid-template-columns:minmax(0,1fr) auto; }
   .page-explorer .champ-evenement { grid-column:1 / -1; }
-  .page-explorer #resultats-evenements { grid-template-columns:1fr; }
 }
 @media (max-width:680px) {
   .barre-carte-lieu { grid-template-columns:1fr 1fr; }
@@ -428,26 +337,16 @@ tr:last-child td { border-bottom:0; }
 .page-explorer main { width:min(100%,1760px); padding:clamp(16px,2.5vw,40px); }
 .page-explorer .explorer-evenements { grid-template-columns:minmax(0,59fr) minmax(0,41fr); gap:clamp(20px,3vw,52px); }
 .page-explorer .explorer-banniere { display:block; margin:0 0 24px; padding:0; border:0; background:transparent; }
-.page-explorer .explorer-titre,
-.page-explorer .explorer-liste-titre { color:#26323A; font:800 clamp(25px,3vw,48px)/1.1 var(--police); letter-spacing:-.045em; margin:0 0 22px; }
-.page-explorer .explorer-liste-titre { font-size:clamp(24px,2.8vw,42px); display:flex; align-items:center; gap:12px; }
-.explorer-liste-titre svg { width:.95em; flex:none; fill:none; stroke:#B03F1D; stroke-width:2; }
+.page-explorer .explorer-titre { color:#26323A; font:800 clamp(25px,3vw,48px)/1.1 var(--police); letter-spacing:-.045em; margin:0 0 22px; }
 .page-explorer .explorer-recherche { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; }
 .page-explorer .explorer-recherche label { border-color:#E6E0DA; background:#fff; box-shadow:0 3px 6px #26323A0d; }
-.page-explorer .panorama-rechercher,
-.page-explorer .event-actions .bouton:not(.secondaire) { background:#E8623D; border-color:#E8623D; color:white; }
+.page-explorer .panorama-rechercher { background:#E8623D; border-color:#E8623D; color:white; }
 .page-explorer #effacer-gouvernorat:not([hidden]) { margin-top:10px; }
 .explorer-cartographie { display:grid; grid-template-columns:minmax(112px,1fr) minmax(0,2.88fr); overflow:hidden; border:1px solid #E6E0DA; border-radius:22px; background:#FFFFFF; }
 .explorer-cartographie:not(:has(.explorer-raccourcis)) { grid-template-columns:minmax(0,1fr); }
 .explorer-liste-wilayas { padding:2px 4px 2px 2px; }
 .explorer-liste-wilayas button { overflow-wrap:anywhere; }
 .explorer-liste-wilayas .explorer-total { flex:none; }
-#atlas-evenements .atlas-groupe-evenements { position:absolute; display:grid; pointer-events:auto; transform:translate(calc(-50% - 23px),calc(-50% + 3px)); }
-#atlas-evenements .atlas-groupe-evenements.atlas-epingle { transform:translate(calc(-50% - 23px),calc(-50% + 3px)) rotate(-45deg); }
-#atlas-evenements button.atlas-groupe-evenements { padding:0; border:0; background:transparent; border-radius:50%; }
-.atlas-compteur { display:grid; place-items:center; min-width:25px; height:25px; padding-inline:3px; border:2px solid white; border-radius:999px; color:white; background:#D9502B; box-shadow:0 2px 6px #26323A66; font:700 12px/1 var(--police); }
-.atlas-liste-groupe > strong { display:block; margin-bottom:6px; }
-#carte-evenements .atlas-liste-groupe .atlas-evenement-lien { display:flex; }
 @media (max-width:760px) {
   .explorer-liste-wilayas { display:flex; flex-wrap:wrap; gap:6px; width:100%; }
   .explorer-liste-wilayas button { flex:none; }
@@ -460,46 +359,6 @@ tr:last-child td { border-bottom:0; }
 .explorer-raccourcis svg { flex:none; width:16px; fill:none; stroke:#B03F1D; stroke-width:2; }
 .page-explorer .explorer-lieu { position:relative; align-self:start; padding:42px 10px 8px; border:0; border-radius:0; background:#F6F3F0; }
 .page-explorer #carte-evenements { width:100%; height:auto; min-height:0; aspect-ratio:1.17; border-radius:12px; overflow:hidden; }
-.page-explorer .atlas-image { inset:42px 10px 8px; border-radius:12px; overflow:hidden; background:#E6E0DA url("images/atlas-tunisie-paysage.png?v=2") center / 100% 100% no-repeat; }
-.page-explorer .atlas-image-plan { position:absolute; inset:0 21.428571%; width:auto; height:auto; }
-.page-explorer .atlas-image-plan img { width:100%; height:100%; visibility:hidden; }
-.page-explorer .atlas-vues { left:10px; right:auto; top:6px; padding:0; box-shadow:none; background:transparent; flex-wrap:nowrap; }
-.page-explorer .atlas-vues button { background:white; border:1px solid #E6E0DA; white-space:nowrap; padding:5px 9px; }
-.page-explorer .atlas-vues button[aria-pressed="true"] { color:#B03F1D; border-color:#E8623D; background:#FFF4EF; }
-.page-explorer .explorer-colonne { padding:0; background:transparent; border:0; }
-.explorer-calendrier { margin-bottom:23px; padding:9px 12px 12px; border:1px solid #E6E0DA; border-radius:17px; background:#F6F3F0; box-shadow:0 3px 8px #26323A0d; }
-.explorer-calendrier-entete, #explorer-jours { display:grid; align-items:center; text-align:center; }
-.explorer-calendrier-entete { grid-template-columns:34px 1fr 34px; margin-bottom:5px; text-transform:uppercase; }
-#explorer-jours { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
-.explorer-calendrier button { border:0; color:inherit; background:transparent; border-radius:12px; padding:5px; }
-.explorer-calendrier-entete button { font-size:1.45rem; }
-#explorer-jours button { display:grid; font-size:.85rem; }
-#explorer-jours strong { font-size:1.2rem; }
-.explorer-calendrier button:hover { background:#FFF4EF; }
-#explorer-jours button[aria-pressed="true"] { color:white; background:#E8623D; }
-.explorer-carrousel { position:relative; }
-.page-explorer .carte-resultat { position:relative; display:flex; align-items:flex-end; isolation:isolate; min-height:clamp(370px,57vh,625px); color:white; border:0; border-radius:22px; background:#26323A; }
-.page-explorer .carte-resultat .photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
-.page-explorer .carte-resultat::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 22%,#26323A42 44%,#26323A 100%); z-index:-1; }
-.page-explorer .carte-resultat .explorer-legende { width:100%; padding:clamp(16px,2vw,30px); }
-.page-explorer .carte-resultat h2 { color:white; font:800 clamp(24px,3vw,43px)/1.1 var(--police); letter-spacing:-.04em; }
-.page-explorer .carte-resultat .event-meta, .page-explorer .carte-resultat .event-meta svg { color:white; stroke:currentColor; }
-.page-explorer .event-actions { flex-wrap:wrap; }
-.page-explorer .event-actions .bouton { flex:1 1 auto; text-align:center; padding:10px 12px; }
-.page-explorer .event-actions .bouton.secondaire { color:white; background:#26323A40; border-color:white; }
-.page-explorer .compte-resultats { order:1; margin:0; }
-.explorer-fleche { position:absolute; top:35%; z-index:2; display:grid; place-items:center; width:48px; height:60px; padding:0; border:0; border-radius:12px; background:none; box-shadow:none; color:white; }
-.explorer-fleche svg { width:27px; height:44px; fill:currentColor; stroke:none; overflow:visible; filter:drop-shadow(0 0 2px #26323Ab3) drop-shadow(0 1px 5px #26323A80); transition:transform .15s ease; }
-.explorer-fleche.precedente svg { transform:scaleX(-1); }
-.explorer-fleche.suivante:hover svg { transform:translateX(3px); }
-.explorer-fleche.precedente:hover svg { transform:translateX(-3px) scaleX(-1); }
-@media (prefers-reduced-motion:reduce) {
-  .explorer-fleche svg { transition:none; }
-}
-.explorer-fleche.precedente { left:6px; }
-.explorer-fleche.suivante { right:6px; }
-.explorer-fleche:hover { background:none; }
-.page-explorer .carte-resultat[hidden], .explorer-fleche[hidden], .explorer-calendrier[hidden] { display:none; }
 @media (max-width:1000px) {
   .page-explorer .explorer-evenements { grid-template-columns:1fr; }
 }
@@ -511,67 +370,12 @@ tr:last-child td { border-bottom:0; }
   .explorer-raccourcis button { width:auto; margin:0; }
   .page-explorer .explorer-recherche { grid-template-columns:minmax(0,1fr) auto; }
 }
-.page-explorer .explorer-lieu #etat-carte { pointer-events:none; }
 .explorer-total { margin-left:auto; padding:1px 7px; border-radius:999px; background:#F0EBE6; color:#B03F1D; font-size:.78em; }
-#explorer-jours .jour-avec-evenement::after { content:""; justify-self:center; width:6px; height:6px; background:#E8623D; border-radius:50%; }
-#explorer-jours button[aria-pressed="true"]::after { background:white; }
-#explorer-jours button { align-content:start; min-height:58px; }
-#explorer-toutes-dates { display:block; margin:5px auto 0; padding:4px 9px; font-size:.8rem; }
-#explorer-toutes-dates[aria-pressed="true"] { font-weight:700; color:#B03F1D; background:#FFF4EF; }
-.explorer-filtres-rapides { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:6px; }
-.explorer-calendrier .explorer-filtres-rapides button { margin:0; padding:5px 9px; font-size:.8rem; }
-.explorer-filtres-rapides button[aria-pressed="true"] { font-weight:700; color:#B03F1D; background:#FFF4EF; }
-.page-explorer .carte-resultat > .explorer-coeur {
-  position:absolute;
-  inset:14px 14px auto auto;
-  z-index:1;
-  display:grid;
-  place-items:center;
-  width:44px;
-  min-width:44px;
-  max-width:44px;
-  height:44px;
-  padding:0;
-  margin:0;
-  border:2px solid currentColor;
-  border-radius:50%;
-  background:#fff;
-  color:#26323A;
-  box-shadow:0 3px 10px #26323A33;
-}
-.page-explorer .carte-resultat > .explorer-coeur[hidden] { display:none; }
-.explorer-coeur svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; }
-.page-explorer .carte-resultat > .explorer-coeur[aria-pressed="true"] { color:#B42318; }
-.explorer-coeur[aria-pressed="true"] svg { fill:currentColor; }
 .alerte-offres { border-color:#FF7A52; background:#FFF4EF; }
 .alerte-offres h2 { margin-top:0; }
 .explorer-categories { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
 .explorer-categories button { border:1px solid #E6E0DA; border-radius:999px; color:#26323A; background:#fff; padding:5px 11px; font-size:.84rem; }
 .explorer-categories button[aria-pressed="true"] { color:#B03F1D; border-color:#FF7A52; background:#FFF4EF; }
-#explorer-vue-liste[hidden] { display:none; }
-#explorer-vue-liste { margin:0 0 10px; }
-#explorer-message-partage { margin:0 0 8px; font-size:.9rem; }
-.page-explorer .carte-resultat > .explorer-partager {
-  position:absolute; z-index:1; top:14px; right:65px; display:grid; place-items:center;
-  width:44px; height:44px; padding:0; margin:0; border:2px solid currentColor;
-  border-radius:50%; background:white; color:#26323A;
-}
-.explorer-partager svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.75; }
-.page-explorer .explorer-liste-compacte .carte-resultat { display:grid; grid-template-columns:100px minmax(0,1fr); min-height:100px; background:white; color:#26323A; border:1px solid #E6E0DA; border-radius:13px; }
-.page-explorer .explorer-liste-compacte .carte-resultat::before { content:none; }
-.page-explorer .explorer-liste-compacte .photo { position:static; align-self:stretch; z-index:auto; min-height:100%; }
-.page-explorer .explorer-liste-compacte .explorer-legende { padding:12px; }
-.page-explorer .explorer-liste-compacte h2 { padding-right:88px; color:#26323A; font-size:1.12rem; }
-.page-explorer .explorer-liste-compacte .event-meta, .page-explorer .explorer-liste-compacte .event-meta svg { color:#26323A; }
-.page-explorer .explorer-liste-compacte .event-actions .bouton.secondaire { color:#26323A; background:white; border-color:#E6E0DA; }
-.page-explorer .explorer-liste-compacte .carte-resultat > :is(.explorer-coeur,.explorer-partager) { width:34px; min-width:34px; max-width:34px; height:34px; top:8px; right:8px; }
-.page-explorer .explorer-liste-compacte .carte-resultat > .explorer-partager { right:48px; }
-.page-explorer .explorer-liste-compacte :is(.explorer-coeur,.explorer-partager) svg { width:17px; height:17px; }
-@media (max-width:480px) {
-  .page-explorer .explorer-liste-compacte .carte-resultat { grid-template-columns:minmax(0,1fr); }
-  .page-explorer .explorer-liste-compacte .photo { height:76px; }
-  .page-explorer .explorer-liste-compacte h2 { padding-right:0; }
-}
 .page-detail { color-scheme:only light; color:#26323A; background:#F6F3F0; }
 .page-detail main { width:min(100%,1540px); max-width:none; padding:clamp(10px,2vw,26px); }
 .reservation-hero { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:end; min-height:clamp(230px,28vw,390px); padding:clamp(16px,3vw,40px); border-radius:22px; background:#26323A; color:white; }
@@ -936,7 +740,7 @@ tr:last-child td { border-bottom:0; }
 @media (min-width:1001px) {
   .page-explorer main { padding:clamp(12px,2.4svh,23px) clamp(16px,2vw,32px); }
   .page-explorer .explorer-evenements { gap:clamp(16px,2.5vw,40px); }
-  .page-explorer .explorer-titre, .page-explorer .explorer-liste-titre {
+  .page-explorer .explorer-titre {
       margin-bottom:12px;
       font-size:clamp(25px,min(2.75vw,5.35svh),43px);
     }
@@ -948,20 +752,6 @@ tr:last-child td { border-bottom:0; }
   .page-explorer #carte-evenements { height:clamp(235px,calc(100svh - 300px),620px); aspect-ratio:auto; }
   .page-explorer .explorer-raccourcis button { margin-bottom:5px; padding-block:5px; }
   .page-explorer .explorer-raccourcis h2 { margin-bottom:10px; }
-  .page-explorer .explorer-calendrier { margin-bottom:8px; padding:4px 10px 6px; }
-  .page-explorer .explorer-calendrier-entete { margin:0; }
-  .page-explorer .explorer-calendrier-entete button { padding:2px 4px; }
-  .page-explorer #explorer-jours button { min-height:42px; padding:2px 5px; }
-  .page-explorer .explorer-filtres-rapides { margin-top:3px; }
-  .page-explorer .explorer-filtres-rapides button { padding:3px 8px; }
-  .page-explorer #explorer-vue-liste { margin-bottom:8px; padding:5px 10px; font-size:.86rem; }
-  .page-explorer .carte-resultat { min-height:clamp(205px,calc(100svh - 380px),550px); }
-  .page-explorer .carte-resultat .explorer-legende { padding:clamp(12px,1.45vw,22px); }
-  .page-explorer .carte-resultat h2 { font-size:clamp(22px,2.45vw,38px); }
-  .page-explorer .event-actions { margin-top:8px; }
-  .page-explorer .event-actions .bouton { padding:7px 9px; }
-  .page-explorer #resultats-evenements { gap:7px; }
-  .page-explorer .explorer-liste-compacte .carte-resultat { min-height:100px; }
 }
 /* Shared layout for ParkShare on narrow and short screens. */
 body { color-scheme:only light; }
@@ -1020,8 +810,6 @@ td, .panneau p, .reservation-infos, .billet-places { overflow-wrap:anywhere; }
   .page-explorer main { margin-top:12px; }
   .page-explorer .explorer-evenements { gap:14px; }
   .page-explorer .explorer-raccourcis button { padding:5px 8px; }
-  .page-explorer .carte-resultat { min-height:330px; }
-  .page-explorer .explorer-liste-compacte .carte-resultat { min-height:100px; }
 }
 .accueil-intro:has(.accueil-billet) p::after { display:none; }
 .accueil-billet {
@@ -1042,7 +830,6 @@ td, .panneau p, .reservation-infos, .billet-places { overflow-wrap:anywhere; }
 .proposition-entete > span { display:grid; place-items:center; width:clamp(43px,4.3vw,66px); aspect-ratio:1; flex:none; border-radius:14px; background:#FFF4EF; color:#B03F1D; }
 .proposition-entete svg { width:62%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
 .proposition-entete h1 { margin:0 0 3px; font-size:clamp(26px,3vw,47px); letter-spacing:-.05em; }
-.proposition-entete p { margin:0; color:#55626B; font-size:clamp(.91rem,1.4vw,1.2rem); }
 .page-proposer .evenement-form.evenement-form-carte { max-width:none; grid-template-columns:minmax(0,1.19fr) minmax(0,1fr); align-items:start; gap:clamp(11px,1.25vw,19px); }
 .page-proposer .panneau { margin:0; padding:clamp(13px,1.55vw,24px); border:1px solid #E6E0DA; border-radius:15px; background:#fff; box-shadow:0 3px 8px #26323A09; }
 .page-proposer .evenement-infos { gap:clamp(10px,1.3vw,19px); }
@@ -1132,20 +919,6 @@ td, .panneau p, .reservation-infos, .billet-places { overflow-wrap:anywhere; }
 .proposition-recap dd { margin: 0; overflow-wrap: anywhere; }
 .proposition-recap form { display: flex; flex-wrap: wrap; gap: .5rem; }
 /* Contrôle des billets */
-#camera-billet { display:block; width:min(100%, 460px); border-radius:14px; }
-#camera-billet[hidden], #ouvrir-image-billet[hidden] { display:none; }
-#ouvrir-image-billet { position:relative; margin-top:.5rem; }
-#image-controle-billet { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
-#ouvrir-image-billet:focus-within { outline:2px solid currentColor; outline-offset:2px; }
-#dialogue-controle-billet {
-    width:min(440px, calc(100vw - 20px)); max-height:calc(100dvh - 24px);
-    border:1px solid #E6E0DA; border-radius:24px; padding:0;
-    background:#F0EBE6; color:#26323A; box-shadow:0 24px 80px #26323A55;
-    color-scheme:light;
-}
-#dialogue-controle-billet::backdrop { background:#26323Aa0; }
-.fermer-controle-billet { position:absolute; top:10px; right:10px; }
-.fermer-controle-billet button { background:#F6F3F0; color:#26323A; padding:0; width:34px; height:34px; border:1px solid #F3C4B4; border-radius:50%; font-size:22px; }
 .controle-marque { display:flex; align-items:center; gap:.5rem; padding:.8rem 1rem; font-size:1.45rem; font-weight:800; }
 .controle-marque span { display:grid; place-items:center; width:30px; height:32px; border-radius:13px 13px 13px 4px; background:#E8623D; color:white; }
 .controle-photo { display:block; width:100%; height:clamp(90px, 17vh, 150px); object-fit:cover; }
@@ -1159,9 +932,6 @@ td, .panneau p, .reservation-infos, .billet-places { overflow-wrap:anywhere; }
 .controle-infos { margin:.6rem 0; padding:.6rem .8rem; border:1px solid #F3C4B4; border-radius:12px; list-style:none; font-weight:600; display:grid; gap:.3rem; }
 .controle-places, .controle-arrivee { margin:.55rem 0; padding:.55rem .75rem; border-radius:12px; background:#F3C4B4; text-align:center; font-weight:800; }
 .controle-places { font-size:clamp(1.25rem, 6vw, 2rem); }
-.controle-corps button { width:100%; margin-top:.35rem; border-radius:12px; background:#E8623D; color:#fff; }
-.controle-corps button.secondaire { background:transparent; border:1px solid #E8623D; color:#B03F1D; }
-.controle-erreur:empty { display:none; }
 .page-billet-public { color-scheme:light; background:#FFF4EF; color:#26323A; }
 .page-billet-public .billet-public-carte {
     max-width:440px; margin:1rem auto; padding:0; width:calc(100% - 24px); overflow:hidden;
@@ -1265,78 +1035,6 @@ td, .panneau p, .reservation-infos, .billet-places { overflow-wrap:anywhere; }
 }
 .billet-code [data-copier-code-billet][hidden], .billet-code [data-copie-billet-statut]:empty { display:none; }
 .billet-code [data-copier-code-billet] svg { display:block; width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.8; }
-/* Participants et contrôle des billets */
-.participants-titre h1 { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:.2em 0 .55em; font-size:clamp(1.75rem,3vw,3rem); letter-spacing:-.03em; }
-.participants-titre h1 span { padding:5px 13px; border-radius:99px; background:#F3C4B4; color:#B03F1D; font-size:clamp(.85rem,1.45vw,1.3rem); letter-spacing:0; }
-.page-participants svg { width:1.15em; height:1.15em; flex:none; vertical-align:middle; }
-.participants-evenement svg, .participants-liste svg, .participants-camera svg {
-    fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
-}
-.participants-evenement {
-    display:grid; grid-template-columns:minmax(170px,1.2fr) minmax(175px,.9fr) minmax(300px,1.6fr);
-    align-items:stretch; border:1px solid #E6E0DA; border-radius:17px; overflow:hidden; background:#F6F3F0;
-}
-.participants-evenement > img { display:block; width:100%; height:100%; min-height:155px; max-height:225px; object-fit:cover; border-radius:16px; }
-.participants-evenement-infos { display:grid; align-content:center; gap:9px; padding:14px clamp(12px,2.1vw,30px); overflow-wrap:anywhere; }
-.participants-evenement-infos h2 { margin:0; font-size:clamp(1.28rem,2.35vw,2.25rem); }
-.participants-evenement-infos p { display:flex; gap:8px; align-items:center; margin:0; }
-.participants-evenement-infos svg { color:#B03F1D; }
-.participants-indicateurs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(5px,.8vw,13px); align-content:center; padding:13px; margin:0; }
-.participants-indicateurs > div {
-    display:grid; justify-items:center; align-content:center; gap:6px; padding:11px 4px;
-    border:1px solid #E6E0DA; border-radius:13px; background:#F0EBE6; text-align:center;
-}
-.participants-indicateurs dt { font-size:clamp(.73rem,1.25vw,1.1rem); line-height:1.15; }
-.participants-indicateurs dd { margin:0; font-weight:800; font-size:clamp(1.2rem,2.5vw,2.2rem); }
-.participants-indicateurs svg { width:clamp(21px,2.4vw,34px); height:auto; color:#B03F1D; }
-.participants-indicateurs > div:nth-child(3) svg { color:#2E7D4F; }
-.participants-espace { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(315px,1fr); gap:clamp(12px,1.5vw,23px); margin-top:clamp(14px,2.4vw,30px); }
-.participants-liste, .participants-controle { padding:clamp(12px,1.5vw,23px); border:1px solid #E6E0DA; border-radius:17px; background:#F6F3F0; min-width:0; }
-.participants-controle { background:#FFF4EF; }
-.participants-liste h2, .participants-controle h2 { margin:0; font-size:clamp(1.2rem,2vw,1.9rem); letter-spacing:-.025em; }
-.participants-liste-entete { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:15px; }
-.participants-liste .bouton-export { color:#B03F1D; border-color:#E8623D; background:transparent; }
-.participants-recherche { display:flex; align-items:center; position:relative; margin-bottom:14px; }
-.participants-recherche[hidden], .participants-table tr[hidden], .participants-controle [hidden] { display:none; }
-.participants-recherche svg { position:absolute; left:11px; width:19px; height:19px; color:#55626B; pointer-events:none; }
-.participants-recherche input { width:100%; margin:0; padding-left:37px; background:#FFFDFB; }
-.participants-table table { background:#F6F3F0; }
-.participants-table thead th { background:#F0EBE6; }
-.participants-table tbody th { background:transparent; white-space:normal; }
-.participants-table :is(th,td) { padding:11px 9px; }
-.participants-table form { margin:0; }
-.participants-table button { padding:5px 8px; font-size:.8rem; }
-.participants-personne { display:flex; align-items:center; gap:9px; }
-.participants-personne small { display:block; color:#55626B; font-weight:500; }
-.participants-initiale { display:grid; place-items:center; flex:none; width:33px; height:33px; border-radius:50%; background:#F3C4B4; color:#B03F1D; }
-.participants-badge { display:inline-block; padding:4px 8px; border-radius:8px; white-space:nowrap; background:#F0EBE6; color:#26323A; font-weight:700; }
-.participants-badge.confirmee, .participants-badge.en_attente { background:#F3C4B4; color:#B03F1D; }
-.participants-badge.est-arrive { background:#E3F1E8; color:#2E7D4F; }
-.participants-texte-cache { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-.participants-camera { text-align:center; padding:15px 0; }
-.participants-camera svg { width:clamp(45px,5vw,75px); height:auto; color:#B03F1D; }
-.participants-camera p { margin:5px auto 0; max-width:27ch; }
-.participants-controle #scanner-billet, .participants-controle #ouvrir-image-billet { width:100%; text-align:center; min-height:44px; }
-.participants-controle #scanner-billet { background:#E8623D; color:#fff; border:1px solid #B03F1D; }
-.participants-controle #ouvrir-image-billet { margin-top:9px; color:#B03F1D; border-color:#E8623D; background:#F6F3F0; }
-.participants-controle #etat-scan:empty { display:none; }
-.participants-controle #camera-billet { margin-top:9px; }
-.participants-controle #formulaire-controle-billet { margin-top:17px; padding-top:15px; border-top:1px solid #E6E0DA; }
-.participants-controle #formulaire-controle-billet > label { font-weight:800; }
-.participants-controle #formulaire-controle-billet > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; align-items:stretch; margin-top:6px; }
-.participants-controle #code-billet { width:100%; min-width:0; margin:0; background:#F6F3F0; }
-@media(max-width:1000px) {
-  .participants-evenement { grid-template-columns:minmax(150px,1fr) minmax(160px,1fr); }
-  .participants-indicateurs { grid-column:1 / -1; }
-}
-@media(max-width:760px) {
-  .participants-espace { grid-template-columns:minmax(0,1fr); }
-  .participants-controle { grid-row:1; }
-}
-@media(max-width:400px) {
-  .participants-evenement { grid-template-columns:minmax(0,1fr); }
-  .participants-evenement > img { max-height:135px; }
-}
 /* Explorer · Méditerranée */
 body.page-explorer {
     --explorer-carte:#fff;
@@ -1347,16 +1045,14 @@ body.page-explorer {
     background:#fff;
 }
 .page-explorer .explorer-evenements { grid-template-columns:minmax(0,58fr) minmax(0,42fr); gap:clamp(14px,2vw,34px); }
-.page-explorer .explorer-titre, .page-explorer .explorer-liste-titre {
+.page-explorer .explorer-titre {
     position:relative; padding-bottom:13px; margin:0 0 13px; color:var(--explorer-encre);
     font-family:var(--police); font-weight:800; letter-spacing:-.035em; line-height:1.1;
 }
-.page-explorer .explorer-titre::after, .page-explorer .explorer-liste-titre::after {
+.page-explorer .explorer-titre::after {
     content:""; position:absolute; left:0; bottom:0; width:clamp(32px,4vw,64px); height:5px;
     border-radius:6px; background:var(--explorer-orange);
 }
-.page-explorer .explorer-liste-titre::after { left:calc(.95em + 12px); }
-.page-explorer .explorer-liste-titre svg { stroke:var(--explorer-orange); }
 .page-explorer .explorer-recherche label {
     background:#F6F3F0; border-color:#E6E0DA; border-radius:12px;
     box-shadow:none;
@@ -1373,51 +1069,14 @@ body.page-explorer {
 .page-explorer .explorer-raccourcis button { border-color:#E6E0DA; background:#fffdfb; box-shadow:none; }
 .page-explorer .explorer-raccourcis button[aria-pressed="true"] { background:#FFF4EF; border-color:#FF7A52; }
 .page-explorer .explorer-lieu { background:#F6F3F0; border:1px solid var(--explorer-contour); border-radius:19px; }
-.page-explorer .atlas-vues button { background:#fffdfb; border-color:#E6E0DA; color:#26323A; }
-.page-explorer .atlas-vues button[aria-pressed="true"] { color:#B03F1D; background:#FFF4EF; border-color:#FF7A52; }
-.page-explorer .explorer-calendrier {
-    padding:clamp(8px,1vw,15px) clamp(10px,1.5vw,24px); margin-bottom:10px;
-    border-color:var(--explorer-contour); background:#fff; box-shadow:none;
-}
-.page-explorer #explorer-mois { font:800 clamp(1.14rem,2.15vw,2rem)/1.12 var(--police); text-transform:capitalize; }
-.page-explorer #explorer-jours { gap:clamp(5px,1vw,16px); margin-top:7px; }
-.page-explorer #explorer-jours button {
-    align-content:center; min-height:clamp(46px,8.2vh,84px); padding:5px 3px;
-    border:1px solid #E6E0DA; background:#fff; font:700 clamp(.85rem,1.2vw,1.15rem)/1.18 var(--police);
-}
-.page-explorer #explorer-jours strong { font-size:clamp(1.15rem,2vw,1.95rem); }
-.page-explorer #explorer-jours button:hover { background:#FFF4EF; }
-.page-explorer #explorer-jours button[aria-pressed="true"] { color:#fff; border-color:var(--explorer-orange); background:var(--explorer-orange); }
-.page-explorer #explorer-jours .jour-avec-evenement::after { margin-top:3px; background:#E8623D; }
-.page-explorer .explorer-filtres-rapides { justify-content:space-around; margin-top:9px; }
-.page-explorer .explorer-filtres-rapides button[aria-pressed="true"] { color:#B03F1D; background:#F3C4B4; box-shadow:0 2px 5px #B03F1D14; }
-.page-explorer #explorer-vue-liste { border-color:#E8623D; color:#B03F1D; background:#F6F3F0; }
-.page-explorer .carte-resultat { border:1px solid #F6F3F0; box-shadow:0 7px 18px #26323A24; }
-.page-explorer .carte-resultat:not([hidden]) h2 { font-family:var(--police); letter-spacing:-.027em; }
-.explorer-reservation-statut svg {
-    width:1.23em; height:1.23em; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round;
-}
-.page-explorer .carte-resultat > :is(.explorer-coeur,.explorer-partager) { background:#FFFDFB; border:1px solid #55626B; }
-.page-explorer .explorer-reservation-statut {
-    display:flex; justify-content:center; align-items:center; gap:8px; margin-top:9px;
-    padding:9px 12px; border:1px solid #F3C4B4; border-radius:11px;
-    background:#FFF4EF; color:#B03F1D; font-weight:800; text-align:center;
-}
-.page-explorer .explorer-reservation-statut:hover { background:#F3C4B4; color:#B03F1D; }
-.page-explorer .compte-resultats { margin-top:4px; color:#55626B; }
 @media(max-width:1000px) {
   .page-explorer .explorer-evenements { grid-template-columns:minmax(0,1fr); }
-}
-@media(max-width:430px) {
-  .page-explorer .carte-resultat:not([hidden]) > :is(.explorer-coeur,.explorer-partager) { width:36px; min-width:36px; max-width:36px; height:36px; }
-  .page-explorer .carte-resultat > .explorer-partager { right:55px; }
 }
 /* Méditerranée event explorer */
 .page-explorer main { width:min(100%,1820px); padding:clamp(12px,1.8vw,30px); }
 .page-explorer .explorer-evenements { gap:clamp(16px,1.45vw,26px); }
 .page-explorer .explorer-banniere { margin-bottom:16px; }
-.page-explorer .explorer-titre,
-.page-explorer .explorer-liste-titre { font-size:clamp(28px,3vw,54px); margin-bottom:20px; }
+.page-explorer .explorer-titre { font-size:clamp(28px,3vw,54px); margin-bottom:20px; }
 .page-explorer .explorer-raccourcis h2 { font-size:clamp(17px,1.55vw,28px); letter-spacing:-.04em; }
 .page-explorer .explorer-raccourcis h2::after { width:60px; }
 .page-explorer .explorer-raccourcis svg,
@@ -1426,24 +1085,11 @@ body.page-explorer {
 .page-explorer .explorer-total { color:#B03F1D; background:#FFF4EF; }
 .page-explorer .explorer-raccourcis button { margin-bottom:3px; padding:3px 10px; min-height:26px; }
 .explorer-medina { display:block; width:100%; max-width:277px; height:auto; margin:auto auto 0; padding-top:7px; mix-blend-mode:multiply; }
-.page-explorer #explorer-jours button.jour-en-vedette { color:#fff; border-color:var(--explorer-orange); background:var(--explorer-orange); }
-.page-explorer #explorer-jours :is(button[aria-pressed="true"], button.jour-en-vedette)::after { background:#fff; }
-.page-explorer #explorer-mois { font-size:clamp(1.25rem,2.3vw,2.45rem); }
-.page-explorer .carte-resultat { border-color:#E6E0DA; border-radius:24px; box-shadow:none; }
-.page-explorer .carte-resultat:not([hidden]) h2 { font-size:clamp(25px,2.75vw,49px); }
-.page-explorer .explorer-liste-compacte .carte-resultat:not([hidden]) h2 { font-size:clamp(20px,1.65vw,26px); }
-.page-explorer .explorer-carrousel:not(:has(.explorer-liste-compacte)) .event-actions .bouton { flex:1 1 40%; }
-/* Flèches à hauteur fixe, sous les boutons : le texte commence toujours plus bas et la fiche grandit si besoin. */
-.page-explorer .explorer-fleche { top:62px; }
-.page-explorer .explorer-carrousel:not(:has(.explorer-liste-compacte)) .carte-resultat { overflow:clip; }
-.page-explorer .explorer-carrousel:not(:has(.explorer-liste-compacte)) .carte-resultat .explorer-legende { padding-top:122px; }
 @media(min-width:1001px) {
   .page-explorer .explorer-evenements { grid-template-columns:minmax(0,54.5fr) minmax(0,45.5fr); }
   .page-explorer .explorer-cartographie { grid-template-columns:minmax(130px,31fr) minmax(0,69fr); }
   .page-explorer .explorer-cartographie:not(:has(.explorer-raccourcis)) { grid-template-columns:minmax(0,1fr); }
   .page-explorer #carte-evenements { height:auto; aspect-ratio:1; }
-  .page-explorer .carte-resultat { min-height:0; aspect-ratio:1.53; }
-  .page-explorer .explorer-liste-compacte .carte-resultat { aspect-ratio:auto; }
 }
 @media(max-width:580px) {
   .page-explorer .explorer-raccourcis { flex-wrap:nowrap; }
@@ -1480,13 +1126,10 @@ body.page-explorer {
 .proposition-verification ul { list-style:none; margin:0; padding:0; display:grid; gap:5px; }
 .proposition-verification li { color:#2E7D4F; }
 .proposition-verification button { text-align:left; color:#B03F1D; border:0; padding:4px 0; background:none; text-decoration:underline; }
-#details-parking-selectionne:empty { display:none; }
+#aide-carte-lieu:empty, #parking-disponible:empty, #etat-photo-auto:empty { display:none; }
 #ps-photo-web:empty { display:none; }
 #ps-photo-web { display:grid; gap:5px; }
 #ps-photo-web img { display:block; width:100%; max-height:170px; object-fit:contain; border-radius:8px; background:#F0EBE6; }
-#ps-photo-web a { font-size:.85rem; color:#B03F1D; }
-.credit-photo-evenement { display:block; margin-block:2px 5px; }
-.page-explorer .credit-photo-evenement a { color:inherit; text-decoration:underline; }
 .page-explorer .champ-evenement { position:relative; min-width:0; }
 .page-explorer .explorer-recherche .champ-evenement label { padding-inline-end:126px; }
 .page-explorer .champ-evenement button.ps-magic {
@@ -1538,18 +1181,7 @@ body.page-explorer {
 .page-explorer .fiche-pied .bouton { width:auto; margin:0; padding:13px 26px; border-radius:12px; background:#E8623D; border-color:#E8623D; color:#fff; font-weight:700; text-align:center; }
 .page-explorer .fiche-pied .bouton:hover { background:#E8623D; border-color:#E8623D; }
 .page-explorer .fiche-pied .fiche-page { color:#fff; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
-.fiche-pied .credit-photo-evenement { margin:0 0 0 auto; color:#E6E0DA; font-size:.76rem; }
 .fiche-modale-copie { position:absolute; left:0; top:0; pointer-events:none; }
-.page-explorer .fiche-modale-copie .carte-resultat { width:100%; height:100%; min-height:0 !important; aspect-ratio:auto !important; margin:0; background:transparent; border-color:transparent; box-shadow:none; }
-.page-explorer .fiche-modale-copie .photo { visibility:hidden; }
-.event-reservee { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
-.page-explorer .event-reservee .bouton { flex:1 1 190px; width:auto; margin:0; padding:9px 12px; text-align:center; }
-.page-explorer .event-reservee .event-details { display:grid; place-items:center; border-color:#fff; border-radius:11px; background:#26323A40; color:#fff; }
-.page-explorer .explorer-liste-compacte .event-reservee .bouton { padding:8px; gap:6px; font-size:.84rem; }
-.page-explorer .explorer-liste-compacte .event-reservee .event-details { border-color:#E6E0DA; background:#fff; color:#26323A; }
-@media(max-width:699px) {
-  .page-explorer .explorer-carrousel:not(:has(.explorer-liste-compacte)) .carte-resultat:has(.event-reservee) { min-height:420px; }
-}
 @media(max-height:480px) {
   .fiche-modale-contenu { padding-block:14px; }
   .page-explorer .fiche-modale-retour { margin-bottom:8px; min-height:36px; }
@@ -1572,11 +1204,6 @@ body.page-explorer {
 }
 #autre-photo[hidden] { display:none; }
 /* Recommandations */
-.explorer-vues { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
-.explorer-vues { align-items:stretch; }
-.page-explorer .explorer-vues button { width:auto; min-height:34px; margin:0 !important; padding:5px 12px; border:1px solid #E8623D; border-radius:9px; font-size:.86rem; font-weight:700; line-height:1.3; }
-.page-explorer #explorer-reco { color:#B03F1D; background:#F6F3F0; }
-.page-explorer #explorer-reco[aria-pressed="true"] { color:white; background:#E8623D; }
 #explorer-reco[hidden], #explorer-gouts[hidden], #explorer-reco-etat[hidden] { display:none; }
 #explorer-reco i { display:inline-block; font-style:normal; }
 #explorer-reco.en-cours { cursor:progress; }
@@ -1599,10 +1226,6 @@ body.page-explorer {
 #explorer-gouts small { color:#55626B; font-size:.78rem; }
 .page-explorer #resultats-evenements > .explorer-reco-note { margin:0 0 8px; color:#55626B; font-size:.88rem; }
 .explorer-reco-note button { display:inline; width:auto; min-height:0; margin:0; padding:0; border:0; background:none; box-shadow:none; color:#B03F1D; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
-.page-explorer .explorer-raison { margin:4px 0 8px; font-size:.92rem; line-height:1.35; color:inherit; }
-.explorer-raison strong { display:block; font-size:.82rem; }
-/* La raison prend de la place : la fiche est plus haute. */
-.page-explorer .explorer-carrousel:not(:has(.explorer-liste-compacte)):has(.explorer-raison) .carte-resultat:not([hidden]) { aspect-ratio:auto; min-height:430px; }
 @media (prefers-reduced-motion:reduce) {
   #explorer-reco.en-cours i { animation:none; }
 }
@@ -1623,13 +1246,8 @@ body.page-explorer {
 .reservation-etapes .faite button span::before { content:"✓"; }
 .reservation-contact { display:grid; gap:clamp(20px,2.6vw,46px); }
 [data-etape-plan]:not([hidden]) + .reservation-contact { margin-top:28px; }
-[data-etape-coordonnees] h2, .page-detail [data-verification-titre] h2 { margin:0 0 6px; font-size:clamp(26px,2.7vw,40px); line-height:1.12; letter-spacing:-.045em; }
+[data-etape-coordonnees] h2, .page-detail [data-verification-titre] h2 { margin:0 0 20px; font-size:clamp(26px,2.7vw,40px); line-height:1.12; letter-spacing:-.045em; }
 .reservation-contact h2:focus { outline:0; }
-.contact-intro { max-width:58ch; margin:0 0 20px; color:#55626B; }
-.contact-reprendre { display:inline-flex; align-items:center; gap:12px; margin:0 0 22px; padding:9px 18px 9px 13px; border:1px dashed #FF7A52; border-radius:12px; background:#F6F3F0; color:#B03F1D; font-weight:700; line-height:1.25; text-align:left; transition:background-color .2s ease,border-color .2s ease; }
-.contact-reprendre:hover:not(:disabled) { border-color:#E8623D; background:#FFF4EF; filter:none; }
-.contact-reprendre svg { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-.contact-reprendre small { display:block; color:#55626B; font-weight:500; font-size:.85rem; }
 .reservation-page-form .reservation-champs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; margin:0; }
 .champ-contact, .champ-contact.ps-email { min-width:0; margin:0; }
 .champ-contact > label, .reservation-champs .champ-contact > label { display:block; margin:0 0 6px; font-size:.95rem; font-weight:700; }
@@ -1653,7 +1271,7 @@ body.page-explorer {
 .champ-contact.invalide .champ-message small { display:none; }
 .invalide .champ-saisie { border-color:#B42318; background:#F6F3F0; }
 .invalide .champ-saisie:focus-within { box-shadow:0 0 0 4px #F3C4B480; }
-.champ-correction { margin:6px 0 0; padding:5px 11px; border:1px solid #F3C4B4; border-radius:9px; background:#FFF4EF; color:#B03F1D; font-size:.88rem; overflow-wrap:anywhere; text-align:left; }
+.champ-saisie input[readonly] { background:var(--sand); color:var(--muted); }
 .champ-quantite { width:min(100%,260px); }
 .reservation-page-entete .champ-quantite input { width:100%; }
 @keyframes champ-message { from { opacity:0; transform:translateY(-5px); } }
@@ -1679,7 +1297,6 @@ body.page-explorer {
 .billet-apercu [data-modifier] { grid-column:2; grid-row:1 / span 2; margin:0; padding:7px 14px; border:1px solid #F3C4B4; border-radius:9px; background:#F6F3F0; color:#B03F1D; font-size:.88rem; }
 .billet-apercu .billet-apercu-places [data-modifier] { border-color:#FFFFFF80; background:transparent; color:#fff; }
 .billet-apercu .billet-apercu-note { display:flex; align-items:center; gap:10px; margin-top:16px; padding-top:13px; border-top:1px solid #E6E0DA; color:#55626B; font-size:.9rem; }
-.billet-apercu-note svg { width:24px; height:24px; flex:none; fill:none; stroke:#B03F1D; stroke-width:1.7; }
 .billet-apercu:not(.en-attente) .pour-attente, .billet-apercu.en-attente .pour-billet { display:none; }
 .reservation-parcours .reservation-recap { border-radius:14px; margin-top:24px; }
 .reservation-parcours .reservation-recap.sans-plan { position:static; }
@@ -1721,7 +1338,7 @@ body.page-explorer {
   .contact-statut:empty { display:none; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .reservation-etapes li::before, .reservation-etapes button span, .contact-reprendre, .champ-saisie, .champ-valide, .billet-apercu dd { transition:none !important; }
+  .reservation-etapes li::before, .reservation-etapes button span, .champ-saisie, .champ-valide, .billet-apercu dd { transition:none !important; }
   .invalide .champ-erreur { animation:none; }
 }
 /* Page Parking : prix, étages et choix des places */
@@ -1775,7 +1392,6 @@ body.page-explorer {
 .plan-rangee { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); }
 .plan-voie { display:flex; align-items:center; justify-content:space-around; height:30px; color:#8FA0AA; font-size:1.05rem; }
 .plan-entree { margin:12px 0 0; text-align:center; color:#E6E0DA; font-weight:700; }
-.plan-note { margin:10px 0 0; color:#55626B; font-size:.85rem; }
 .place { position:relative; display:grid; place-items:center; height:60px; border-inline:1px solid #FFFFFF40; font-size:.86rem; font-weight:700; }
 .place > span { position:relative; }
 .place.occupee, .place.attribuee { grid-template-rows:1fr auto; padding:4px 0 3px; background:none; color:#E6E0DA; font-size:.72rem; font-weight:600; }
@@ -1836,10 +1452,6 @@ body.page-explorer {
 .recu-chiffres dd { margin:0; font-weight:700; }
 .recu-ma-place { font-size:1.7rem; font-weight:800; letter-spacing:-.02em; }
 .barre-total { display:none; }
-@media (max-width:1600px) {
-  .page-parking #ps-chatbot #ps-chat-ouvrir { right:12px; bottom:12px; padding:13px; }
-  .page-parking #ps-chat-ouvrir span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-}
 @media (max-width:980px) {
   .prix-calcul { grid-template-columns:1fr auto 1fr auto 1.15fr; }
   .parking-choix { grid-template-columns:minmax(0,1fr); }
@@ -1950,7 +1562,6 @@ body.page-explorer {
   .page-proposer .evenement-actions > * { width:100%; text-align:center; }
 }
 /* E-mails : liste des messages, aperçu et derniers envois */
-.courriels-intro { max-width:68ch; margin:0 0 20px; color:#55626B; }
 .courriels { display:grid; grid-template-columns:minmax(210px,270px) minmax(0,1fr); gap:24px; align-items:start; }
 .courriels-types { display:grid; gap:18px; max-height:calc(100svh - 190px); overflow:auto; padding-right:6px; }
 .courriels-types h2 { margin:0 0 6px; font-size:15px; }
@@ -1982,7 +1593,8 @@ body.page-explorer {
 /* ---------- Charte du site ---------- */
 body { color:var(--ink); font-family:var(--police); -webkit-font-smoothing:antialiased; }
 body.front { display:flex; flex-direction:column; min-height:100vh; }
-body.front > main { flex:1 0 auto; width:100%; }
+body.front > main { flex:1 0 auto; }
+:where(body.front) > main { width:100%; } /* sans priorité : les largeurs propres à chaque page passent avant */
 body.back { display:flex; min-height:100vh; background:var(--sand); }
 .main { flex:1; min-width:0; padding:22px 26px; display:flex; flex-direction:column; }
 .main > main { flex:1; width:100%; max-width:1400px; margin:0; padding:0; }
@@ -1991,65 +1603,793 @@ button, .bouton { border-radius:var(--r-btn); font-weight:600; }
 /* Menu du module, sous la barre du site */
 .module-barre { background:#fff; border-bottom:1px solid var(--line); }
 .module-barre-contenu { display:flex; align-items:center; gap:10px 22px; max-width:1280px; margin:0 auto; padding:8px 40px; min-height:56px; }
-.module-barre nav { display:flex; align-items:center; gap:6px; }
-.module-barre nav a, .module-aide { padding:7px 13px; border:0; border-radius:20px; background:none; color:var(--muted); font-size:14px; font-weight:600; white-space:nowrap; text-decoration:none; }
-.module-barre nav a:hover, .module-aide:hover:not(:disabled) { background:var(--sand); color:var(--ink); filter:none; }
-.module-barre nav a[aria-current="page"] { background:var(--coral-soft); color:var(--coral-dark); font-weight:700; }
-.module-barre .profil { display:flex; align-items:center; gap:8px; margin-left:auto; font-size:13px; color:var(--muted); }
-.module-barre .profil label { white-space:nowrap; }
-.module-barre .profil select { padding:6px 9px; border:1.5px solid var(--line); font-size:13px; }
-.module-barre .profil button { padding:6px 11px; border:1.5px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font-size:12px; }
-.module-creer { padding:9px 16px; font-size:14px; white-space:nowrap; }
+.module-barre nav { display:flex; align-items:center; gap:26px; font-size:15px; font-weight:500; }
+.module-barre nav a, .module-aide { padding:6px 0; border:0; border-bottom:2px solid transparent; border-radius:0; background:none; color:var(--ink); font-size:inherit; font-weight:inherit; line-height:inherit; white-space:nowrap; text-decoration:none; }
+.module-barre nav a:hover, .module-aide:hover:not(:disabled) { background:none; color:var(--coral-dark); filter:none; }
+.module-barre nav a[aria-current="page"] { border-bottom-color:var(--coral); color:var(--coral-dark); font-weight:700; }
 .back .module-barre { margin-bottom:22px; border:0; border-radius:var(--r-card); }
 .back .module-barre-contenu { max-width:none; padding:8px 14px; }
 @media (max-width:860px) {
   body.back { flex-direction:column; }
   .main { padding:16px; }
   .module-barre-contenu { flex-wrap:wrap; padding:8px 18px; }
-  .module-barre nav { order:3; width:100%; overflow-x:auto; scrollbar-width:none; }
-  .module-barre .profil { margin-left:0; }
-  .module-creer { margin-left:auto; }
+  .module-barre nav { gap:16px; overflow-x:auto; font-size:14px; scrollbar-width:none; }
 }
-@media (max-width:520px) { .module-barre .profil label { display:none; } }
+@media (max-width:520px) {
+  .module-barre-contenu { flex-wrap:nowrap; gap:6px; padding:8px 14px; }
+  .module-barre nav { flex:1; min-width:0; }
+}
 
-/* Titres, tableaux et largeurs du site */
+/* Titres et tableaux du site. Les pages gardent leurs propres largeurs et tailles de titre, définies plus haut. */
 body.front { background:var(--paper); }
-body.front.participant main h1:not(.accueil-intro h1, .reservation-fiche h1), body.front.participant main .explorer-liste-titre { font-size:28px; font-weight:800; line-height:1.2; letter-spacing:-.4px; }
 body.back main h1 { margin:0 0 18px; font-size:24px; font-weight:800; line-height:1.2; letter-spacing:0; }
 body.back main .proposition-entete h1 { margin:0; }
-body.back main .participants-titre h1 { margin:6px 0 18px; }
 main h2, main h3 { letter-spacing:-.2px; }
-main .accueil-intro h1 { font-size:clamp(36px,min(5vw,8.6svh),68px); font-weight:800; letter-spacing:-1.5px; line-height:1.02; }
-@media (min-width:861px) {
-  main .accueil-intro { padding-left:max(40px, calc((100vw - 1200px) / 2)); }
-  main .accueil-intro p { width:25ch; font-size:18px; line-height:1.4; }
-}
-main .accueil-actions { background:#fff; }
-main .accueil-actions .bouton { border-radius:var(--r-btn); font-size:clamp(15px,1.2vw,18px); padding:13px 24px; }
-main .accueil-actions { border-radius:var(--r-lg); padding:12px; }
+/* Accueil des événements : proportions d’origine, avec la police et les couleurs du site. */
+.accueil-module { --accueil-entete:73px; } /* barre du site, sans le menu du module */
+main .accueil-intro h1 { font-weight:800; letter-spacing:-.045em; line-height:.94; }
 main .accueil-intro h1 em { color:var(--coral-mid); }
+main .accueil-actions { background:#fff; }
+@media (max-width:800px) {
+  main .accueil-photo { min-height:120px; height:clamp(120px,calc(100svh - 523px),360px); }
+  .accueil-module:has(.accueil-billet) .accueil-photo { min-height:120px; height:clamp(120px,calc(100svh - 573px),360px); }
+}
+@media (min-width:801px) {
+  main .accueil-intro { padding-top:clamp(18px,4.2svh,50px); }
+  main .accueil-intro h1 { font-size:clamp(43px,min(6.7vw,10.2svh),112px); }
+  main .accueil-intro p { width:21ch; text-wrap:balance; }
+}
+/* Entre tablette et portable, les boutons passent au-dessus du bouton Assistant. */
+@media (min-width:801px) and (max-width:1200px) {
+  main .accueil-actions { margin-bottom:84px; }
+}
 .admin .tableau th { padding-block:11px; background:#fff; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; border-bottom:1.5px solid var(--line); }
 .admin .tableau tbody th { color:var(--ink); font-size:inherit; letter-spacing:0; text-transform:none; }
-body.page-explorer > main, body.page-proposer > main, body.page-mes-reservations > main, body.page-mes-propositions > main, body.page-parking.front > main { width:100%; max-width:1280px; margin:0 auto; padding:28px 40px 44px; }
-@media (max-width:860px) { body.page-explorer > main, body.page-proposer > main, body.page-mes-reservations > main, body.page-mes-propositions > main, body.page-parking.front > main { padding:20px 18px 36px; } }
 
-/* Titres de section et cartes du back office */
-body.front main :is(.reservation-page-entete, [data-etape-coordonnees], [data-verification-titre]) h2 { font-size:28px; font-weight:800; line-height:1.2; letter-spacing:-.4px; }
-body[class] main .panneau h2, body[class] main .evenement-form h2 { font-size:18px; }
+/* Cartes du back office */
+body.back main .panneau h2, body.back main .evenement-form h2 { font-size:18px; }
 body.back .ligne:has(> h1) { margin-bottom:18px; }
 body.back .ligne > h1 { margin:0; }
-body.back .participants-liste h2, body.back .participants-controle h2 { font-size:18px; letter-spacing:-.2px; }
-body.back .participants-evenement-infos h2 { font-size:22px; line-height:1.25; }
-body.back .participants-titre h1 span { padding:4px 11px; background:var(--coral-soft); font-size:13px; }
-body.back .participants-evenement, body.back .participants-liste, body.back .participants-table table, body.back .participants-controle input { background:#fff; }
-body.back :is(.participants-liste, .participants-controle) .bouton, body.back .participants-controle button { font-size:14px; }
-body.back main .proposition-entete p { font-size:15px; }
-body.page-mes-reservations main .module-entete .bouton { font-size:15px; }
-body.page-mes-reservations main .groupe { font-size:20px; letter-spacing:-.2px; }
 .admin .tableau .statut, .admin .tableau td span { white-space:nowrap; }
 main :is(.billet-talon h3, .billet-apercu-marque, .billet-apercu-places span) { color:#fff; }
 /* La barre du site reste en haut de l’écran, l’assistant en bas à droite. */
 main .parking-recu { top:88px; }
 main .explorer-lieu { top:88px; }
 @media (min-width:861px) { form:not([data-reservation-etapes]) > .reservation-recap, form:not([data-reservation-etapes]) .reservation-recap { padding-right:200px; } }
+/* Explorer · dates en photos et fiche de l’événement. La colonne commence avec le titre de gauche et finit avec la carte. */
+.explorer-colonne { container:fiche / inline-size; display:flex; flex-direction:column; align-self:stretch; gap:var(--pas); min-width:0; --pas:14px; }
+.explorer-colonne > * { flex:none; margin:0; }
+.explorer-colonne > .explorer-calendrier { margin-top:calc(-1 * var(--pas)); }
+.explorer-colonne [hidden] { display:none !important; }
+.explorer-calendrier-entete { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.explorer-periode { display:flex; align-items:center; gap:clamp(7px,1.4cqi,10px); }
+.explorer-periode button { display:grid; place-items:center; flex:none; width:38px; height:38px; padding:0; border:1px solid #D9D2CB; border-radius:50%; background:#fff; color:#26323A; }
+.explorer-periode button:hover:not(:disabled) { border-color:#E8623D; color:#B03F1D; filter:none; }
+.explorer-periode button:disabled { border-color:#E6E0DA; background:none; color:#A9B2B7; }
+.explorer-periode svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#explorer-mois { font-size:clamp(18px,3.35cqi,25px); font-weight:800; line-height:38px; letter-spacing:-.035em; white-space:nowrap; }
+.explorer-filtres-rapides { display:flex; flex-wrap:wrap; gap:2px; }
+.explorer-filtres-rapides button { min-height:36px; padding:0 clamp(9px,1.75cqi,14px); border:0; border-radius:999px; background:none; color:#55626B; font-size:clamp(13.5px,2.1cqi,15px); font-weight:600; white-space:nowrap; }
+.explorer-filtres-rapides button:hover { background:#F6F3F0; color:#26323A; filter:none; }
+.explorer-filtres-rapides button[aria-pressed="true"] { background:#FDEEE8; color:#B03F1D; }
+#explorer-jours {
+    --vignettes:5; --ecart:12px; position:relative; display:grid; grid-auto-flow:column; gap:var(--ecart);
+    grid-auto-columns:calc((100% - (var(--vignettes) - 1) * var(--ecart)) / var(--vignettes));
+    margin:14px -7px 0; padding:0 7px 2px; overflow-x:auto; overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory; scroll-padding-inline:7px; scrollbar-width:none;
+}
+#explorer-jours::-webkit-scrollbar { display:none; }
+.explorer-date { display:flex; flex-direction:column; min-width:0; padding:0; border:0; border-radius:12px; background:none; color:#26323A; text-align:left; scroll-snap-align:start; }
+.explorer-date:hover:not(:disabled) { filter:none; }
+.explorer-date > span:first-child { display:flex; align-items:baseline; gap:6px; margin-bottom:9px; white-space:nowrap; }
+.explorer-date strong { font-size:clamp(22px,3.7cqi,28px); font-weight:800; line-height:1; letter-spacing:-.03em; }
+.explorer-date small { min-width:0; overflow:hidden; text-overflow:ellipsis; color:#55626B; font-size:clamp(13px,2.1cqi,15px); font-weight:500; }
+.explorer-date img { display:block; width:100%; height:clamp(54px,min(12.5cqi,10svh),104px); object-fit:cover; border-radius:12px; background:#F0EBE6; transition:box-shadow .18s ease; }
+.explorer-date:hover img { box-shadow:0 0 0 3px #FFFDFB,0 0 0 5px #F3C4B4; }
+.explorer-date[aria-pressed="true"] img { box-shadow:0 0 0 3px #FFFDFB,0 0 0 6px #E8623D; }
+.explorer-date[aria-pressed="true"] :is(strong,small) { color:#B03F1D; }
+.explorer-date-titre { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:11px; font-size:clamp(13px,2.05cqi,15px); font-weight:600; line-height:1.3; overflow-wrap:anywhere; text-wrap:balance; }
+.explorer-carrousel { position:relative; display:grid; min-width:0; }
+.page-explorer #resultats-evenements { display:flex; flex-direction:column; min-width:0; transition:opacity .15s ease; }
+.page-explorer #resultats-evenements[aria-busy="true"] { opacity:.55; }
+.carte-resultat { position:relative; flex:1 0 auto; display:flex; min-height:280px; overflow:hidden; border:1px solid #E6E0DA; border-radius:22px; background:#fff; color:#26323A; outline:0; }
+.carte-resultat > .photo { position:absolute; inset:0 0 0 auto; width:55%; height:100%; aspect-ratio:auto; border-radius:0; object-position:50% 25%; }
+.explorer-legende { display:flex; flex-direction:column; justify-content:center; width:45%; min-width:0; padding:clamp(16px,min(4cqi,3.4svh),32px) clamp(16px,3.2cqi,28px) clamp(16px,min(4cqi,3.4svh),32px) clamp(20px,4cqi,32px); }
+.explorer-legende h2 { margin:0 0 clamp(8px,1.9svh,18px); color:#26323A; font-size:clamp(26px,min(6.4cqi,6svh),50px); font-weight:800; line-height:1.07; letter-spacing:-.045em; overflow-wrap:anywhere; hyphens:auto; text-wrap:balance; }
+.explorer-legende h2.titre-long { font-size:clamp(21px,min(4.3cqi,4.3svh),34px); letter-spacing:-.035em; }
+.explorer-raison { margin:0 0 10px; color:#55626B; font-size:.9rem; line-height:1.4; }
+.explorer-raison strong { display:block; color:#B03F1D; }
+.event-meta { display:grid; gap:7px; color:#55626B; font-size:clamp(14px,2.25cqi,16px); line-height:1.35; }
+.event-meta > span { display:flex; align-items:flex-start; gap:8px; }
+.event-meta svg { flex:none; width:18px; height:1.35em; fill:none; stroke:#D9502B; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.explorer-legende .badge { align-self:flex-start; margin:10px 0 0; padding:0; background:none; color:#23714A; font-size:clamp(14px,2.25cqi,16px); }
+.explorer-legende .badge.complet { color:#B42318; }
+.event-actions, .event-reservee { display:grid; gap:9px; margin-top:clamp(16px,3.6cqi,28px); }
+.explorer-legende .bouton { display:flex; align-items:center; justify-content:center; gap:8px; min-height:clamp(40px,5.8svh,46px); padding:6px 10px; border-color:#E8623D; border-radius:12px; background:#E8623D; color:#fff; font-size:15px; line-height:1.2; text-align:center; }
+.explorer-legende .bouton:hover { border-color:#D9502B; background:#D9502B; filter:none; }
+.explorer-legende .bouton.secondaire { border-color:#D9D2CB; background:#fff; color:#26323A; }
+.explorer-legende .bouton.secondaire:hover { border-color:#26323A; }
+.explorer-legende .bouton.explorer-reservation-statut { border-color:#F3C4B4; background:#FFF4EF; color:#B03F1D; font-size:14px; }
+.explorer-legende .bouton.explorer-reservation-statut:hover { border-color:#E8623D; }
+.explorer-reservation-statut svg { flex:none; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.carte-resultat > button { position:absolute; z-index:1; top:14px; right:14px; display:grid; place-items:center; width:42px; height:42px; padding:0; border:0; border-radius:50%; background:#fff; color:#26323A; box-shadow:0 2px 8px #26323A2e; }
+.carte-resultat > button:hover { background:#FFF4EF; color:#B03F1D; filter:none; }
+.carte-resultat > .explorer-partager { right:64px; }
+.carte-resultat > button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linejoin:round; }
+.explorer-coeur[aria-pressed="true"] { color:#B42318; }
+.explorer-coeur[aria-pressed="true"] svg { fill:currentColor; }
+.explorer-fleche { position:absolute; top:50%; z-index:2; display:grid; place-items:center; width:46px; height:64px; padding:0; border:0; border-radius:12px; background:none; color:#fff; transform:translateY(-50%); }
+.explorer-fleche:hover:not(:disabled) { background:none; filter:none; }
+.explorer-fleche.precedente { left:calc(45% + 8px); }
+.explorer-fleche.suivante { right:8px; }
+.explorer-fleche svg { width:27px; height:44px; fill:currentColor; overflow:visible; filter:drop-shadow(0 0 2px #26323Ab3) drop-shadow(0 1px 5px #26323A80); transition:transform .15s ease; }
+.explorer-fleche.precedente svg { transform:scaleX(-1); }
+.explorer-fleche.suivante:hover svg { transform:translateX(3px); }
+.explorer-fleche.precedente:hover svg { transform:translateX(-3px) scaleX(-1); }
+.explorer-vues { display:flex; flex-wrap:wrap; gap:9px; }
+.explorer-vues button { display:flex; align-items:center; gap:9px; min-height:42px; padding:0 15px; border:1px solid #D9D2CB; border-radius:12px; background:#fff; color:#26323A; font-size:15px; }
+.explorer-vues button:hover:not(:disabled) { border-color:#26323A; filter:none; }
+.explorer-vues button[aria-pressed="true"] { border-color:#E8623D; background:#FDEEE8; color:#B03F1D; }
+.explorer-vues svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#explorer-message-partage { font-size:.9rem; }
+.explorer-vide { flex:1; display:grid; place-content:center; justify-items:center; gap:14px; min-height:220px; margin:0; border-radius:22px; text-align:center; }
+.explorer-vide p { margin:0; font-size:1.05rem; }
+/* Les centres d’intérêt prennent la place de la fiche. */
+.explorer-colonne:has(#explorer-gouts:not([hidden])) .explorer-carrousel { display:none; }
+/* Sous la fiche, pour ne pas décaler la photo. */
+.page-explorer #resultats-evenements:not(.explorer-liste-compacte) > .explorer-reco-note { order:1; margin:8px 0 0; }
+@container fiche (max-width:604px) {
+  .jour-semaine { display:none; }
+}
+/* Pendant le chargement, seule la première fiche est visible. */
+@media (scripting:enabled) {
+  .explorer-colonne:has(.explorer-calendrier[hidden]) .carte-resultat ~ .carte-resultat { display:none; }
+}
+/* Colonne étroite et téléphone : la photo passe au-dessus du texte. */
+@container fiche (max-width:539px) {
+  #explorer-jours { --vignettes:4; --ecart:10px; }
+  .explorer-date-titre { -webkit-line-clamp:1; text-wrap:wrap; }
+  .carte-resultat { --photo:clamp(125px,17svh,200px); flex-direction:column; }
+  .carte-resultat > .photo { position:static; flex:none; width:100%; height:var(--photo); }
+  .explorer-legende { flex:1; width:auto; padding:14px 18px 16px; }
+  .explorer-legende h2 { margin-bottom:6px; font-size:clamp(23px,6.4cqi,28px); }
+  .explorer-legende h2.titre-long { font-size:clamp(21px,5cqi,25px); }
+  .event-meta { gap:4px; font-size:15px; }
+  .jour-semaine { display:inline; }
+  .explorer-legende .badge { margin-top:7px; font-size:15px; }
+  .event-actions, .event-reservee { grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); }
+  .explorer-fleche { top:clamp(75px,10.5svh,115px); }
+  .explorer-vues { gap:7px; }
+  .explorer-vues button { gap:7px; padding:0 11px; font-size:14px; }
+  .explorer-fleche.precedente { left:4px; }
+  .explorer-fleche.suivante { right:4px; }
+}
+@container fiche (max-width:399px) {
+  #explorer-jours { --vignettes:2.6; }
+  .explorer-date img { height:80px; }
+  .explorer-filtres-rapides button { padding-inline:9px; }
+  .explorer-vues button { flex:1 1 auto; justify-content:center; padding-inline:10px; }
+}
+/* Liste : toutes les fiches, plus petites. */
+.explorer-liste-compacte { gap:10px; }
+.explorer-liste-compacte .carte-resultat { flex:none; flex-direction:row; min-height:0; border-radius:16px; }
+.explorer-liste-compacte .carte-resultat > .photo { position:absolute; inset:0 auto 0 0; width:clamp(92px,23cqi,150px); height:100%; }
+.explorer-liste-compacte .explorer-legende { flex:1; width:auto; margin-left:clamp(92px,23cqi,150px); padding:13px 15px 14px; }
+.explorer-liste-compacte .explorer-legende h2 { margin:0 0 5px; padding-right:78px; font-size:1.15rem; line-height:1.2; letter-spacing:-.025em; }
+.explorer-liste-compacte .event-meta { gap:2px; font-size:14px; }
+.explorer-liste-compacte .jour-semaine { display:inline; }
+.explorer-liste-compacte .badge { margin-top:5px; font-size:14px; }
+.explorer-liste-compacte :is(.event-actions,.event-reservee) { grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); margin-top:10px; }
+.explorer-liste-compacte .bouton { min-height:38px; font-size:14px; }
+.explorer-liste-compacte .carte-resultat > button { top:9px; right:9px; width:34px; height:34px; border:1px solid #E6E0DA; box-shadow:none; }
+.explorer-liste-compacte .carte-resultat > .explorer-partager { right:48px; }
+.explorer-liste-compacte .carte-resultat > button svg { width:17px; height:17px; }
+@media (min-width:1001px) {
+  .explorer-calendrier-entete { min-height:42px; }
+  /* La liste des gouvernorats s’arrête au bas de la carte : l’illustration prend la place qui reste. */
+  .page-explorer .explorer-medina { flex:1 1 0; min-height:0; margin:0 auto; object-fit:contain; object-position:50% 100%; }
+  .explorer-carrousel { flex:1 0 auto; }
+  .explorer-carrousel:has(.explorer-liste-compacte) { flex:1 1 0; min-height:300px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#D9D2CB transparent; padding-right:8px; }
+}
+@media (min-width:1500px) {
+  #explorer-jours { margin-top:20px; }
+}
+@media (min-width:1001px) and (max-width:1499px) {
+  .explorer-date img { height:clamp(54px,10.2cqi,80px); }
+  .explorer-legende { padding-block:17px; }
+}
+@media (min-width:1001px) and (max-width:1699px) {
+  .page-explorer .explorer-raccourcis h2 { margin-bottom:8px; }
+  .page-explorer .explorer-raccourcis button { min-height:0; margin-bottom:3px; padding-block:1px; }
+}
+@media (max-width:1000px) {
+  .carte-resultat { min-height:360px; }
+  .explorer-liste-compacte .carte-resultat { min-height:0; }
+  /* Une longue liste : ses boutons restent au-dessus. */
+  .explorer-carrousel:has(.explorer-liste-compacte) { order:1; }
+}
+@media (min-width:1001px) and (max-height:720px) {
+  .explorer-colonne { --pas:10px; }
+  #explorer-jours { margin-top:8px; }
+  .explorer-date > span:first-child { margin-bottom:7px; }
+  .explorer-date img { height:54px; }
+  .explorer-date-titre { -webkit-line-clamp:1; margin-top:9px; text-wrap:wrap; }
+  .carte-resultat { min-height:240px; }
+  .explorer-legende { justify-content:flex-start; padding-block:14px; }
+  .explorer-legende h2 { margin-bottom:6px; font-size:30px; }
+  .explorer-legende h2.titre-long { font-size:21px; }
+  .event-meta { gap:4px; }
+  .explorer-legende .badge { margin-top:6px; }
+  .event-actions, .event-reservee { gap:7px; margin-top:12px; }
+  .explorer-legende .bouton { min-height:36px; }
+  .explorer-vues button { min-height:38px; }
+}
+/* Recommandations : la raison prend de la place, le reste se resserre pour que tout tienne. */
+@media (min-width:1001px) and (max-width:1600px) {
+  .explorer-colonne:has(.explorer-raison) { --pas:10px; }
+  .explorer-colonne:has(.explorer-raison) #explorer-jours { margin-top:8px; }
+  .explorer-colonne:has(.explorer-raison) .explorer-date img { height:54px; }
+  .explorer-colonne:has(.explorer-raison) .explorer-date-titre { -webkit-line-clamp:1; margin-top:9px; text-wrap:wrap; }
+  .carte-resultat:has(.explorer-raison) .explorer-legende { padding-block:14px; }
+  .carte-resultat:has(.explorer-raison) h2 { margin-bottom:6px; font-size:clamp(21px,4.2cqi,28px); }
+  .carte-resultat:has(.explorer-raison) .event-meta { gap:3px; }
+  .carte-resultat:has(.explorer-raison) .badge { margin-top:5px; }
+  .carte-resultat:has(.explorer-raison) .bouton { min-height:37px; }
+  .carte-resultat:has(.explorer-raison) .explorer-raison { margin-bottom:7px; line-height:1.33; }
+  .carte-resultat:has(.explorer-raison) :is(.event-actions,.event-reservee) { gap:7px; margin-top:11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .explorer-date img, .explorer-fleche svg { transition:none; }
+}
+/* La copie animée de la fiche garde la même mise en page que l’original. */
+.fiche-modale-copie { container:fiche / inline-size; display:flex; }
+.page-explorer .fiche-modale-copie .carte-resultat { flex:1; min-width:0; min-height:0; border-color:transparent; background:none; }
+.page-explorer .fiche-modale-copie .photo { visibility:hidden; }
+.ouvrir-lieux { display:grid; }
+.ouvrir-lieux svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+/* Participants · l’événement, le scanner et la liste */
+.participants-titre h1 { margin:6px 0 18px; }
+.page-participants svg { width:1.15em; height:1.15em; flex:none; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.participants-texte-cache { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.participants-evenement { display:grid; grid-template-columns:minmax(190px,24%) minmax(200px,1fr) auto; align-items:stretch; min-height:172px; overflow:hidden; border:1px solid var(--line); border-radius:20px; background:#fff; }
+.participants-evenement > img { display:block; width:100%; height:0; min-height:100%; object-fit:cover; }
+.participants-evenement-infos { display:grid; align-content:center; justify-items:start; gap:7px; padding:18px clamp(16px,2vw,30px); overflow-wrap:anywhere; }
+.participants-evenement-infos h2 { margin:2px 0 1px; font-size:24px; line-height:1.2; letter-spacing:-.4px; }
+.participants-evenement-infos p { display:flex; gap:8px; align-items:center; margin:0; color:#55626B; }
+.participants-evenement-infos svg { color:#B03F1D; }
+.participants-moment { padding:3px 11px; border-radius:99px; background:#FDEEE8; color:#B03F1D; font-size:13px; font-weight:700; }
+.participants-indicateurs { display:flex; align-items:center; gap:clamp(18px,2.2vw,34px); padding:16px clamp(18px,2vw,30px); border-left:1px solid var(--line); }
+.participants-jauge { position:relative; width:126px; text-align:center; }
+.participants-jauge svg { display:block; width:112px; height:112px; margin:0 auto; transform:rotate(-90deg); }
+.participants-jauge circle { stroke:#F0EBE6; stroke-width:10; }
+.participants-jauge .participants-jauge-part { stroke:#23714A; transition:stroke-dasharray .6s cubic-bezier(.2,.8,.25,1); }
+.participants-jauge .est-vide { stroke:none; }
+.participants-jauge p { position:absolute; inset:0 0 auto; display:grid; align-content:center; height:112px; margin:0; }
+.participants-jauge strong { font-size:32px; line-height:1; letter-spacing:-1px; }
+.participants-jauge p span { margin-top:3px; color:#55626B; font-size:13px; }
+.participants-jauge small { display:block; margin-top:5px; color:#55626B; font-size:13px; }
+.participants-indicateurs dl { display:grid; gap:9px; margin:0; }
+.participants-indicateurs dl > div { display:flex; align-items:baseline; justify-content:space-between; gap:22px; }
+.participants-indicateurs dl > div + div { padding-top:9px; border-top:1px solid var(--line); }
+.participants-indicateurs dt { color:#55626B; font-size:14px; }
+.participants-indicateurs dd { margin:0; font-size:20px; font-weight:800; font-variant-numeric:tabular-nums; }
+
+.participants-espace { display:grid; grid-template-columns:minmax(330px,390px) minmax(0,1fr); align-items:start; gap:20px; margin-top:20px; }
+/* Scanner */
+.participants-controle { display:flex; flex-direction:column; gap:14px; min-width:0; padding:18px; border-radius:20px; background:#26323A; color:#fff; }
+.participants-controle [hidden], .participants-table [hidden], .participants-filtres [hidden], .participants-outils[hidden] { display:none; }
+.scan-entete { display:flex; align-items:center; gap:8px; }
+.scan-entete h2 { flex:1; margin:0; color:#fff; font-size:18px; letter-spacing:-.2px; }
+.scan-compte { display:none; }
+.scan-outil { display:grid; place-items:center; flex:none; width:40px; height:40px; padding:0; border:1px solid #FFFFFF2E; border-radius:12px; background:#FFFFFF14; color:#fff; font-size:17px; }
+.scan-outil:hover:not(:disabled) { background:#FFFFFF29; filter:none; }
+#scan-son[aria-pressed="false"] .scan-ondes, #scan-son[aria-pressed="true"] .scan-muet { display:none; }
+.scan-cadre { position:relative; display:grid; place-items:center; overflow:hidden; width:100%; aspect-ratio:1; border-radius:16px; background:radial-gradient(circle at 50% 38%,#3A4A54,#1A2329 72%); isolation:isolate; }
+#camera-billet { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.scan-trace { position:absolute; inset:0; z-index:1; width:100%; height:100%; }
+.page-participants .scan-trace { width:100%; height:100%; }
+.scan-trace polygon { fill:#E8623D4D; stroke:#FF8A66; stroke-width:4; }
+.scan-viseur { position:absolute; inset:11%; z-index:1; pointer-events:none; transition:inset .35s cubic-bezier(.2,.8,.25,1); }
+.scan-viseur i { position:absolute; width:38px; height:38px; border:solid #E8623D; border-width:4px 0 0 4px; border-radius:14px 0 0; }
+.scan-viseur i:nth-child(2) { right:0; transform:rotate(90deg); }
+.scan-viseur i:nth-child(3) { right:0; bottom:0; transform:rotate(180deg); }
+.scan-viseur i:nth-child(4) { bottom:0; transform:rotate(270deg); }
+.scan-viseur b { position:absolute; inset:6px 10px auto; height:3px; border-radius:3px; background:#FF8A66; box-shadow:0 0 18px 5px #E8623D80; opacity:0; }
+.est-en-direct .scan-viseur b { opacity:1; animation:scan-ligne 2.4s ease-in-out infinite alternate; }
+.est-depot .scan-viseur { inset:5%; }
+@keyframes scan-ligne { to { top:calc(100% - 9px); } }
+.scan-accueil { position:relative; z-index:2; display:grid; justify-items:stretch; gap:10px; width:min(68%,250px); }
+.page-participants .scan-accueil > svg { justify-self:center; width:72px; height:72px; margin-bottom:12px; color:#fff; stroke-width:2.2; stroke-linejoin:round; }
+.scan-accueil :is(button,.bouton) { min-height:46px; border-radius:12px; font-size:15px; }
+#scanner-billet { background:#D9502B; border-color:#D9502B; color:#fff; }
+#ouvrir-image-billet { position:relative; display:grid; place-items:center; padding:8px 10px; border-color:#FFFFFF3D; background:#FFFFFF14; color:#fff; font-size:14px; text-align:center; }
+#ouvrir-image-billet[hidden] { display:none; }
+#image-controle-billet { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#ouvrir-image-billet:focus-within { outline:3px solid #E8623D; outline-offset:3px; }
+.scan-commandes { position:absolute; inset:auto 12px 12px; z-index:2; display:flex; justify-content:center; gap:8px; }
+.scan-commandes button { min-height:42px; border:1px solid #FFFFFF3D; border-radius:12px; background:#1A2329D9; color:#fff; font-size:14px; }
+.scan-commandes .scan-outil { width:42px; }
+.scan-commandes .scan-outil[aria-pressed="true"] { background:#fff; color:#26323A; }
+#resultat-controle-billet { position:absolute; inset:0; z-index:3; }
+.scan-resultat { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; height:100%; padding:16px; overflow:auto; background:#26323A; color:#fff; text-align:center; animation:scan-entre .28s cubic-bezier(.2,.8,.25,1); }
+@keyframes scan-entre { from { opacity:0; transform:scale(1.04); } }
+.scan-resultat p { margin:0; }
+.scan-symbole { display:grid; place-items:center; flex:none; width:58px; height:58px; border-radius:50%; background:#fff; color:#23714A; }
+.page-participants .scan-symbole svg { width:34px; height:34px; stroke-width:2.8; }
+.scan-valide { background:#fff; color:#26323A; }
+.scan-valide .scan-symbole { background:#E3F1E8; }
+.scan-arrive { background:#23714A; }
+.scan-utilise, .scan-autre { background:#9A5B00; }
+.scan-utilise .scan-symbole, .scan-autre .scan-symbole { color:#9A5B00; }
+.scan-annule, .scan-invalide { background:#B42318; }
+.scan-annule .scan-symbole, .scan-invalide .scan-symbole { color:#B42318; }
+.scan-verdict { font-size:15px; font-weight:700; }
+.scan-verdict:focus { outline:none; }
+.scan-valide .scan-verdict { color:#23714A; }
+.scan-nom { font-size:27px; font-weight:800; line-height:1.15; letter-spacing:-.6px; overflow-wrap:anywhere; }
+.scan-places, .participants-places { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+.scan-places { justify-content:center; }
+.scan-places li { padding:4px 11px; border-radius:9px; background:#fff; color:#26323A; font-size:16px; font-weight:800; }
+.scan-valide .scan-places li { background:#26323A; color:#fff; }
+.scan-detail { font-size:15px; }
+.scan-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:8px; }
+.scan-actions :is(button,.bouton) { min-height:44px; padding:9px 18px; border-radius:12px; background:#fff; border-color:#fff; color:#26323A; font-size:15px; }
+.scan-valide .scan-actions [data-controle-action="valider"] { background:#23714A; border-color:#23714A; color:#fff; }
+.scan-valide .scan-actions .secondaire { border-color:#D9D2CB; }
+.scan-autre .scan-actions .secondaire { background:transparent; color:#fff; }
+.scan-erreur:empty, #etat-scan:empty, .participants-erreur:empty, .scan-dernieres:not(:has(h3)) { display:none; }
+.scan-valide .scan-erreur { color:#B42318; }
+.est-minute { position:relative; }
+.est-minute::after { content:""; position:absolute; inset:auto 0 0; height:5px; background:#fff; transform-origin:0 50%; animation:scan-minute var(--duree) linear forwards; }
+@keyframes scan-minute { to { transform:scaleX(0); } }
+#etat-scan { margin:0; font-size:14px; }
+.scan-auto { position:relative; display:flex; align-items:center; gap:11px; min-height:32px; font-size:15px; font-weight:600; cursor:pointer; }
+.scan-auto input { position:absolute; opacity:0; width:44px; height:26px; margin:0; cursor:pointer; }
+.scan-auto span { position:relative; flex:none; width:44px; height:26px; border-radius:99px; background:#5B6B75; transition:background .2s; }
+.scan-auto span::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
+.scan-auto input:checked + span { background:#D9502B; }
+.scan-auto input:checked + span::after { transform:translateX(18px); }
+.scan-auto input:focus-visible + span { outline:3px solid #E8623D; outline-offset:3px; }
+#formulaire-controle-billet { padding-top:14px; border-top:1px solid #FFFFFF24; }
+#formulaire-controle-billet > label { display:block; margin-bottom:7px; font-size:14px; font-weight:600; }
+#formulaire-controle-billet > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+#code-billet { width:100%; min-width:0; min-height:46px; margin:0; border:1px solid #FFFFFF38; border-radius:12px; background:#1D272D; color:#fff; }
+#code-billet::placeholder { color:#B6C1C8; opacity:1; }
+#formulaire-controle-billet button { min-height:46px; border-color:#fff; border-radius:12px; background:#fff; color:#26323A; font-size:14px; }
+.scan-dernieres { padding-top:14px; border-top:1px solid #FFFFFF24; }
+.scan-dernieres h3 { margin:0 0 6px; color:#fff; font-size:14px; }
+.scan-dernieres ul { margin:0; padding:0; list-style:none; }
+.scan-dernieres li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:baseline; gap:9px; padding:5px 0; font-size:14px; }
+.scan-dernieres li span { font-weight:700; }
+.scan-dernieres small { overflow:hidden; color:#C6D0D6; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+.scan-dernieres time { color:#8FDBB1; font-weight:700; font-variant-numeric:tabular-nums; }
+/* Plein écran, pour la personne à l’entrée */
+html.scan-ouvert { overflow:hidden; }
+.scan-plein { position:fixed; inset:0; z-index:2500; overflow:auto; border-radius:0; padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom)); }
+.scan-plein > * { width:min(100%,680px); margin-inline:auto; }
+.scan-plein .scan-cadre { flex:1 1 auto; min-height:300px; aspect-ratio:auto; }
+.scan-plein .scan-viseur { inset:auto; width:min(74%,46svh); aspect-ratio:1; }
+.scan-plein .scan-compte { display:block; font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+.scan-plein .scan-dernieres { display:none; }
+.scan-plein .scan-nom { font-size:clamp(30px,6vw,46px); }
+.scan-plein .scan-verdict { font-size:19px; }
+.scan-plein .scan-places li { font-size:21px; }
+
+/* Liste */
+.participants-liste { container:participants / inline-size; min-width:0; padding:20px 22px 10px; border:1px solid var(--line); border-radius:20px; background:#fff; }
+.participants-liste-entete { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+.participants-liste-entete h2 { flex:1 1 auto; margin:0; font-size:18px; letter-spacing:-.2px; }
+.participants-liste-entete form { margin:0; }
+.participants-liste .bouton-export { display:inline-flex; align-items:center; gap:7px; min-height:42px; border-color:#D9D2CB; background:#fff; color:#26323A; font-size:14px; }
+.participants-liste .bouton-export svg { color:#B03F1D; }
+.participants-outils { display:grid; gap:12px; margin-bottom:8px; }
+.participants-recherche { display:flex; align-items:center; position:relative; margin:0; }
+.page-participants .participants-recherche svg { position:absolute; left:14px; width:19px; height:19px; color:#55626B; pointer-events:none; }
+.participants-recherche input { width:100%; min-height:46px; margin:0; padding-left:42px; border-radius:12px; background:#F6F3F0; }
+.participants-filtres { display:flex; flex-wrap:wrap; gap:7px; }
+.participants-filtres button { min-height:36px; padding:5px 13px; border:1px solid #D9D2CB; border-radius:99px; background:#fff; color:#26323A; font-size:14px; }
+.participants-filtres button span { margin-left:3px; color:#55626B; font-variant-numeric:tabular-nums; }
+.participants-filtres button[aria-pressed="true"] { border-color:#26323A; background:#26323A; color:#fff; }
+.participants-filtres button[aria-pressed="true"] span { color:#fff; }
+.participants-table table { width:100%; border-collapse:collapse; border:0; background:none; }
+.participants-table th, .participants-table td { padding:13px 8px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; vertical-align:middle; }
+.participants-table tbody tr:last-child > *, .participants-table tbody tr:has(+ #participants-aucun-resultat[hidden]) > * { border-bottom:0; }
+.participants-table thead th { padding-block:9px; color:#55626B; font-size:13px; font-weight:600; }
+.participants-table :is(th,td):first-child { padding-left:0; }
+.participants-table :is(th,td):last-child { width:52px; padding-right:0; text-align:right; }
+.participants-table form { margin:0; }
+.participants-personne { display:flex; align-items:center; gap:11px; font-weight:700; overflow-wrap:anywhere; }
+.participants-personne small { display:block; color:#55626B; font-size:14px; font-weight:500; }
+.participants-initiale { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:50%; background:#FDEEE8; color:#B03F1D; }
+.ligne-arrive .participants-initiale { background:#E3F1E8; color:#23714A; }
+.ligne-annule .participants-initiale, .ligne-attente .participants-initiale { background:#F0EBE6; color:#55626B; }
+.ligne-annule .participants-personne { color:#55626B; }
+.participants-places li { padding:3px 9px; border:1px solid #D9D2CB; border-radius:8px; background:#fff; font-size:14px; font-weight:700; white-space:nowrap; }
+.participants-badge { display:inline-block; padding:4px 11px; border-radius:99px; background:#F0EBE6; color:#55626B; font-size:14px; font-weight:700; white-space:nowrap; }
+.participants-badge.confirmee { background:#FDEEE8; color:#B03F1D; }
+.participants-heure { display:inline-flex; align-items:center; gap:6px; color:#23714A; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.page-participants .participants-heure svg { width:20px; height:20px; stroke-width:2.6; }
+.participants-arrivee { min-height:42px; padding:8px 15px; border:1px solid #23714A; border-radius:12px; background:#fff; color:#23714A; font-size:14px; white-space:nowrap; }
+.participants-arrivee:hover:not(:disabled) { background:#23714A; color:#fff; filter:none; }
+.participants-icone { display:inline-grid; place-items:center; width:42px; height:42px; padding:0; border:1px solid transparent; border-radius:12px; background:none; color:#55626B; font-size:17px; }
+.participants-icone:hover:not(:disabled) { background:#F0EBE6; color:#26323A; filter:none; }
+.participants-icone.est-retrait:hover { background:#FCEAE8; color:#B42318; }
+.participants-vide td { padding:26px 0; color:#55626B; text-align:center; }
+.participants-erreur { margin:4px 0 10px; color:#B42318; font-weight:600; }
+.vient-d-arriver { animation:participant-arrive 2.4s ease-out; }
+@keyframes participant-arrive { 0%, 45% { background:#E3F1E8; } }
+@container participants (max-width:560px) {
+  .participants-liste-entete h2 { flex-basis:100%; }
+  .participants-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .participants-table table, .participants-table tbody { display:block; }
+  .participants-table tr:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:9px 10px; padding:13px 0; border-bottom:1px solid var(--line); }
+  .participants-table tbody tr:last-child, .participants-table tbody tr:has(+ #participants-aucun-resultat[hidden]) { border-bottom:0; }
+  .participants-table :is(th,td) { padding:0; border:0; }
+  .participants-table tr > :nth-child(4) { grid-area:1 / 2; }
+  .participants-table tr > :nth-child(3) { text-align:right; }
+  .participants-table .participants-vide { grid-template-columns:minmax(0,1fr); }
+}
+.participants-dialogue { width:min(400px,calc(100vw - 28px)); padding:24px; border:0; border-radius:20px; background:#fff; color:#26323A; box-shadow:0 24px 80px #26323A55; }
+.participants-dialogue::backdrop { background:#26323AA6; }
+.participants-dialogue h2 { margin:0 0 8px; font-size:20px; overflow-wrap:anywhere; }
+.participants-dialogue form { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:18px 0 0; }
+.participants-dialogue button { min-height:46px; border-radius:12px; }
+.participants-dialogue .secondaire { border-color:#D9D2CB; color:#26323A; }
+.participants-dialogue .est-retrait { border-color:#B42318; background:#B42318; }
+@media (max-width:1240px) {
+  .participants-evenement { grid-template-columns:minmax(150px,30%) minmax(0,1fr); }
+  .participants-indicateurs { grid-column:1 / -1; justify-content:space-between; border-top:1px solid var(--line); border-left:0; }
+  .participants-indicateurs dl { grid-template-columns:repeat(3,auto); flex:1; gap:16px; }
+  .participants-indicateurs dl > div, .participants-indicateurs dl > div + div { display:block; padding:0 0 0 16px; border:0; border-left:1px solid var(--line); }
+  .participants-indicateurs dd { font-size:26px; }
+}
+@media (max-width:1000px) {
+  .participants-espace { grid-template-columns:minmax(0,1fr); }
+  .participants-controle:not(.scan-plein) .scan-cadre { width:min(100%,460px); margin-inline:auto; }
+}
+@media (max-width:560px) {
+  .participants-evenement { grid-template-columns:minmax(0,1fr); }
+  .participants-evenement > img { height:130px; min-height:0; }
+  .participants-indicateurs { flex-direction:column; align-items:stretch; }
+  .participants-jauge { margin:0 auto; }
+  .participants-indicateurs dl { gap:8px; }
+  .participants-indicateurs dl > div, .participants-indicateurs dl > div + div { padding:0 6px; border:0; text-align:center; }
+  .participants-indicateurs dt { font-size:13px; line-height:1.25; }
+  .participants-liste { padding-inline:16px; }
+  .participants-liste .bouton-export { flex:1; justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .est-en-direct .scan-viseur b { animation:none; top:50%; }
+  .scan-resultat, .vient-d-arriver { animation:none; }
+}
+/* Gestion · la recherche et son bouton IA */
+.champ-gestion { position:relative; flex:1 1 320px; min-width:0; }
+.champ-gestion > svg { position:absolute; left:14px; top:50%; width:20px; height:20px; transform:translateY(-50%); fill:none; stroke:#B03F1D; stroke-width:2; stroke-linecap:round; pointer-events:none; }
+.champ-gestion > input { width:100%; min-height:48px; margin:0; padding:11px 148px 11px 44px; border-radius:12px; text-overflow:ellipsis; }
+.champ-gestion > button.ps-magic { position:absolute; right:7px; top:50%; min-height:34px; margin:0; padding:5px 12px; font-size:13px; transform:translateY(-50%); }
+/* Gestion · vue d’ensemble */
+.page-gestion main svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.page-gestion main > .message { display:flex; align-items:center; gap:10px; margin:0 0 16px; font-weight:600; transition:opacity .4s ease, transform .4s ease; }
+.page-gestion main > .message.confirmee::before { content:"✓"; display:grid; place-items:center; flex:none; width:22px; height:22px; border-radius:50%; background:#23714A; color:#fff; font-size:13px; }
+.page-gestion main > .message.s-efface { opacity:0; transform:translateY(-6px); }
+.gestion-chiffres { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr); gap:14px; margin-bottom:18px; }
+.gestion-chiffre { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:2px 14px; min-height:104px; padding:16px 18px; border:1px solid var(--line); border-radius:16px; background:#fff; color:#26323A; text-decoration:none; }
+.gestion-chiffre > svg { grid-area:1 / 3; align-self:start; width:40px; height:40px; padding:9px; border-radius:12px; background:#F6F3F0; color:#55626B; }
+.gestion-chiffre strong { grid-area:1 / 1 / 2 / 3; font-size:32px; font-weight:800; line-height:1; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.gestion-chiffre > span { grid-area:2 / 1 / 3 / 4; font-weight:600; }
+.gestion-chiffre small { margin-left:7px; color:#55626B; font-size:14px; font-weight:500; }
+.gestion-chiffre progress { grid-area:3 / 1 / 4 / 4; width:100%; height:6px; margin-top:6px; border:0; border-radius:9px; background:#F0EBE6; appearance:none; }
+.gestion-chiffre progress::-webkit-progress-bar { border-radius:9px; background:#F0EBE6; }
+.gestion-chiffre progress::-webkit-progress-value { border-radius:9px; background:#E8623D; }
+.gestion-chiffre progress::-moz-progress-bar { border-radius:9px; background:#E8623D; }
+.gestion-chiffre.a-traiter { border-color:#F3C4B4; background:#FFF4EF; }
+.gestion-chiffre.a-traiter > svg { background:#D9502B; color:#fff; }
+.gestion-chiffre.a-traiter strong { color:#B03F1D; }
+a.gestion-chiffre, .gestion-prochain { transition:border-color .2s, box-shadow .2s, transform .2s; }
+a.gestion-chiffre:hover, .gestion-prochain:hover { border-color:#E8623D; box-shadow:0 8px 22px #26323A14; transform:translateY(-2px); text-decoration:none; }
+.gestion-prochain { position:relative; display:flex; align-items:flex-end; min-height:104px; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#26323A; color:#fff; text-decoration:none; }
+.gestion-prochain img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.gestion-prochain::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#1B252Bf2 0%,#1B252Bcc 48%,#1B252B4d 100%); }
+.gestion-prochain > span { position:relative; z-index:1; display:grid; gap:3px; align-self:center; min-width:0; padding:14px 18px; }
+.gestion-prochain small { font-size:14px; font-weight:600; }
+.gestion-prochain strong { overflow:hidden; font-size:19px; line-height:1.2; letter-spacing:-.02em; text-overflow:ellipsis; white-space:nowrap; }
+.gestion-prochain em { margin-top:2px; font-size:14px; font-style:normal; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+/* Gestion · filtres */
+.recherche-gestion { gap:12px; margin-bottom:16px; }
+.gestion-vues { display:flex; gap:3px; padding:4px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.gestion-vues[hidden] { display:none; }
+.gestion-vues button { display:inline-flex; align-items:center; gap:7px; min-height:38px; padding:5px 13px; border:0; border-radius:9px; background:transparent; color:#55626B; font-size:15px; }
+.gestion-vues button:hover { background:#F6F3F0; color:#26323A; filter:none; }
+.gestion-vues button[aria-pressed="true"] { background:#26323A; color:#fff; }
+.gestion-vues svg, .recherche-gestion .bouton-export svg { width:18px; height:18px; }
+.recherche-gestion .bouton-export { min-height:48px; border-radius:12px; }
+.gestion-onglets { display:flex; flex:1 1 100%; flex-wrap:wrap; align-items:center; gap:8px; }
+.gestion-onglets label { position:relative; margin:0; cursor:pointer; }
+.gestion-onglets input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.gestion-onglets label > span { display:inline-flex; align-items:center; gap:7px; min-height:38px; padding:5px 14px; border:1px solid #D9D2CB; border-radius:99px; background:#fff; color:#26323A; font-size:15px; font-weight:600; }
+.gestion-onglets label b { color:#55626B; font-weight:600; font-variant-numeric:tabular-nums; }
+.gestion-onglets label:hover > span { border-color:#26323A; }
+.gestion-onglets input:checked + span { border-color:#26323A; background:#26323A; color:#fff; }
+.gestion-onglets input:checked + span b { color:#fff; }
+.gestion-onglets input:focus-visible + span { outline:3px solid #E8623D; outline-offset:2px; }
+/* Gestion · liste */
+.page-gestion .tableau { border-radius:16px; }
+.page-gestion .tableau table { min-width:0; }
+.page-gestion .tableau th a { display:inline-flex; align-items:center; gap:4px; color:inherit; text-decoration:none; }
+.page-gestion .tableau th a:hover { color:#B03F1D; }
+.page-gestion .tableau th a svg { width:16px; height:16px; opacity:.5; stroke-width:2.2; }
+.page-gestion th[aria-sort] a { color:#26323A; }
+.page-gestion .tableau th[aria-sort] a svg { opacity:1; }
+.page-gestion th[aria-sort="ascending"] .tri-bas, .page-gestion th[aria-sort="descending"] .tri-haut { opacity:0; }
+.page-gestion tbody tr { transition:background .15s; }
+.page-gestion tbody tr:hover { background:#FFFAF7; }
+.page-gestion tbody tr.est-choisie { background:#FFF4EF; }
+.page-gestion tbody tr:target { animation:gestion-repere 2.4s ease-out; }
+@keyframes gestion-repere { 0%, 40% { background:#FDEEE8; } }
+.page-gestion .gestion-case { width:44px; padding-right:0; }
+.page-gestion .gestion-case input { display:block; width:20px; height:20px; min-height:0; margin:0; accent-color:#D9502B; cursor:pointer; }
+.page-gestion .gestion-case input[hidden] { display:none; }
+.page-gestion .cellule-event img { width:84px; height:58px; border-radius:10px; }
+.page-gestion .cellule-event > div, .gestion-date, .gestion-statut { line-height:1.4; }
+.page-gestion .cellule-event strong, .page-gestion .cellule-event span, .page-gestion .cellule-event small, .gestion-date > *, .gestion-statut > small, .gestion-statut > a, .gestion-places > small { display:block; }
+.page-gestion .tableau td .cellule-event span { white-space:normal; }
+.page-gestion .cellule-event small, .gestion-statut > small, .gestion-places > small { color:#55626B; font-size:14px; }
+.gestion-date strong { font-weight:600; white-space:nowrap; }
+.gestion-date span { color:#55626B; font-size:14px; }
+.gestion-date .est-depassee { color:#B42318; }
+.gestion-statut > small, .gestion-statut > a { margin-top:4px; font-size:14px; white-space:nowrap; }
+.page-gestion .badge.termine { background:#F0EBE6; color:#55626B; }
+.page-gestion .badge.en_cours { background:#23714A; color:#fff; }
+.gestion-places { min-width:118px; font-variant-numeric:tabular-nums; }
+.gestion-places b { margin-left:8px; color:#B42318; font-size:14px; }
+.page-gestion .gestion-jauge { display:block; width:104px; height:6px; margin-top:6px; overflow:hidden; border-radius:9px; background:#F0EBE6; }
+.gestion-jauge i { display:block; height:100%; border-radius:9px; background:#23714A; }
+.gestion-jauge.presque-plein i { background:#D9502B; }
+.page-gestion td .actions, .calendrier-detail .actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:0; }
+.page-gestion .actions form { margin:0; }
+.page-gestion .actions .action-icone { width:40px; min-height:40px; padding:0; }
+.page-gestion .actions button.gestion-confirmer { min-height:40px; padding:6px 14px; border-color:#23714A; border-radius:9px; background:#23714A; color:#fff; font-size:14px; }
+.page-gestion .actions .gestion-refuser { display:inline-flex; align-items:center; min-height:40px; padding:6px 13px; border:1px solid #D9D2CB; border-radius:9px; background:#fff; color:#B42318; font-size:14px; font-weight:600; list-style:none; cursor:pointer; }
+.page-gestion .gestion-refuser::-webkit-details-marker { display:none; }
+.page-gestion .gestion-refuser:hover { border-color:#B42318; }
+.page-gestion td .actions:has(.gestion-confirmer) { max-width:206px; }
+.gestion-vide { display:grid; justify-items:center; gap:12px; padding:48px 20px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+.gestion-vide svg { width:44px; height:44px; color:#B03F1D; }
+.gestion-vide p { margin:0; font-weight:600; }
+/* Gestion · plusieurs lignes à la fois */
+.gestion-lot { position:sticky; bottom:18px; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:9px; width:max-content; max-width:100%; margin:16px 0 0; padding:10px 12px 10px 20px; border-radius:16px; background:#26323A; color:#fff; box-shadow:0 16px 40px #26323A59; animation:gestion-monte .22s cubic-bezier(.2,.8,.25,1); }
+.gestion-lot[hidden], .gestion-lot button[hidden] { display:none; }
+@keyframes gestion-monte { from { opacity:0; transform:translateY(12px); } }
+.gestion-lot p { margin:0 8px 0 0; font-weight:700; }
+.gestion-lot button { min-height:42px; padding:7px 15px; border:1px solid transparent; border-radius:11px; font-size:15px; }
+.gestion-lot button:not(.secondaire):not(.est-supprimer) { border-color:#fff; background:#fff; color:#23714A; }
+.gestion-lot .secondaire { border-color:#FFFFFF4D; background:transparent; color:#fff; }
+.gestion-lot .secondaire:hover { background:#FFFFFF1F; filter:none; }
+.gestion-lot [data-lot=annuler] { display:grid; place-items:center; width:42px; padding:0; border-color:transparent; }
+.gestion-lot svg { width:18px; height:18px; }
+.page-gestion .est-supprimer { border-color:#B42318; background:#B42318; color:#fff; }
+.gestion-dialogue { box-sizing:border-box; width:min(500px,calc(100% - 32px)); padding:26px; border:0; border-radius:20px; background:#fff; color:#26323A; box-shadow:0 24px 70px #26323A4d; }
+.gestion-dialogue[open] { animation:gestion-monte .24s cubic-bezier(.2,.8,.25,1); }
+.gestion-dialogue::backdrop { background:#26323A8c; }
+.gestion-dialogue-icone { display:grid; place-items:center; width:52px; height:52px; margin-bottom:14px; border-radius:50%; background:#FCEAE8; color:#B42318; }
+.gestion-dialogue-icone svg { width:25px; height:25px; }
+.gestion-dialogue h2 { margin:0 0 8px; font-size:21px; line-height:1.25; overflow-wrap:anywhere; }
+.gestion-dialogue p { margin:0; }
+.gestion-dialogue form { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin:22px 0 0; }
+.gestion-dialogue form > label { flex:1 1 100%; font-weight:600; }
+.gestion-dialogue textarea { display:block; box-sizing:border-box; width:100%; margin-top:6px; padding:11px 13px; border:1px solid #D9D2CB; border-radius:12px; background:#fff; color:#26323A; font:inherit; font-weight:500; resize:vertical; }
+.gestion-dialogue textarea:focus { border-color:#E8623D; outline:3px solid #E8623D33; }
+.gestion-dialogue form > button { min-height:46px; border-radius:12px; }
+.gestion-motifs { display:flex; flex:1 1 100%; flex-wrap:wrap; gap:7px; }
+.gestion-motifs button { min-height:36px; padding:5px 12px; border:1px solid #D9D2CB; border-radius:99px; background:#fff; color:#26323A; font-size:14px; }
+.gestion-motifs button:hover { border-color:#E8623D; background:#FFF4EF; filter:none; }
+/* Gestion · calendrier */
+.gestion-calendrier { padding:18px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+.gestion-calendrier[hidden], .page-gestion #resultats-evenements[hidden] { display:none; }
+.calendrier-entete { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.page-gestion main .calendrier-entete h2 { margin:0; font-size:21px; }
+.calendrier-entete > div { display:flex; gap:6px; }
+.calendrier-entete button { display:grid; place-items:center; min-width:42px; min-height:42px; padding:6px 12px; border:1px solid #D9D2CB; border-radius:11px; background:#fff; color:#26323A; font-size:15px; }
+.calendrier-entete button:hover { border-color:#26323A; filter:none; }
+.calendrier-entete svg { width:18px; height:18px; }
+.calendrier-grille { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--line); gap:1px; }
+.calendrier-grille > b { padding:9px 10px; background:#F6F3F0; color:#55626B; font-size:14px; font-weight:600; }
+.calendrier-jour { display:flex; flex-direction:column; align-items:stretch; gap:4px; min-width:0; min-height:104px; padding:8px; border:0; border-radius:0; background:#fff; color:#26323A; font-weight:500; text-align:left; }
+.calendrier-jour:hover { background:#FFFAF7; filter:none; }
+.calendrier-jour.hors-mois { background:#FBF9F7; }
+.calendrier-jour.hors-mois > time { color:#6B7780; }
+.calendrier-jour > time { align-self:flex-start; min-width:27px; padding:2px 4px; border-radius:99px; font-size:15px; font-weight:600; text-align:center; }
+.calendrier-jour.est-aujourdhui > time { background:#D9502B; color:#fff; }
+.calendrier-jour.est-ouvert { box-shadow:inset 0 0 0 2px #E8623D; }
+.calendrier-jour:focus-visible { outline-offset:-3px; }
+.calendrier-puce { overflow:hidden; padding:3px 7px; border-radius:7px; background:#E3F1E8; color:#23714A; font-size:13px; font-weight:600; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.calendrier-puce.a_valider { background:#FCEBD5; color:#8A5300; }
+.calendrier-puce.brouillon, .calendrier-puce.termine { background:#F0EBE6; color:#4A5760; }
+.calendrier-puce.annule { background:#FCEAE8; color:#B42318; text-decoration:line-through; }
+.calendrier-puce.en_cours { background:#23714A; color:#fff; }
+.calendrier-jour > small { color:#55626B; font-size:13px; font-weight:600; }
+.calendrier-detail:not(:empty) { margin-top:16px; }
+.calendrier-detail > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.page-gestion main .calendrier-detail h3 { margin:0; font-size:18px; }
+.calendrier-detail article { display:grid; grid-template-columns:minmax(0,1.6fr) auto auto auto; align-items:center; gap:14px 24px; margin-top:12px; padding:14px; border:1px solid var(--line); border-radius:14px; }
+@media (max-width:1180px) {
+  .gestion-chiffres { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .gestion-prochain { grid-column:1 / -1; order:-1; }
+  .calendrier-detail article { grid-template-columns:minmax(0,1fr) auto auto; }
+  .calendrier-detail article > :last-child { grid-column:1 / -1; }
+}
+@media (max-width:1180px) {
+  .page-gestion .tableau { overflow:visible; border:0; background:none; }
+  .page-gestion .tableau table, .page-gestion .tableau tbody { display:block; min-width:0; }
+  .page-gestion .tableau thead { display:none; }
+  .page-gestion .tableau tbody tr { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 16px; margin-bottom:12px; padding:14px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+  .page-gestion .tableau tbody tr.est-choisie { border-color:#E8623D; background:#FFF4EF; }
+  .page-gestion .tableau td { padding:0; border:0; }
+  .page-gestion .tableau tbody .gestion-case { position:absolute; top:20px; right:14px; width:auto; }
+  .page-gestion .tableau td:nth-child(2) { grid-column:1 / -1; padding-right:34px; }
+  .page-gestion .tableau td:nth-child(4) { justify-self:end; text-align:right; }
+  .page-gestion .tableau td:nth-child(5) { grid-column:1 / -1; }
+  .page-gestion .gestion-jauge { width:100%; }
+  .page-gestion .tableau td:last-child { grid-column:1 / -1; }
+}
+@media (max-width:640px) {
+  .gestion-chiffres { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .gestion-chiffres > div.gestion-chiffre { grid-column:1 / -1; }
+  .gestion-chiffre { min-height:92px; padding:14px; }
+  .gestion-chiffre small { display:block; margin-left:0; }
+  .champ-gestion { flex-basis:100%; }
+  .gestion-vues { flex:1; }
+  .gestion-vues button { flex:1; justify-content:center; padding-inline:8px; }
+  .gestion-vues svg { display:none; }
+  .page-gestion td .actions:has(.gestion-confirmer) { max-width:none; }
+  .gestion-onglets { flex-wrap:nowrap; margin-inline:-2px; padding:2px; overflow-x:auto; scrollbar-width:none; }
+  .gestion-onglets > * { flex:none; }
+  .gestion-calendrier { padding:12px 10px; }
+  .calendrier-grille > b { padding:7px 2px; font-size:12px; text-align:center; }
+  .calendrier-jour { align-items:center; min-height:56px; padding:5px 2px; }
+  .calendrier-puce { width:8px; height:8px; padding:0; border-radius:50%; background:#23714A; font-size:0; }
+  .calendrier-puce.a_valider { background:#C77700; }
+  .calendrier-puce.brouillon, .calendrier-puce.termine { background:#8A959C; }
+  .calendrier-puce.annule { background:#B42318; }
+  .calendrier-jour { flex-flow:row wrap; align-content:flex-start; justify-content:center; }
+  .calendrier-jour > time { flex:0 0 auto; align-self:center; margin-inline:20%; }
+  .calendrier-detail article { grid-template-columns:minmax(0,1fr) auto; }
+  .calendrier-detail article > :nth-child(3), .calendrier-detail article > :first-child { grid-column:1 / -1; }
+  .gestion-lot { bottom:84px; width:auto; }
+}
+@media (prefers-reduced-motion:reduce) { .gestion-lot, .gestion-dialogue[open], .page-gestion tbody tr:target { animation:none; } a.gestion-chiffre:hover, .gestion-prochain:hover { transform:none; } }
+/* Un billet par place */
+.billets-eventail { display:flex; justify-content:center; width:100%; margin:auto 0 6px; padding:26px 0 18px; }
+.billets-eventail span { display:grid; justify-items:center; gap:9px; width:88px; padding:12px 8px 10px; border:1px solid #E6E0DA; border-radius:13px; background:#fff; box-shadow:0 8px 20px #26323A1f; transition:transform .3s cubic-bezier(.2,.8,.25,1); }
+.billets-eventail span + span { margin-left:-20px; }
+.billets-eventail svg { width:46px; height:46px; fill:none; stroke:#26323A; stroke-width:2.6; stroke-linejoin:round; }
+.billets-eventail b { color:#B03F1D; font-size:17px; line-height:1; letter-spacing:-.02em; }
+.billets-eventail span:first-child:nth-last-child(2) { transform:rotate(-6deg); }
+.billets-eventail span:last-child:nth-child(2) { transform:rotate(6deg); }
+.billets-eventail span:first-child:nth-last-child(3) { transform:rotate(-9deg) translateY(7px); }
+.billets-eventail span:last-child:nth-child(3) { transform:rotate(9deg) translateY(7px); }
+.billets-eventail span:nth-child(2):nth-last-child(2) { z-index:1; }
+.reservation-billets:has(.billets-ouvrir:hover) .billets-eventail span:first-child { transform:rotate(-12deg) translate(-10px,6px); }
+.reservation-billets:has(.billets-ouvrir:hover) .billets-eventail span:last-child { transform:rotate(12deg) translate(10px,6px); }
+.reservation-billet .billets-ouvrir { width:100%; min-height:52px; margin-bottom:auto; border-color:#D9502B; border-radius:13px; background:#D9502B; color:#fff; font-size:17px; }
+.reservation-billet .billets-ouvrir:hover:not(:disabled) { background:#B03F1D; border-color:#B03F1D; filter:none; }
+.reservation-archive .reservation-billets { margin-top:14px; }
+.mes-billets { box-sizing:border-box; width:min(calc(var(--large,2) * 350px + 60px),calc(100% - 32px)); max-width:none; max-height:calc(100dvh - 32px); padding:0; overflow:auto; border:0; border-radius:22px; background:#F6F3F0; color:#26323A; box-shadow:0 24px 70px #26323A4d; overscroll-behavior:contain; }
+.mes-billets:has([style*="--billets:3"]) { --large:3; }
+.mes-billets:has([style*="--billets:4"]) { --large:4; }
+.mes-billets[open] { animation:reservation-dialogue .28s cubic-bezier(.2,.8,.25,1); }
+.mes-billets::backdrop { background:#26323A8c; }
+.mes-billets > header { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 26px 14px; background:#F6F3F0; }
+.mes-billets > header h2 { margin:0; font-size:1.45rem; line-height:1.2; letter-spacing:-.02em; overflow-wrap:anywhere; }
+.mes-billets > header p { margin:3px 0 0; color:#55626B; }
+.mes-billets > header form { margin:0; }
+.mes-billets > header button { display:grid; place-items:center; width:46px; height:46px; padding:0; border:1px solid #D9D2CB; border-radius:13px; background:#fff; color:#26323A; }
+.mes-billets > header button:hover { border-color:#26323A; filter:none; }
+.mes-billets > header svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+.mes-billets-grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); gap:20px; padding:4px 26px 28px; }
+.mes-billets .reservation-billet { width:auto; margin:0; }
+.mes-billets .billet-corps::before, .mes-billets .billet-corps::after { background:#F6F3F0; }
+.reservation-archive .mes-billets .billet-corps::before, .reservation-archive .mes-billets .billet-corps::after { background:#F6F3F0; }
+@media (prefers-reduced-motion:no-preference) {
+  .mes-billets[open] .reservation-billet { animation:reservation-arrive .4s cubic-bezier(.2,.8,.25,1) backwards; }
+  .mes-billets[open] .reservation-billet:nth-child(2) { animation-delay:.06s; }
+  .mes-billets[open] .reservation-billet:nth-child(3) { animation-delay:.12s; }
+  .mes-billets[open] .reservation-billet:nth-child(n+4) { animation-delay:.18s; }
+}
+@media (prefers-reduced-motion:reduce) { .mes-billets[open] { animation:none; } .billets-eventail span { transition:none; } }
+@media (max-width:640px) {
+  .mes-billets { width:calc(100% - 16px); max-height:calc(100dvh - 16px); border-radius:18px; }
+  .mes-billets > header { padding:16px 16px 12px; }
+  .mes-billets-grille { gap:16px; padding:2px 16px 20px; }
+}
+/* Arrivées place par place, dans la liste des participants */
+.participants-places .participants-place { display:inline-flex; align-items:center; gap:5px; min-height:38px; padding:3px 9px; border:1px solid #D9D2CB; border-radius:8px; background:#fff; color:#26323A; font-size:14px; font-weight:700; white-space:nowrap; }
+.participants-places li:has(.participants-place) { padding:0; border:0; background:none; }
+.participants-places .participants-place:hover:not(:disabled) { border-color:#23714A; color:#23714A; filter:none; }
+.participants-places .participants-place.est-arrivee { border-color:#B9DCC7; background:#E3F1E8; color:#23714A; }
+.page-participants .participants-place svg { width:15px; height:15px; stroke-width:3; }
+.participants-partiel { display:block; margin:0 0 5px 2px; color:#23714A; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* Fiche compacte : l'icône garde sa place au bord, le nom va à la ligne. */
+.participants-table .participants-personne > div { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+@container participants (max-width:560px) {
+  .participants-table tr:not([hidden]):not(.participants-vide) { display:flex; flex-wrap:wrap; }
+  .participants-table tr:not(.participants-vide) > th { flex:1 1 calc(100% - 60px); min-width:0; }
+  .participants-table tr:not(.participants-vide) > :nth-child(4) { flex:0 0 42px; order:1; width:42px; }
+  .participants-table tr > :nth-child(2) { flex:1 1 0; order:2; min-width:0; }
+  .participants-table tr > :nth-child(3) { flex:none; order:3; }
+}
+
+/* Explorer · la carte des événements */
+.atlas-vues { position:absolute; z-index:500; top:6px; left:10px; right:10px; display:flex; align-items:center; gap:4px; }
+.atlas-vues button { min-height:30px; padding:5px 9px; border:1px solid #E6E0DA; border-radius:8px; background:#FFFDFB; color:#26323A; font-size:.78rem; white-space:nowrap; }
+.atlas-vues button:hover { border-color:#E8623D; }
+.atlas-vues button[aria-pressed="true"] { border-color:#FF7A52; background:#FFF4EF; color:#B03F1D; }
+.atlas-vues .carte-outil { display:grid; place-items:center; width:32px; min-height:30px; padding:0; }
+.atlas-vues .carte-outil[hidden] { display:none; }
+.atlas-vues #carte-parcourir { margin-left:auto; }
+.carte-outil svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.carte-outil .arret { display:none; fill:currentColor; stroke:none; }
+.carte-outil[aria-pressed="true"] .marche { display:none; }
+.carte-outil[aria-pressed="true"] .arret { display:block; }
+.carte-outil:disabled { opacity:.5; }
+#carte-evenements { background:linear-gradient(160deg,#D3E6EE,#BCD7E3); font-family:inherit; }
+#etat-carte { position:absolute; z-index:500; left:20px; right:20px; bottom:20px; width:fit-content; margin:0; padding:8px 13px; border-radius:10px; background:#26323A; color:white; font-size:.84rem; pointer-events:none; }
+#etat-carte:empty { display:none; }
+.carte-voisin { fill:#EFEAE4; fill-opacity:1; stroke:#DDD5CD; stroke-width:1; }
+.carte-route { fill:none; stroke:#B9A79A; stroke-opacity:.55; stroke-width:.9; }
+.carte-wilaya { fill:#FFFDFB; fill-opacity:1; stroke:#D9B9AB; stroke-width:1; outline:none; transition:fill .18s; }
+.carte-wilaya.niveau-1 { fill:#FDE9E1; }
+.carte-wilaya.niveau-2 { fill:#FAD3C4; }
+.carte-wilaya.niveau-3 { fill:#F6B9A3; }
+.carte-wilaya.niveau-4 { fill:#F09C7F; }
+.carte-wilaya.survol { fill:#F7A98E; stroke:#D9502B; stroke-width:1.6; }
+.carte-wilaya.choisi { stroke:#B03F1D; stroke-width:2.6; }
+.carte-rues .carte-wilaya { fill-opacity:0; stroke:#D9502B; stroke-opacity:.6; }
+.carte-rues .carte-wilaya.survol { fill-opacity:.12; }
+.carte-rues .carte-wilaya.choisi { stroke-opacity:1; }
+.carte-rues .leaflet-routes-pane { display:none; }
+.explorer-liste-wilayas button.survol { border-color:#E8623D; background:#FFF4EF; }
+.carte-nom span { display:block; width:max-content; color:#3B4850; font-size:11.500px; font-weight:600; line-height:1.3; text-shadow:0 0 3px #FFFDFB,0 0 3px #FFFDFB,0 0 2px #FFFDFB; }
+.carte-nom.ville::before { content:""; position:absolute; width:5px; height:5px; border-radius:50%; background:#55626B; translate:-50% -50%; }
+.carte-nom.eau span { color:#3F7690; font-size:13px; font-weight:500; font-style:italic; text-shadow:none; }
+.carte-nom.pays span { color:#8D8379; font-size:12px; letter-spacing:.09em; text-transform:uppercase; text-shadow:none; }
+.carte-rues .carte-nom.eau { display:none; }
+.carte-repere { outline:none; }
+.carte-pin { position:absolute; inset:0 0 8px; border:3px solid white; border-radius:50%; background:white; box-shadow:0 3px 9px #26323A59; transform-origin:50% 118%; transition:scale .2s,border-color .2s; }
+.carte-pin::after { content:""; position:absolute; left:50%; bottom:-10px; width:12px; height:12px; border-radius:0 0 3px; background:inherit; rotate:45deg; translate:-50% 0; z-index:-1; }
+#carte-evenements .carte-pin img { display:block; width:100%; height:100%; max-width:none; border-radius:50%; object-fit:cover; }
+.carte-pin.a-plusieurs::before { content:""; position:absolute; inset:-3px; z-index:-2; border:3px solid white; border-radius:50%; background:#E9B7A5; box-shadow:0 2px 6px #26323A40; translate:6px -2px; }
+.carte-pin b { position:absolute; top:-9px; right:-13px; display:grid; place-items:center; min-width:22px; height:22px; padding-inline:5px; border:2px solid white; border-radius:99px; background:#D9502B; color:white; font-size:12px; line-height:1; }
+.carte-repere:hover .carte-pin, .carte-repere:focus-visible .carte-pin { scale:1.1; }
+.carte-pin.actif { border-color:#E8623D; background:#E8623D; scale:1.14; }
+.carte-repere:focus-visible .carte-pin { outline:3px solid #26323A; outline-offset:2px; }
+.leaflet-tooltip.carte-bulle { padding:4px 10px; border:0; border-radius:8px; background:#26323A; color:white; font-size:12.500px; font-weight:600; box-shadow:none; }
+.leaflet-tooltip.carte-bulle::before { display:none; }
+.leaflet-tooltip.carte-apercu { padding:0; border:0; border-radius:14px; background:#FFFDFB; color:#26323A; box-shadow:0 10px 30px #26323A45; white-space:normal; }
+.leaflet-tooltip.carte-apercu::before { display:none; }
+.carte-apercu-contenu { display:grid; gap:2px; width:198px; padding:0 13px 12px; font-size:13px; line-height:1.4; }
+#carte-evenements .carte-apercu-contenu > img { width:198px; max-width:none !important; height:98px; margin:0 -13px 8px; border-radius:14px 14px 0 0; object-fit:cover; }
+.carte-apercu-contenu > strong { font-size:15.500px; line-height:1.25; }
+.carte-apercu-contenu > span { color:#55626B; }
+.carte-apercu-contenu > b { margin-top:3px; color:#23714A; font-weight:700; }
+.carte-apercu-contenu.liste { gap:8px; padding:10px; }
+.carte-apercu-contenu.liste > div, .carte-groupe button { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:9px; }
+#carte-evenements :is(.carte-apercu-contenu.liste,.carte-groupe) img { width:44px; height:38px; border-radius:8px; object-fit:cover; }
+.carte-apercu-contenu.liste span, .carte-groupe span { display:block; min-width:0; color:#55626B; font-size:12.500px; line-height:1.3; }
+.carte-apercu-contenu.liste strong, .carte-groupe strong { display:block; overflow:hidden; color:#26323A; font-size:13.500px; text-overflow:ellipsis; white-space:nowrap; }
+.carte-apercu-contenu small { color:#B03F1D; font-weight:600; }
+.carte-groupe { display:grid; gap:4px; }
+.carte-groupe button { width:100%; min-height:48px; padding:5px; border:0; border-radius:10px; background:none; color:#26323A; text-align:left; }
+.carte-groupe button:hover, .carte-groupe button:focus-visible { background:#FDEEE8; }
+#carte-evenements .leaflet-popup-content-wrapper { border-radius:14px; background:#FFFDFB; box-shadow:0 10px 30px #26323A45; }
+#carte-evenements .leaflet-popup-content { margin:10px 30px 10px 10px; font-family:inherit; }
+#carte-evenements .leaflet-control-zoom { overflow:hidden; border:1px solid #E6E0DA; border-radius:10px; box-shadow:0 2px 8px #26323A26; }
+#carte-evenements .leaflet-control-zoom a { background:#FFFDFB; color:#26323A; }
+#carte-evenements .leaflet-control-zoom a:hover { background:#FDEEE8; color:#B03F1D; }
+#carte-evenements .leaflet-control-attribution { background:#FFFDFBB3; color:#55626B; font-size:10px; }
+#carte-evenements .fond-atlas { filter:saturate(.75) brightness(1.03); }
+.carte-trajet { fill:none; stroke:#B03F1D; stroke-width:3; stroke-linecap:round; }
+.carte-trajet.passee { stroke:#E8623D; stroke-opacity:.45; stroke-width:2; stroke-dasharray:1 6; }
+.carte-moi { border:3px solid white; border-radius:50%; background:#2F6FB0; box-shadow:0 0 0 7px #2F6FB033,0 2px 6px #26323A59; }
+@media (prefers-reduced-motion:reduce) { .carte-pin, .carte-wilaya { transition:none; } }
 }

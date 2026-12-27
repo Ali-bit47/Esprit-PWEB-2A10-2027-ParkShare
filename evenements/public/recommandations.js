@@ -24,7 +24,7 @@
     }
     function favoris() {
         try {
-            const ids = JSON.parse(localStorage.getItem('parkshare-favoris:' + recherche.dataset.profil) || '[]');
+            const ids = JSON.parse(localStorage.getItem('parkshare-favoris:' + recherche.dataset.compte) || '[]');
             return Array.isArray(ids) ? ids.filter(id => /^\d{1,9}$/.test(id)).slice(-80).join(',') : '';
         } catch { return ''; }
     }
@@ -42,6 +42,7 @@
         try {
             const reponse = await fetch('recommandations.php', {method: 'POST', body: envoi});
             const donnees = await reponse.json();
+            if (donnees.connexion) return location.assign(donnees.connexion);
             if (!reponse.ok) throw new Error(donnees.error);
             if (donnees.manque) {
                 dire('Choisissez d’abord ce que vous aimez. Ensuite, vos recommandations s’afficheront directement.');
@@ -85,6 +86,12 @@
     // Une recherche par mot ou « Mes favoris » porte sur tous les événements, pas seulement sur les recommandations.
     recherche.addEventListener('input', evenement => { if (evenement.target.name === 'q' && champ.value) quitter(); });
     document.querySelector('#explorer-favoris')?.addEventListener('click', () => { if (champ.value) quitter(); });
+
+    // Les centres d’intérêt prennent la place de la fiche : choisir un événement ou un filtre les referme.
+    const refermer = () => { if (!gouts.hidden) { ouvrirGouts(false); dire(''); } };
+    ['input', 'submit'].forEach(type => recherche.addEventListener(type, refermer));
+    ['#explorer-jours', '#explorer-vue-liste'].forEach(cible => document.querySelector(cible).addEventListener('click', refermer, true));
+    resultats.addEventListener('explorer:selectionner', refermer, true);
 
     marquer();
     bouton.hidden = false;
