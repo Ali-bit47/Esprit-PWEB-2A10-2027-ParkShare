@@ -18,6 +18,8 @@ $menu = [
         ['admin_forum', 'Forum & publications', 'forum.moderate', ['admin_forum'], 'message'],
         ['admin_materiel', 'Matériel & catégories', 'materiel.manage', ['admin_materiel'], 'box'],
         ['admin_entretiens', 'Entretiens & traitements', 'entretiens.manage', ['admin_entretiens'], 'wrench'],
+        ['mes_interventions', 'Mes interventions', 'interventions.work', ['mes_interventions', 'intervention'], 'wrench'],
+        ['admin_pieces', 'Pièces & stock', 'pieces.manage', ['admin_pieces'], 'box'],
         ['admin_prestataires', 'Prestataires', 'prestataires.view', ['admin_prestataires', 'admin_prestataire_create', 'admin_prestataire_show', 'admin_prestataire_edit'], 'building'],
         ['admin_services', 'Services', 'services.view', ['admin_services', 'admin_service_create', 'admin_service_show', 'admin_service_edit'], 'tag'],
         ['admin_recommandations', 'Recommandations', 'recommandations.manage', ['admin_recommandations', 'admin_recommandation_show'], 'check-circle'],
@@ -39,7 +41,8 @@ $menu = [
             <?php if ($visible): ?>
                 <div class="sec"><?= e($section) ?></div>
                 <?php foreach ($visible as [$action, $label, , $pages, $ic]): ?>
-                    <a class="m <?= isActive($pages, $currentPage) ?>" href="<?= url($action) ?>"><span class="m-label"><?= icon($ic, 18) ?><?= e($label) ?></span></a>
+                    <?php $badge = in_array($action, ['admin_entretiens', 'mes_interventions'], true) ? awaiting_entretiens() : 0; ?>
+                    <a class="m <?= isActive($pages, $currentPage) ?>" href="<?= url($action) ?>"><span class="m-label"><?= icon($ic, 18) ?><?= e($label) ?></span><?php if ($badge > 0): ?><span class="bd" title="Nouveaux signalements à confirmer"><?= $badge ?></span><?php endif; ?></a>
                 <?php endforeach; ?>
             <?php endif; ?>
         <?php endforeach; ?>
