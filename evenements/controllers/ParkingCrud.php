@@ -317,8 +317,11 @@ function lieuDansGouvernorat(string $lieu, array $gouvernorat, array $localites,
     $geometrie = $gouvernorat['geometry'];
     $polygones = $geometrie['type'] === 'Polygon' ? [$geometrie['coordinates']] : $geometrie['coordinates'];
     if ($position === null && lieuNormalise($lieu) === lieuNormalise($gouvernorat['properties']['nom'])) return true;
+    // Les villes qui correspondent à un lieu ne changent pas d’un gouvernorat à l’autre :
+    // on les cherche une seule fois par lieu au lieu de parcourir toutes les localités à chaque appel.
+    static $villesParLieu = [];
     $points = $position === null
-        ? array_filter($localites, fn ($ville) => correspondLocalite($lieu, $ville))
+        ? ($villesParLieu[$lieu] ??= array_filter($localites, fn ($ville) => correspondLocalite($lieu, $ville)))
         : [['lat' => $position[0], 'lng' => $position[1]]];
     foreach ($points as $ville) {
         foreach ($polygones as $anneaux) {
@@ -343,10 +346,15 @@ function localiteParking(int $id): ?array
 
 function correspondLocalite(string $lieu, array $ville): bool
 {
-    $normaliser = static fn(string $texte): string => preg_replace('/[^\p{L}\p{N}]+/u', '', lieuNormalise($texte));
+    // Les noms normalisés sont gardés en mémoire : la même liste de villes est comparée de nombreuses fois par page.
+    static $normalises = [];
+    $normaliser = static function (string $texte) use (&$normalises): string {
+        return $normalises[$texte] ??= preg_replace('/[^\p{L}\p{N}]+/u', '', lieuNormalise($texte));
+    };
     $recherche = $normaliser($lieu);
+    if ($recherche === '') return false;
     foreach ([$ville['nom'], ...$ville['alias']] as $nom) {
-        if ($recherche !== '' && $recherche === $normaliser($nom)) return true;
+        if ($recherche === $normaliser($nom)) return true;
     }
     return false;
 }
