@@ -1,5 +1,6 @@
-
 <?php
+
+declare(strict_types=1);
 
 // Configuration globale de ParkShare
 require_once dirname(__DIR__, 2) . '/config/config.php';

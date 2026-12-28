@@ -7,7 +7,7 @@ body.front{background:var(--paper)}
 /* ---------- Navbar (includes/navbar.php) ---------- */
 .topnav{background:#F8FAF9;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .topnav .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.topnav .logo img{height:50px;width:auto}
+.topnav .logo img{height:50px;width:auto;object-fit:contain;object-position:left center}
 .topnav .links{display:flex;gap:26px;font-size:15px;font-weight:500}
 .topnav .links a{padding:6px 0;border-bottom:2px solid transparent}
 .topnav .links a:hover{color:var(--coral-dark)}

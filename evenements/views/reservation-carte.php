@@ -62,7 +62,7 @@
             <?php if ($itineraire): ?>
               <a class="bouton secondaire" href="<?= e($itineraire) ?>" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 16-7-7 16-2-7z"/></svg> Itinéraire vers le parking</a>
             <?php endif ?>
-            <a class="bouton secondaire" href="?page=calendrier&amp;id=<?= $reservationId ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v14H5zM5 10h14M9 3v4M15 3v4M12 12.5v4.5M9.8 14.8h4.4"/></svg> Ajouter au calendrier</a>
+            <a class="bouton secondaire" href="?page=calendrier&amp;id=<?= $reservationId ?>" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14v14H5zM5 10h14M9 3v4M15 3v4M12 12.5v4.5M9.8 14.8h4.4"/></svg> Ajouter au calendrier</a>
             <?php if (reservationModifiable($item)): ?>
               <a class="bouton secondaire" href="?page=changer-places&amp;id=<?= $reservationId ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg> Changer de place</a>
             <?php endif ?>

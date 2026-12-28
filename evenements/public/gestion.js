@@ -74,7 +74,7 @@
             choisis.clear();
             afficherSelection();
         } else if (action === 'exporter') {
-            location.assign('?page=export-evenements&selection=' + [...choisis].join(','));
+            open('?page=export-evenements&selection=' + [...choisis].join(','), '_blank');
         } else if (action === 'confirmer-lot') {
             envoyerLot(action, cases().filter(c => c.checked && c.closest('tr').dataset.etat === 'a_valider').map(c => c.value));
         } else if (action === 'supprimer-lot') {
@@ -107,6 +107,7 @@
         refus.querySelector('h2').textContent = 'Refuser « ' + ligne.dataset.titre + ' »';
         refus.querySelector('[name=id]').value = ligne.dataset.id;
         refus.querySelector('textarea').value = '';
+        verifierMotif(true);
         refus.showModal();
     });
     fenetre.querySelector('form').addEventListener('submit', evenement => {
@@ -114,11 +115,23 @@
         evenement.preventDefault();
         suite();
     });
+    // Le motif est obligatoire. PHP le vérifie aussi dans refuserEvenement().
+    function verifierMotif(vide = false) {
+        const champ = refus.querySelector('textarea');
+        const manque = !vide && !champ.value.trim();
+        champ.closest('label').classList.toggle('invalide', manque);
+        refus.querySelector('.champ-erreur').textContent = manque ? 'Écrivez le motif du refus.' : '';
+        if (manque) champ.focus();
+        return !manque;
+    }
+    refus.querySelector('form').addEventListener('submit', evenement => { if (!verifierMotif()) evenement.preventDefault(); });
+    refus.querySelector('textarea').addEventListener('input', () => { if (refus.querySelector('.invalide')) verifierMotif(); });
     refus.addEventListener('click', evenement => {
         const motif = evenement.target.closest('[data-motif]')?.dataset.motif;
         if (!motif) return;
         const champ = refus.querySelector('textarea');
         if (!champ.value.includes(motif)) champ.value = (champ.value.trim() ? champ.value.trim() + '\n' : '') + motif + '.';
+        verifierMotif();
         champ.focus();
     });
     for (const dialogue of [fenetre, refus]) dialogue.addEventListener('click', evenement => {

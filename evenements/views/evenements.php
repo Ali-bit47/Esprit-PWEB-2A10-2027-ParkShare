@@ -567,6 +567,7 @@ $enteteReservation = !$admin && $page === 'detail' && $event && $event['statut']
 <script src="infobulles.js?v=<?= filemtime(dirname(__DIR__) . '/public/infobulles.js') ?>" defer></script>
 <script src="jsqr.js" defer></script>
 <script src="controle-billet.js?v=<?= filemtime(dirname(__DIR__) . '/public/controle-billet.js') ?>" defer></script>
+<script src="<?= fichierModule('reservations-admin.js') ?>" defer></script>
 <?php endif ?>
 <?php if (!$admin && in_array($page, ['detail','reservations'], true)): ?><script src="reservation-coordonnees.js?v=<?= filemtime(dirname(__DIR__) . '/public/reservation-coordonnees.js') ?>" defer></script><?php endif ?>
 <?php if (in_array($page, ['detail','participants','reservations','changer-places'], true)): ?><script src="options-evenement.js?v=<?= filemtime(dirname(__DIR__) . '/public/options-evenement.js') ?>" defer></script><?php endif ?>

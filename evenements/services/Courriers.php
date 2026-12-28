@@ -29,16 +29,21 @@ function adresseSite(?string $forcer = null): string
     return $adresse = 'http://localhost/ParkShare';
 }
 
+// Les comptes d’exemple ont des adresses inventées : rien n’y est envoyé.
+function adresseFictive(string $adresse): bool
+{
+    $domaine = strtolower(substr((string) strrchr($adresse, '@'), 1));
+    return in_array($domaine, reglagesCourriel()['domaines_fictifs'], true)
+        || preg_match('/(^|\.)(example(\.(com|net|org))?|test|invalid|localhost|local)$/', $domaine);
+}
+
 // « @admin » désigne le compte Gmail connecté, connu seulement au moment de l’envoi.
 function ajouterCourrier(PDO $db, string $type, ?string $destinataire, array $donnees, ?string $valableJusqua = null, ?string $cle = null): bool
 {
     $destinataire = trim((string) $destinataire);
     if ($destinataire !== '@admin') {
         if (!filter_var($destinataire, FILTER_VALIDATE_EMAIL)) return false;
-        $domaine = strtolower(substr(strrchr($destinataire, '@'), 1));
-        // Les comptes d’exemple ont des adresses inventées : rien n’y est envoyé.
-        if (in_array($domaine, reglagesCourriel()['domaines_fictifs'], true)
-            || preg_match('/(^|\.)(example(\.(com|net|org))?|test|invalid|localhost|local)$/', $domaine)) return false;
+        if (adresseFictive($destinataire)) return false;
     }
     // Les liens gardent l’adresse utilisée par la personne, même si un autre visiteur déclenche l’envoi.
     $donnees += ['site' => adresseSite()];
@@ -102,11 +107,11 @@ function temoinCourrier(): string
     return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'parkshare-courrier-' . substr(md5(__DIR__), 0, 10);
 }
 
-// Les rappels dépendent de l’heure : une visite par heure suffit à les faire partir, même sans tâche Windows.
+// Les rappels dépendent de l’heure : une visite toutes les dix minutes suffit à les faire partir, même sans la tâche Windows de rappels.ps1.
 function verifierRappels(): void
 {
     $dernier = @filemtime(temoinCourrier());
-    if (!$dernier || $dernier < time() - 3600) prevoirCourrier();
+    if (!$dernier || $dernier < time() - 600) prevoirCourrier();
 }
 
 function ficheCourriel(array $ligne): array
@@ -204,7 +209,8 @@ function noterCourriers(PDO $db, ?array $avant, ?array $apres, string $action, s
 
         $placesChangees = $a['statut'] === 'confirmee' && $b['statut'] === 'confirmee' && $a['places'] !== $b['places'] && $b['places'];
         $lignes = $changements;
-        if ($action !== 'changer-places' && $placesChangees && $statutApres === 'publie' && $futurApres) {
+        $parPlaces = in_array($action, ['changer-places', 'modifier-reservation'], true);
+        if (!$parPlaces && $placesChangees && $statutApres === 'publie' && $futurApres) {
             $lignes['Nouvelle place de parking'] = [count($b['places']) > 1 ? 'Vos places' : 'Votre place', implode("\n", $b['places']), implode(', ', $a['places']) ?: 'Non attribuée'];
         } elseif ($placesChangees && $futurApres) {
             ajouterCourrier($db, 'places-modifiees', $b['email'], $lettre + ['anciennes' => $a['places']]);
@@ -269,6 +275,10 @@ function agendaCourriel(array $etat, array $r): string
 function courrierCompte(string $type, string $email, string $prenom, array $lignes = [], array $plus = []): void
 {
     try {
+        // Les réservations suivent la nouvelle adresse du compte.
+        if ($type === 'compte-email' && !empty($lignes[0][2])) {
+            requete(connexion(), 'UPDATE reservations SET email=? WHERE email=?', [$lignes[0][1], $lignes[0][2]]);
+        }
         ajouterCourrier(connexion(), $type, $email, ['prenom' => $prenom, 'lignes' => $lignes] + $plus);
     } catch (Throwable $erreur) {
         error_log('ParkShare courrier de compte : ' . $erreur->getMessage());

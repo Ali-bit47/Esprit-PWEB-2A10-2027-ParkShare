@@ -3,6 +3,9 @@ $exemple = lettreCourriel($typeCourriel, exempleCourriel($typeCourriel), 'exempl
 $libellesCourriel = array_merge(...array_values(typesCourriel()));
 ?>
 <h1>E-mails</h1>
+<?php if (!is_file(getenv('USERPROFILE') . '/.parkshare/gmail.xml')): ?>
+  <p class="message annulee" role="status">Gmail n’est pas connecté. Les e-mails restent en attente.</p>
+<?php endif ?>
 <div class="courriels">
   <nav class="courriels-types" aria-label="Types d’e-mails">
     <?php foreach (typesCourriel() as $groupe => $types): ?>

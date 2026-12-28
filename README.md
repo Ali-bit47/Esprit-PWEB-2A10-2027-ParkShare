@@ -69,10 +69,11 @@ Le module est dans le dossier `evenements/`. Il utilise les menus, le pied de pa
 
 - **Installation** : importer `database/evenements_module.sql` **après** `database/parkshare.sql`. Le script crée la base `parkshare_evenements` et 15 événements à venir. L’utilisateur MySQL est celui de `config/config.php`.
 - **Front Office** : `index.php?action=evenements`. Recherche sur la carte, réservation des places sur le plan, billet QR, liste d’attente, proposition d’un événement.
-- **Back Office** : `index.php?action=admin_evenements`, avec la permission `evenements.manage`. Validation des propositions, participants, contrôle des billets, e-mails.
+- **Back Office** : `index.php?action=admin_evenements`, avec la permission `evenements.manage`. Validation des propositions, participants, ajout, modification et suppression des réservations, contrôle des billets, e-mails.
 - **Comptes** : ceux du site. Explorer et les fiches sont ouverts à tous. Il faut être connecté pour réserver ou proposer un événement. Les e-mails partent à l’adresse du compte.
 - **Sur toutes les pages** : l’assistant (sauf dans le forum, qui a le sien) et le filtre qui remplace les gros mots par des étoiles.
 - **Réglages facultatifs** (envoi des e-mails, fonctions IA) : voir [evenements/README.md](evenements/README.md).
+- **Documentation** : [CRUD, jointure, règles métier et démonstration](docs/MODULE-EVENEMENTS.md) · [déclaration d’utilisation de l’IA](docs/DECLARATION-IA-EVENEMENTS.md).
 
 ---
 
@@ -131,7 +132,8 @@ parkshare/
 │           └── lib/           # Bibliothèques tierces (ex. Leaflet pour la carte)
 ├── evenements/                # Module Événements et réservations (public/, controllers/, models/, views/, config/)
 └── docs/
-    └── GIT-WORKFLOW.md        # Organisation Git, branches, GitHub Project Board
+    ├── GIT-WORKFLOW.md        # Organisation Git, branches, GitHub Project Board
+    └── MODULE-EVENEMENTS.md   # Module Événements : CRUD, jointure, règles métier
 ```
 
 **Circuit d’une requête** : le navigateur appelle `index.php?action=users` → `index.php` sécurise la session et consulte `app/routes.php` → `UserController::index()` vérifie la permission, interroge la base et prépare les données → `render()` capture la vue `pages/back/users/index.php` dans `$content` → `layout_admin.php` assemble `partials/` autour du contenu.

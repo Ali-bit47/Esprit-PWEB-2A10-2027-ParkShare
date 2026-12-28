@@ -34,7 +34,7 @@ function smtpMessage(array $letter,string $key,string $from): string {
     if (!empty($letter['agenda'])) $corps=$groupe('mixed',[$corps,
         $partie('text/calendar; charset=UTF-8; name="evenement.ics"',$letter['agenda'],"Content-Disposition: attachment; filename=\"evenement.ics\"\r\n")]);
     return implode("\r\n",[
-        'From: ParkShare <'.$from.'>', 'To: <'.$to.'>', 'Date: '.date(DATE_RFC2822),
+        'From: ParkShare Service <'.$from.'>', 'To: <'.$to.'>', 'Date: '.date(DATE_RFC2822),
         'Message-ID: <'.$key.'@'.explode('@',$from)[1].'>',
         'Subject: '.implode("\r\n ",$sujet), 'Auto-Submitted: auto-generated', 'MIME-Version: 1.0', $corps
     ]);

@@ -85,7 +85,7 @@ $memeJour = $dateFin && $dateFin->format('Y-m-d') === substr($debut, 0, 10);
     <details class="recu-hasard" data-hasard hidden>
       <summary>Choisir pour moi</summary>
       <div>
-        <label>Nombre de places <input type="number" min="1" max="60" value="10" inputmode="numeric" data-hasard-nombre></label>
+        <label>Nombre de places <input type="number" value="10" inputmode="numeric" data-hasard-nombre></label>
         <?php if ($parkingCouvert): ?><label>Où <select data-hasard-etage><option value="tous">Tous les étages</option><option value="actuel">Étage affiché</option></select></label><?php endif ?>
         <button type="button" class="secondaire" data-hasard-lancer>Choisir</button>
         <p data-hasard-message role="status"></p>
@@ -114,7 +114,7 @@ $memeJour = $dateFin && $dateFin->format('Y-m-d') === substr($debut, 0, 10);
       <div class="recu-total"><p>Total estimé</p><output><?= e(montantDT((int) $quota['total_millimes'])) ?></output></div>
     <?php endif ?>
     <?php if ($planModifiable): ?><a class="bouton" href="?<?= e(http_build_query($params + ['niveau'=>$niveau, 'modifier'=>'1'])) ?>" data-lien-etage>Modifier le plan</a><?php endif ?>
-    <?php if ($event['statut'] === 'publie'): ?><p><a href="<?= e($lienInvite) ?>">Ouvrir le lien privé invités</a></p><p><a href="parking.php?csv=1&amp;id=<?= $id ?>">Exporter CSV</a></p><?php endif ?>
+    <?php if ($event['statut'] === 'publie'): ?><p><a href="<?= e($lienInvite) ?>">Ouvrir le lien privé invités</a></p><p><a href="parking.php?csv=1&amp;id=<?= $id ?>" target="_blank">Exporter</a></p><?php endif ?>
   <?php elseif ($maPlace): ?>
     <h2>Votre place</h2>
     <p class="recu-ma-place"><?= e(nomNiveau((int) $maPlace['niveau'])) ?> · <?= nomPlace((int) $maPlace['numero']) ?></p>

@@ -6,7 +6,7 @@
       'nom' => ['Nom', 'autocomplete="family-name" autocapitalize="words"', ''],
       'telephone' => ['Téléphone', 'type="tel" inputmode="tel" autocomplete="tel-national" placeholder="22 123 456"', '8 chiffres, sans l’indicatif.'],
   ];
-  if ($contactAvecEmail) $champsContact['email'] = ['E-mail', 'type="email" readonly', 'L’adresse de votre compte.'];
+  if ($contactAvecEmail) $champsContact['email'] = ['E-mail', 'readonly', 'L’adresse de votre compte.'];
 ?>
 <div class="reservation-champs">
   <?php foreach ($champsContact as $nomChamp => [$libelleChamp, $attributsChamp, $aideChamp]): $idChamp = $prefixeContact . '-' . $nomChamp; ?>

@@ -9,6 +9,7 @@ final class EvenementController
     // Pages et actions réservées aux comptes qui ont la permission « evenements.manage ».
     public const PAGES_GESTION = ['gestion', 'form', 'participants', 'suppression', 'courriels', 'export-participants', 'export-evenements'];
     public const ACTIONS_GESTION = ['enregistrer', 'confirmer-evenement', 'refuser-evenement', 'supprimer', 'retirer',
+        'ajouter-reservation', 'modifier-reservation', 'supprimer-reservation',
         'dupliquer', 'confirmer-lot', 'supprimer-lot', 'pointer-billet', 'verifier-billet', 'valider-billet', 'annuler-arrivee', 'rappel-test', 'courriel-test'];
     // Réponses affichées dans le scanner, sans changer de page.
     public const ACTIONS_CONTROLE = ['verifier-billet', 'valider-billet', 'annuler-arrivee'];
@@ -26,6 +27,9 @@ final class EvenementController
             'pointer-billet' => pointerBillet($db, $id, trim((string) ($_POST['billet'] ?? ''))),
             'supprimer' => supprimer($db, $id, ($_POST['confirme'] ?? '') === '1'),
             'retirer' => retirerParticipant($db, $id, (int) ($_POST['reservation_id'] ?? 0)),
+            'ajouter-reservation' => ajouterReservation($db, $id, $_POST),
+            'modifier-reservation' => modifierReservation($db, $id, (int) ($_POST['reservation_id'] ?? 0), $_POST),
+            'supprimer-reservation' => supprimerReservation($db, $id, (int) ($_POST['reservation_id'] ?? 0)),
             'proposer' => enregistrer($db, 0, $_POST, $image, $compte),
             'modifier-proposition' => $id > 0 ? enregistrer($db, $id, $_POST, $image, $compte) : throw new DomainException('Cette proposition n’existe plus.'),
             'retirer-proposition' => retirerProposition($db, $id, $compte),
@@ -46,6 +50,9 @@ final class EvenementController
             $_SESSION['saisie_reservation'] = array_intersect_key($_POST, array_flip(['prenom','nom','telephone','quantite','places_separees']));
             $_SESSION['saisie_reservation']['id'] = $id;
             $_SESSION['saisie_reservation']['places_plan'] = array_slice(array_values(array_filter((array) ($_POST['places_plan'] ?? []), 'is_string')), 0, 60);
+        }
+        if (in_array($action, ['ajouter-reservation', 'modifier-reservation'], true)) {
+            $_SESSION['saisie_reservation'] = array_filter(array_intersect_key($_POST, array_flip(['email','prenom','nom','telephone','quantite','reservation_id'])), 'is_string') + ['id' => $id];
         }
         if (in_array($action, ['enregistrer', 'proposer', 'modifier-proposition'], true)) {
             $_SESSION['saisie'] = array_intersect_key($_POST, array_flip(['titre', 'lieu', 'date', 'heure', 'date_fin', 'heure_fin', 'parking_propose', 'localite_id', 'capacite', 'statut', 'image_url', 'image_suggestion', 'image_auto', 'credit_photo', 'categorie', 'lieu_catalogue', 'latitude_lieu', 'longitude_lieu', 'description', 'organisateur_public', 'infos_pratiques', 'programme', 'acces_evenement', 'lien_inscription', 'public_evenement', 'acces_pmr', 'description_ar']));
@@ -172,7 +179,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$id || isset($_POST['description'])) $_POST = completerDescriptionEvenement($_POST);
     }
     $vers = match (true) {
-        $action === 'retirer' => 'index.php?page=participants&id=' . $id,
+        in_array($action, ['retirer', 'ajouter-reservation', 'modifier-reservation', 'supprimer-reservation'], true) => 'index.php?page=participants&id=' . $id,
         $gestion => retourGestion(),
         default => 'index.php?page=evenements',
     };
@@ -210,6 +217,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'supprimer' => 'Événement supprimé.',
             'reserver', 'attendre', 'annuler' => $resultat,
             'retirer' => 'Réservation annulée.',
+            'ajouter-reservation' => 'Réservation ajoutée.',
+            'modifier-reservation' => 'Réservation modifiée.',
+            'supprimer-reservation' => 'Réservation supprimée définitivement.',
             'masquer-archive' => 'Réservation retirée de vos archives.',
             'remettre-archive' => 'Réservation remise dans vos archives.',
         }];
@@ -267,7 +277,7 @@ if ($admin && !peutGererEvenements()) {
 }
 if ($page === 'gestion') $page = '';
 $id = (int) ($_GET['id'] ?? 0);
-if (($saisieReservation['id'] ?? null) !== $id || $page !== 'detail') $saisieReservation = [];
+if (($saisieReservation['id'] ?? null) !== $id || !in_array($page, ['detail', 'participants'], true)) $saisieReservation = [];
 $reservationEdition = null;
 if (!$admin && in_array($page, ['calendrier', 'changer-places'], true)) {
     $reservationEdition = reservationsParticipant($db, $compte, $id)[0] ?? null;
@@ -277,9 +287,7 @@ if (!$admin && in_array($page, ['calendrier', 'changer-places'], true)) {
         exit('Cette réservation est indisponible.');
     }
     if ($page === 'calendrier') {
-        header('Content-Type: text/calendar; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="parkshare-' . $id . '.ics"');
-        echo calendrierReservation($reservationEdition);
+        header('Location: ' . googleAgenda($db, $reservationEdition), true, 303);
         exit;
     }
 }
@@ -401,19 +409,15 @@ if ($page === 'export-participants') {
     $participants = participantsEvenement($db, $id);
     $placesParticipants = placesParticipants($db, $id);
     $billetsParticipants = billetsEvenement($db, $participants);
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="participants-evenement-' . $id . '.csv"');
-    header('Cache-Control: no-store');
-    $sortie = fopen('php://output', 'w');
-    fwrite($sortie, "\xEF\xBB\xBF");
-    fputcsv($sortie, ['Participant', 'Téléphone', 'Places', 'Statut', 'Arrivée'], ';', '"', '');
+    $lignes = [];
     foreach ($participants as $participant) {
         [$arrivees, $attendues] = presenceReservation($participant, $billetsParticipants[(int) $participant['id']] ?? []);
-        fputcsv($sortie, [nomCompletParticipant(reservationDepuisLigne($participant)), 
+        $lignes[] = [nomCompletParticipant(reservationDepuisLigne($participant)),
             $participant['telephone'], implode(', ', $placesParticipants[$participant['id']] ?? []) ?: $participant['quantite'],
-            $statuts[$participant['statut']], $participant['statut'] === 'confirmee' && $participant['arrive_le'] ? date('d/m/Y H:i', strtotime($participant['arrive_le'])) . ($arrivees < $attendues ? " ($arrivees sur $attendues)" : '') : ''], ';', '"', '');
+            $statuts[$participant['statut']], $participant['statut'] === 'confirmee' && $participant['arrive_le'] ? date('d/m/Y H:i', strtotime($participant['arrive_le'])) . ($arrivees < $attendues ? " ($arrivees sur $attendues)" : '') : ''];
     }
-    fclose($sortie);
+    exporterTableau('participants-evenement-' . $id, 'Participants', $event['titre'] . ' · ' . dateLisible($event['date_debut']),
+        ['Participant', 'Téléphone', 'Places', 'Statut', 'Arrivée'], $lignes);
     exit;
 }
 
