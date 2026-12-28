@@ -44,6 +44,7 @@ $moment = match (true) {
     default => "Dans $jours jours",
 };
 $ouvert = $event['statut'] === 'publie';
+$modifiable = evenementReservable($event);
 $heure = static fn(string $date): string => (date('Y-m-d', strtotime($date)) === date('Y-m-d') ? '' : date('d/m · ', strtotime($date))) . date('H \h i', strtotime($date));
 $nomLigne = static fn(array $l): string => nomCompletParticipant(reservationDepuisLigne($l));
 $filtres = ['tous' => ['Tous', count($participants)], 'attendu' => ['Attendus', $nombres['attendu']], 'arrive' => ['Arrivés', $nombres['arrive']],
@@ -130,6 +131,7 @@ $filtres = ['tous' => ['Tous', count($participants)], 'attendu' => ['Attendus', 
   <section class="participants-liste" aria-labelledby="participants-liste-titre">
     <div class="participants-liste-entete">
       <h2 id="participants-liste-titre">Liste des participants</h2>
+      <?php if ($modifiable): ?><button type="button" class="bouton-export" id="ajouter-reservation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter</button><?php endif ?>
       <form method="post" onsubmit="this.querySelector('button').disabled=true">
         <?php champsAction('rappel-test', $id, $jeton) ?>
         <button class="secondaire bouton-export" title="Uniquement au compte Gmail configuré, avec une place fictive.">
@@ -137,8 +139,8 @@ $filtres = ['tous' => ['Tous', count($participants)], 'attendu' => ['Attendus', 
           Envoyer un rappel test
         </button>
       </form>
-      <a class="bouton secondaire bouton-export" href="?page=export-participants&amp;id=<?= $id ?>">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg> Exporter CSV
+      <a class="bouton secondaire bouton-export" target="_blank" href="?page=export-participants&amp;id=<?= $id ?>">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg> Exporter
       </a>
     </div>
     <div class="participants-outils" id="participants-outils" hidden>
@@ -183,7 +185,17 @@ $filtres = ['tous' => ['Tous', count($participants)], 'attendu' => ['Attendus', 
                 <span class="participants-badge <?= e($ligne['statut']) ?>"><?= e($statuts[$ligne['statut']]) ?></span>
               <?php endif ?>
             </td>
-            <td>
+            <td><div class="participants-actions">
+              <?php if ($modifiable && !$arrivees && in_array($etat, ['attendu', 'attente'], true)): ?>
+                <button type="button" class="participants-icone" data-modifier="<?= e(json_encode(['reservation_id' => $reservationId, 'prenom' => (string) $ligne['prenom'], 'nom' => (string) $ligne['nom'], 'telephone' => (string) $ligne['telephone'], 'quantite' => $quantite], JSON_THROW_ON_ERROR)) ?>" aria-label="Modifier la réservation de <?= e($nom) ?>" data-infobulle="Modifier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg></button>
+              <?php endif ?>
+              <?php if ($etat === 'annule'): ?>
+                <form method="post" data-supprimer="<?= e($nom) ?>">
+                  <?php champsAction('supprimer-reservation', $id, $jeton) ?>
+                  <input type="hidden" name="reservation_id" value="<?= $reservationId ?>">
+                  <button class="participants-icone est-retrait" aria-label="Supprimer définitivement la réservation de <?= e($nom) ?>" data-infobulle="Supprimer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button>
+                </form>
+              <?php endif ?>
               <?php if ($etat === 'arrive' && $ouvert): ?>
                 <button type="button" class="participants-icone" data-arrivee="annuler-arrivee" aria-label="Annuler l’arrivée de <?= e($nom) ?>" data-infobulle="Annuler l’arrivée" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
               <?php elseif (in_array($etat, ['attendu', 'attente'], true) && !($etat === 'attendu' && $arrivees)): ?>
@@ -193,7 +205,7 @@ $filtres = ['tous' => ['Tous', count($participants)], 'attendu' => ['Attendus', 
                   <button class="participants-icone est-retrait" aria-label="Retirer <?= e($nom) ?>" data-infobulle="Retirer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                 </form>
               <?php endif ?>
-            </td>
+            </div></td>
           </tr>
         <?php endforeach ?>
         <?php if (!$participants): ?><tr class="participants-vide"><td colspan="4">Aucune réservation.</td></tr><?php endif ?>
@@ -210,3 +222,46 @@ $filtres = ['tous' => ['Tous', count($participants)], 'attendu' => ['Attendus', 
   <p>Sa réservation sera annulée et ses places seront libérées.</p>
   <form method="dialog"><button class="secondaire" value="non">Garder</button><button class="est-retrait" value="oui">Retirer</button></form>
 </dialog>
+
+<dialog id="dialogue-supprimer" class="participants-dialogue" aria-labelledby="dialogue-supprimer-titre">
+  <h2 id="dialogue-supprimer-titre">Supprimer la réservation de <span></span> ?</h2>
+  <p>Elle disparaîtra aussi de l’historique. Cette action est définitive.</p>
+  <form method="dialog"><button class="secondaire" value="non">Garder</button><button class="est-retrait" value="oui">Supprimer</button></form>
+</dialog>
+
+<?php if ($modifiable): ?>
+<dialog id="dialogue-reservation" class="participants-dialogue" aria-labelledby="dialogue-reservation-titre"<?= $saisieReservation ? ' data-saisie="' . e(json_encode($saisieReservation, JSON_THROW_ON_ERROR)) . '"' : '' ?>>
+  <h2 id="dialogue-reservation-titre">Ajouter une réservation</h2>
+  <form method="post" novalidate data-capacite="<?= $capacite ?>">
+    <?php champsAction('ajouter-reservation', $id, $jeton) ?>
+    <input type="hidden" name="reservation_id">
+    <div class="champ-reservation">
+      <label for="reservation-email">E-mail du compte</label>
+      <input id="reservation-email" name="email" inputmode="email" list="comptes-reservables" autocomplete="off" aria-describedby="reservation-email-erreur">
+      <p class="champ-erreur" id="reservation-email-erreur" aria-live="polite"></p>
+    </div>
+    <datalist id="comptes-reservables"><?php foreach (comptesReservables() as $c): ?><option value="<?= e($c['email']) ?>" data-prenom="<?= e($c['prenom']) ?>" data-nom="<?= e($c['nom']) ?>" data-telephone="<?= e($c['telephone']) ?>"><?= e($c['prenom'] . ' ' . $c['nom']) ?></option><?php endforeach ?></datalist>
+    <div class="champ-reservation">
+      <label for="reservation-prenom">Prénom</label>
+      <input id="reservation-prenom" name="prenom" autocomplete="off" aria-describedby="reservation-prenom-erreur">
+      <p class="champ-erreur" id="reservation-prenom-erreur" aria-live="polite"></p>
+    </div>
+    <div class="champ-reservation">
+      <label for="reservation-nom">Nom</label>
+      <input id="reservation-nom" name="nom" autocomplete="off" aria-describedby="reservation-nom-erreur">
+      <p class="champ-erreur" id="reservation-nom-erreur" aria-live="polite"></p>
+    </div>
+    <div class="champ-reservation">
+      <label for="reservation-telephone">Téléphone</label>
+      <input id="reservation-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="off" aria-describedby="reservation-telephone-erreur">
+      <p class="champ-erreur" id="reservation-telephone-erreur" aria-live="polite"></p>
+    </div>
+    <div class="champ-reservation">
+      <label for="reservation-quantite">Nombre de places</label>
+      <input id="reservation-quantite" name="quantite" inputmode="numeric" autocomplete="off" aria-describedby="reservation-quantite-erreur">
+      <p class="champ-erreur" id="reservation-quantite-erreur" aria-live="polite"></p>
+    </div>
+    <button type="button" class="secondaire" data-fermer>Fermer</button><button data-envoyer>Ajouter</button>
+  </form>
+</dialog>
+<?php endif ?>

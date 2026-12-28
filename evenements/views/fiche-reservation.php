@@ -20,7 +20,7 @@
           <?php if (!empty($evenementFiche['infos_pratiques'])): ?><h3>Infos pratiques</h3><p><?= e($evenementFiche['infos_pratiques']) ?></p><?php endif ?>
           <?php foreach ([
             ($options['acces_evenement'] ?? '') === 'gratuit' ? 'Entrée gratuite' : (($options['acces_evenement'] ?? '') === 'payant' ? 'Entrée payante' : (($options['acces_evenement'] ?? '') === 'invitation' ? 'Sur invitation' : '')),
-            ['tout-public'=>'Tout public', 'familles'=>'En famille', 'enfants'=>'Enfants', 'adultes'=>'Adultes'][$options['public_evenement'] ?? ''] ?? '',
+            ['tout-public'=>'Tout public', 'familles'=>'Famille', 'enfants'=>'Famille', 'adultes'=>'Adultes'][$options['public_evenement'] ?? ''] ?? '',
             !empty($options['acces_pmr']) ? 'Accès PMR confirmé' : '',
           ] as $info): ?><?php if ($info): ?><p><?= e($info) ?></p><?php endif ?><?php endforeach ?>
           <?php if (!empty($options['programme'])): ?>

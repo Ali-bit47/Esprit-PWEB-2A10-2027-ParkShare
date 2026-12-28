@@ -186,6 +186,11 @@ function repondreChatbot(PDO $db, string $texte, array $conversation, string $pa
     if (!$demande && $sujet === 'hors_sujet' && preg_match('/\b(?:places?|parking|spots?)\b.*?\b(?:pour|for)\s+(?:(?:la|le|les|un|une|the|a)\s+|l.)?(.{3,})$/iu', $texte, $voulu)) {
         $demande = ['type'=>'reserver', 'recherche'=>rtrim($voulu[1], ' .!?')];
     }
+    // « Je veux réserver… » montre toujours les événements ou la carte, même si l’IA répond par une simple phrase.
+    if (!$demande && $sujet === 'parkshare' && empty($ai['visite'])
+        && preg_match('/^(?:(?:bonjour|salut|bonsoir|hello|hi)[\s,!.]+)?(?:je (?:veux|voudrais|souhaite|cherche a)|j.aimerais|i want to|i.d like to|i would like to)\s+(?:reserver|book)\b/u', lieuNormalise($texte))) {
+        $demande = demandeLocale($texte, $avenir, $encours);
+    }
     if (!$demande && (!$lu || $courte)) $demande = demandeLocale($texte, $avenir, $encours);
     if ($demande) return repondreDemande($db, $compte, $langue, completerDemande($demande, $encours, $texte, $avenir));
     if (!$lu) return chatbotLocal($texte);

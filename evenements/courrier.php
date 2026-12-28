@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI!=='cli' && !defined('PARKSHARE_TEST_MAIL')) { http_response_code(404); exit; }
+// La tâche Windows précise la base des comptes : elle n’a pas les réglages du serveur web.
+if (PHP_SAPI==='cli') foreach ($argv ?? [] as $option) if (preg_match('/^--base=(\w+)$/D',$option,$base)) putenv('PS_DB_NAME='.$base[1]);
 require_once __DIR__.'/config/bootstrap.php';
 require_once __DIR__.'/views/helpers.php';
 require_once __DIR__.'/smtp.php';
@@ -48,7 +50,7 @@ function envoyerConfirmations(PDO $db, callable $send, bool $preview): int {
         $etat=etatEvenement($db,$evenement);
         $r=$etat['reservations'][$id]??null;
         if (!$r || $r['statut']!=='confirmee' || $etat['ligne']['statut']!=='publie' || strtotime($etat['ligne']['date_debut'])<=time()) continue;
-        if (!$r['confirmation_due'] || !$r['email']) continue;
+        if (!$r['confirmation_due'] || !$r['email'] || adresseFictive($r['email'])) continue;
         $reminder=(bool)$r['confirmation_envoyee'];
         $due=strtotime('-14 days',strtotime($etat['ligne']['date_debut']));
         if ($reminder && ($r['rappel_envoye'] || time()<$due || strtotime($r['confirmation_envoyee'])>=$due)) continue;
@@ -66,17 +68,18 @@ function envoyerConfirmations(PDO $db, callable $send, bool $preview): int {
     return $count;
 }
 
-// Messages liés à l’heure : la veille de l’événement, puis un merci aux personnes venues. La clé évite les doublons.
+// Messages liés à l’heure : la veille de l’événement, 2 heures avant, puis un merci aux personnes venues. La clé évite les doublons.
 function noterRappels(PDO $db): void {
-    $lignes=$db->query("SELECT r.id,r.evenement_id,r.billet,e.date_debut,e.date_debut>NOW() AS avenir FROM reservations r JOIN evenements e ON e.id=r.evenement_id
+    $lignes=$db->query("SELECT r.id,r.evenement_id,r.billet,e.date_debut,e.date_debut>NOW() AS avenir,e.date_debut<=DATE_ADD(NOW(),INTERVAL 2 HOUR) AS bientot FROM reservations r JOIN evenements e ON e.id=r.evenement_id
         WHERE r.statut='confirmee' AND e.statut='publie' AND r.email IS NOT NULL AND r.confirmation_due IS NOT NULL
         AND ((e.date_debut BETWEEN NOW() AND DATE_ADD(NOW(),INTERVAL 24 HOUR) AND r.arrive_le IS NULL
-              AND r.confirmation_due<=DATE_SUB(e.date_debut,INTERVAL 24 HOUR))
+              AND r.confirmation_due<=DATE_SUB(e.date_debut,INTERVAL IF(e.date_debut<=DATE_ADD(NOW(),INTERVAL 2 HOUR),2,24) HOUR))
           OR (r.arrive_le IS NOT NULL AND COALESCE(e.date_fin,DATE_ADD(e.date_debut,INTERVAL 4 HOUR)) BETWEEN DATE_SUB(NOW(),INTERVAL 2 DAY) AND DATE_SUB(NOW(),INTERVAL 2 HOUR)))")->fetchAll();
     foreach ($lignes as $l) {
         $etat=etatEvenement($db,(int)$l['evenement_id']);
         $r=$etat['reservations'][$l['id']];
-        if ($l['avenir']) ajouterCourrier($db,'rappel-veille',$r['email'],lettreParticipant($etat,$r),$l['date_debut'],"veille-{$l['id']}-{$l['billet']}-{$l['date_debut']}");
+        if ($l['bientot'] && $l['avenir']) ajouterCourrier($db,'rappel-2h',$r['email'],lettreParticipant($etat,$r),$l['date_debut'],"bientot-{$l['id']}-{$l['billet']}-{$l['date_debut']}");
+        elseif ($l['avenir']) ajouterCourrier($db,'rappel-veille',$r['email'],lettreParticipant($etat,$r),$l['date_debut'],"veille-{$l['id']}-{$l['billet']}-{$l['date_debut']}");
         elseif (!$r['archive_masquee']) ajouterCourrier($db,'merci',$r['email'],lettreParticipant($etat,$r),date('Y-m-d H:i:s',strtotime('+1 day')),"merci-{$l['id']}-{$l['billet']}");
     }
 }

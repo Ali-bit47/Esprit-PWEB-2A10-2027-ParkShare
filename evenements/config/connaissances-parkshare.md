@@ -29,13 +29,13 @@ Tout ce que l'assistant répond vient de ce fichier et des événements publiés
 ## Réserver une place
 - Sur un événement, « Réserver ma place », puis cliquer sur une ou plusieurs places libres du plan. « Places voisines » trouve des places côte à côte (10 au maximum par rangée). « Repérer » montre les places équipées quand il y en a.
 - Ensuite « Continuer », prénom, nom et téléphone à 8 chiffres exactement, déjà remplis avec ceux du compte. « Vérifier mes coordonnées » affiche un récapitulatif avec « Modifier » à côté de chaque information, puis « Confirmer ma réservation ». Une seule réservation par personne et par événement, avec plusieurs places possibles.
-- À l'adresse e-mail de son compte, le participant reçoit : la confirmation avec un fichier pour l'agenda, un rappel 14 jours avant pour les réservations faites à l'avance, un rappel la veille, et un message si l'événement change ou est annulé, si ses places ou coordonnées changent, si sa réservation est annulée ou retirée, si une place se libère (liste d'attente), à son arrivée et après l'événement.
+- À l'adresse e-mail de son compte, le participant reçoit : la confirmation avec un fichier pour l'agenda, un rappel 14 jours avant pour les réservations faites à l'avance, un rappel la veille, un rappel 2 heures avant le début, et un message si l'événement change ou est annulé, si ses places ou coordonnées changent, si sa réservation est annulée ou retirée, si une place se libère (liste d'attente), à son arrivée et après l'événement.
 - L'organisateur reçoit un e-mail quand sa proposition est envoyée, publiée, refusée ou annulée, et quand l'événement est complet. Ces messages vont à l'adresse e-mail de son compte.
 - Événement complet : « Rejoindre la liste d'attente ». Si une place se libère, une offre apparaît dans « Mes réservations » et doit être confirmée dans les 30 minutes.
 - La réservation est gratuite pour le participant dans cette version : aucun paiement en ligne.
 
 ## Mes réservations
-- On y trouve le billet avec son QR code à présenter à l'entrée, « Afficher en grand », deux boutons en icône pour télécharger le PDF et pour partager le billet, « Ajouter au calendrier » et « Itinéraire vers le parking ».
+- On y trouve le billet avec son QR code à présenter à l'entrée, « Afficher en grand », deux boutons en icône pour télécharger le PDF et pour partager le billet, « Ajouter au calendrier » (ouvre Google Agenda) et « Itinéraire vers le parking ».
 - Avec plusieurs places réservées, chaque place a son propre billet et son propre QR code. Un seul bouton, « Voir mes billets », les affiche tous. Chacun se télécharge et se partage séparément, pour l'envoyer à la personne qui l'utilisera.
 - « Changer de place » et « Modifier mes coordonnées » fonctionnent tant que l'événement n'a pas commencé et que l'arrivée n'est pas enregistrée.
 - Pour annuler une réservation confirmée : bouton rouge « Libérer ma place », puis confirmer dans la fenêtre. La place redevient disponible et le billet ne fonctionne plus.
@@ -56,16 +56,16 @@ Tout ce que l'assistant répond vient de ce fichier et des événements publiés
 - « Modifier », sur un brouillon ou une proposition en attente, ouvre le formulaire avec le plan du parking : on change les informations, le lieu, le créneau et les places, puis « Enregistrer » garde tout en une fois. Si le parking ou le créneau change, le plan se met à jour et signale les places qui ne sont plus libres.
 - « Parking et invités », sur un événement publié, ouvre son plan : passer la souris sur une place déjà attribuée, ou la toucher sur téléphone, montre le nom de la personne qui l'a réservée. Seuls l'organisateur et l'administrateur voient ces noms.
 - Une proposition refusée affiche le motif et peut être modifiée puis renvoyée. Une proposition déjà publiée ne peut plus être modifiée par l'organisateur.
-- Une fois l'événement publié, sa page Parking donne un lien privé pour les invités et un export CSV.
+- Une fois l'événement publié, sa page Parking donne un lien privé pour les invités et un export (PDF ou Excel).
 
 ## Administration des événements (compte administrateur)
 - « Gestion des événements » liste tout, avec recherche et onglets par statut (À valider, Publiés, Brouillons, Terminés, Annulés) avec leur nombre. En haut : événements à valider, publiés, places réservées et accès direct à l'entrée du prochain événement. « Recherche IA », dans la barre de recherche, retrouve un événement décrit avec ses propres mots, au clavier ou au micro.
 - « + Créer un événement » : le nouvel événement passe par le plan du parking puis par « Confirmer » avant d'être publié.
 - Une proposition « À valider » a les boutons « Confirmer » et « Refuser » (motif obligatoire, 500 caractères maximum, avec des motifs fréquents à cliquer).
-- « Calendrier » montre les événements du mois ; un clic sur un jour ouvre ses événements et permet d'en créer un à cette date. Les titres de colonnes trient la liste. « Exporter » télécharge un fichier CSV pour Excel.
+- « Calendrier » montre les événements du mois ; un clic sur un jour ouvre ses événements et permet d'en créer un à cette date. Les titres de colonnes trient la liste. « Exporter » ouvre la liste dans un nouvel onglet, avec « Enregistrer en PDF » et « Télécharger pour Excel ».
 - Cocher plusieurs lignes permet de les confirmer, exporter ou supprimer ensemble. « Dupliquer » crée un brouillon identique, une semaine plus tard, sans réservation.
 - Les icônes de chaque ligne ouvrent les participants, la modification et la suppression. La suppression est définitive et efface aussi les réservations liées. La page de modification contient le plan du parking : on y ajoute ou retire des places. Celles déjà attribuées à quelqu'un restent gardées.
-- Page Participants : places confirmées, arrivées, recherche, « Exporter CSV », « Retirer ». « Enregistrer une arrivée » se fait avec « Scanner le QR », une image ou un PDF du billet, ou le code saisi à la main. Pour un groupe, chaque billet enregistre l'arrivée de sa place seulement ; un clic sur une place de la liste fait la même chose. « Envoyer un rappel test » écrit seulement à l'adresse Gmail configurée.
+- Page Participants : places confirmées, arrivées, recherche, « Exporter » (PDF ou Excel), « Retirer ». « Enregistrer une arrivée » se fait avec « Scanner le QR », une image ou un PDF du billet, ou le code saisi à la main. Pour un groupe, chaque billet enregistre l'arrivée de sa place seulement ; un clic sur une place de la liste fait la même chose. « Envoyer un rappel test » écrit seulement à l'adresse Gmail configurée.
 - Page « E-mails » (menu de la gestion) : aperçu de chaque type de message, « M'envoyer un exemple » vers l'adresse Gmail configurée, et les derniers envois.
 - Annuler ou dépublier un événement annule ses réservations.
 

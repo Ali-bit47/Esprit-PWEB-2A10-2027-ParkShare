@@ -7,7 +7,7 @@
     <button type="button" aria-label="Fermer" class="ps-close">×</button>
     <strong>✦ ParkShare · <?= assistantConfigure()?'Assistant IA':'Mode local' ?></strong>
     <h2 id="ps-heading"><?= ['recherche' => 'Quelle sortie vous tente ?', 'gestion' => 'Quel événement cherchez-vous ?', 'creation' => 'Décrivez votre événement'][$modeAssistant] ?></h2>
-    <textarea <?= $creationIA ? '' : 'required' ?> maxlength="<?= $creationIA ? 1500 : 700 ?>" rows="4" dir="auto" aria-labelledby="ps-heading" placeholder="<?= ['recherche' => 'Nheb concert fi Tunis ce week-end, zouz blayes près de l’entrée', 'gestion' => 'Le tournoi de jeux vidéo à Tunis, encore en brouillon', 'creation' => 'Précisez votre idée ici ou utilisez les champs déjà remplis.'][$modeAssistant] ?>"></textarea>
+    <textarea maxlength="<?= $creationIA ? 1500 : 700 ?>" rows="4" dir="auto" aria-labelledby="ps-heading" placeholder="<?= ['recherche' => 'Nheb concert fi Tunis ce week-end, zouz blayes près de l’entrée', 'gestion' => 'Le tournoi de jeux vidéo à Tunis, encore en brouillon', 'creation' => 'Précisez votre idée ici ou utilisez les champs déjà remplis.'][$modeAssistant] ?>"></textarea>
     <div class="ps-dictee" data-dictee hidden>
       <button type="button" class="ps-micro"><?= $iconeMicro ?> <span>Dicter</span></button>
       <select aria-label="Langue de la dictée">

@@ -1,6 +1,6 @@
-param([string]$Email,[switch]$Read)
+param([string]$Email,[string]$Site,[string]$Base='parkshare',[switch]$Read)
 $ErrorActionPreference='Stop'
-$file=Join-Path $env:LOCALAPPDATA 'ParkShare-Gmail.xml'
+$file=Join-Path $env:USERPROFILE '.parkshare\gmail.xml'
 if ($Read) {
     if (![Console]::IsOutputRedirected -or !(Test-Path $file)){exit 2}
     $c=Import-Clixml $file
@@ -11,6 +11,7 @@ if ($Read) {
 if (!$Email){$Email=Read-Host 'Gmail address'}
 if ($Email -notmatch '^[a-z0-9.]+@gmail\.com$'){throw 'Invalid Gmail address'}
 $checkerPath=Join-Path $PSScriptRoot 'gmail-check.php'
+$rappels=Join-Path $PSScriptRoot 'rappels.ps1'
 $phpPath=@('C:\xamp\php\php.exe','C:\xampp\php\php.exe',(Get-Command php.exe -ErrorAction SilentlyContinue).Source) |
     Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 if (!$phpPath){throw 'php.exe not found. Install XAMPP or add PHP to the PATH.'}
@@ -63,11 +64,17 @@ $button.Add_Click({
         if ($code -eq 3){$status.Text='Gmail rejected this app password. Check the account above or generate a fresh app password.';return}
         if ($code -ne 0){$status.Text="Connection failed (code $code). No password saved.";return}
         $stage='Windows credential storage'
+        [void](New-Item -ItemType Directory -Force (Split-Path $file))
         [pscredential]::new($Email,(ConvertTo-SecureString $p -AsPlainText -Force))|Export-Clixml "$file.tmp"
         Move-Item -LiteralPath "$file.tmp" -Destination $file -Force
         $box.Clear()
         $box.Enabled=$false
         $status.Text='Gmail verified and saved. You can close this window.'
+        if ($Site) {
+            $stage='Automatic reminders'
+            [void](& $rappels -Site $Site -Base $Base)
+            $status.Text='Gmail connected. Automatic emails are on. You can close this window.'
+        }
     } catch {$status.Text=$stage+': '+$_.Exception.GetType().Name}
     finally {$button.Enabled=$box.Enabled}
 })

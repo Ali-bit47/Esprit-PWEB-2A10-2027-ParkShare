@@ -13,6 +13,7 @@ function typesCourriel(): array
             'offre-expiree' => ['Offre expirée', 'Quand la place gardée n’a pas été confirmée'],
             'rappel' => ['Rappel 14 jours avant', 'Pour les réservations faites à l’avance'],
             'rappel-veille' => ['Rappel de la veille', 'Dans les 24 heures avant le début'],
+            'rappel-2h' => ['Rappel 2 heures avant', 'Juste avant le départ, si la personne n’est pas encore arrivée'],
             'places-modifiees' => ['Places changées', 'Quand le participant choisit d’autres places'],
             'coordonnees-modifiees' => ['Coordonnées modifiées', 'Quand le nom ou le téléphone change'],
             'evenement-modifie' => ['Événement modifié', 'Quand la date, le lieu ou le parking change'],
@@ -135,6 +136,13 @@ function messageCourriel(string $type, array $d): array
             'sujet' => 'C’est ' . mb_strtolower(dansCombien($r['date_debut'])) . " à $heure : $t",
             'titre' => 'C’est ' . mb_strtolower(dansCombien($r['date_debut'])) . ' !',
             'texte' => [$bonjour, $plusieurs ? 'Gardez vos billets QR à portée de main. Un billet par place sera demandé à l’entrée.' : 'Gardez votre billet QR à portée de main. Il sera demandé à l’entrée.'],
+            'details' => $details, 'bouton' => [$voirBillet, $billet], 'lien' => $itineraire,
+        ],
+        'rappel-2h' => [
+            'ton' => 'attention', 'bandeau' => 'Début à ' . $heure,
+            'sujet' => "C’est bientôt, à $heure : $t",
+            'titre' => 'C’est bientôt l’heure',
+            'texte' => [$bonjour, 'Votre événement commence à ' . $heure . '. ' . ($plusieurs ? 'Vos places de parking vous attendent. Préparez vos billets QR pour l’entrée.' : 'Votre place de parking vous attend. Préparez votre billet QR pour l’entrée.')],
             'details' => $details, 'bouton' => [$voirBillet, $billet], 'lien' => $itineraire,
         ],
         'places-modifiees' => [
@@ -335,7 +343,7 @@ function messageCourriel(string $type, array $d): array
         str_starts_with($type, 'compte-') => 'Vous recevez ce message car cette adresse est liée à un compte ParkShare.',
         str_starts_with($type, 'admin-') => 'Vous recevez ce message car cette adresse gère ParkShare.',
         str_starts_with($type, 'proposition-'), str_starts_with($type, 'organisateur-') => 'Vous recevez ce message car vous avez proposé cet événement.',
-        default => 'Vous recevez ce message car vous avez donné cette adresse en réservant.',
+        default => 'Vous recevez ce message car vous avez réservé avec votre compte ParkShare.',
     };
     return $m;
 }
@@ -365,7 +373,7 @@ function lettreCourriel(string $type, array $donnees, string $destinataire): arr
     if ($m['details']) $texte[] = '';
     if ($m['note'] !== '') array_push($texte, $m['note'], '');
     foreach ([$m['bouton'], $m['lien']] as $lien) if ($lien) array_push($texte, $lien[0] . ' :', $lien[1], '');
-    array_push($texte, $m['raison'], 'Message automatique de ParkShare. Heures de Tunis.');
+    array_push($texte, $m['raison'], 'Message automatique de ParkShare Service. Heures de Tunis.');
     return ['to' => [$destinataire], 'subject' => $m['sujet'], 'text' => implode("\n", $texte), 'html' => $html,
         'agenda' => $donnees['agenda'] ?? null];
 }
@@ -374,6 +382,7 @@ function lettreCourriel(string $type, array $donnees, string $destinataire): arr
 function exempleCourriel(string $type): array
 {
     $debut = strtotime($type === 'rappel-veille' ? 'tomorrow 19:00' : '+14 days 19:00');
+    if ($type === 'rappel-2h') $debut = strtotime('+2 hours');
     if ($type === 'merci') $debut = strtotime('yesterday 19:00');
     $fiche = [
         'id' => 0, 'titre' => 'Nuit du jazz à Carthage', 'adresse' => 'Amphithéâtre de Carthage, Tunis',

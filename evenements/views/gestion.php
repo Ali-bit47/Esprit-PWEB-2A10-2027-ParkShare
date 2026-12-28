@@ -54,7 +54,7 @@ $entete = static function (string $cle, string $libelle) use ($tri, $sens, $filt
     <button type="button" data-vue="liste" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01"/></svg> Liste</button>
     <button type="button" data-vue="calendrier" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500v5M15.500 3.500v5"/></svg> Calendrier</button>
   </div>
-  <a class="bouton secondaire bouton-export" id="exporter-evenements" href="?<?= e(http_build_query(['page' => 'export-evenements'] + $filtresUrl)) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg> Exporter</a>
+  <a class="bouton secondaire bouton-export" id="exporter-evenements" target="_blank" href="?<?= e(http_build_query(['page' => 'export-evenements'] + $filtresUrl)) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg> Exporter</a>
   <div class="gestion-onglets" role="radiogroup" aria-label="Statut">
     <?php foreach (ONGLETS_GESTION as $cle => $libelle): ?>
       <label><input type="radio" name="statut" value="<?= $cle ?>" <?= $onglet === $cle ? 'checked' : '' ?>><span><?= $libelle ?> <b><?= $chiffres['onglets'][$cle] ?></b></span></label>
@@ -159,7 +159,7 @@ $entete = static function (string $cle, string $libelle) use ($tri, $sens, $filt
   <form method="post">
     <?php champsAction('refuser-evenement', 0, $jeton) ?>
     <div class="gestion-motifs"><?php foreach (['Date ou horaire à préciser', 'Lieu introuvable', 'Description à compléter', 'Photo à remplacer', 'Événement déjà proposé'] as $motif): ?><button type="button" data-motif="<?= e($motif) ?>"><?= e($motif) ?></button><?php endforeach ?></div>
-    <label>Motif envoyé à l’organisateur <textarea name="motif" rows="4" maxlength="500" required></textarea></label>
+    <label>Motif envoyé à l’organisateur <textarea name="motif" rows="4" maxlength="500" aria-describedby="gestion-motif-erreur"></textarea><span class="champ-erreur" id="gestion-motif-erreur" role="alert"></span></label>
     <button type="button" class="secondaire" data-fermer>Fermer</button>
     <button>Envoyer le refus</button>
   </form>

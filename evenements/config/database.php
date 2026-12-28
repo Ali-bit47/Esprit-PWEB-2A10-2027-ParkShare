@@ -1,16 +1,24 @@
-
 <?php
+
+declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/config.php';
 
 date_default_timezone_set('Africa/Tunis');
+
+// En ligne, le module partage la base « railway ». Sur un ordinateur, il a la sienne. PS_DB_EVENEMENTS impose un autre nom.
+function baseEvenements(): string
+{
+    return getenv('PS_DB_EVENEMENTS')
+        ?: (in_array(DB_HOST, ['localhost', '127.0.0.1', '::1'], true) ? 'parkshare_evenements' : 'railway');
+}
 
 function connexion(): PDO
 {
     return new PDO(
         'mysql:host=' . DB_HOST .
         ';port=' . DB_PORT .
-        ';dbname=' . (getenv('PS_DB_EVENEMENTS') ?: 'railway') .
+        ';dbname=' . baseEvenements() .
         ';charset=utf8mb4',
         DB_USER,
         DB_PASS,

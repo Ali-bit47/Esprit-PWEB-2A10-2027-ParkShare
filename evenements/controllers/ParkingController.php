@@ -39,23 +39,14 @@ if (isset($_GET['csv'])) {
         http_response_code(403);
         exit('Export indisponible.');
     }
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="parking-evenement-' . $id . '.csv"');
-    header('Cache-Control: no-store');
-    $sortie = fopen('php://output', 'w');
-    fwrite($sortie, "\xEF\xBB\xBF");
-    fputcsv($sortie, ['Invité','Étage','Place'], ';', '"', '');
+    $lignes = [];
     $invites = requete($db, "SELECT COALESCE(NULLIF(TRIM(CONCAT_WS(' ', r.prenom, r.nom)), ''), p.invite) AS invite, p.niveau, p.numero
         FROM places_evenement p LEFT JOIN reservations r ON r.id=p.reservation_id
         WHERE p.quota_id=? AND p.invite IS NOT NULL ORDER BY p.niveau,p.numero", [$quota['id']]);
     foreach ($invites as $place) {
-        $nom = $place['invite'];
-        if (preg_match('/^[\s]*[=+@-]/u', $nom)) {
-            $nom = "'" . $nom;
-        }
-        fputcsv($sortie, [$nom,nomNiveau((int) $place['niveau']),nomPlace((int) $place['numero'])], ';', '"', '');
+        $lignes[] = [$place['invite'], nomNiveau((int) $place['niveau']), nomPlace((int) $place['numero'])];
     }
-    fclose($sortie);
+    exporterTableau('parking-evenement-' . $id, 'Places de parking', $event['titre'], ['Invité', 'Étage', 'Place'], $lignes);
     exit;
 }
 

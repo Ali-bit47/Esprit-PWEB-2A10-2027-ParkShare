@@ -84,7 +84,7 @@ foreach (($lectureSeule ? $apercuPlan : $planSuggestion) as $place) {
     <dialog class="dialogue-voisines" aria-labelledby="titre-voisines">
       <h2 id="titre-voisines">Places voisines</h2>
       <label data-demande-voisines>Combien de places côte à côte ?
-        <input type="number" min="1" value="2" inputmode="numeric" data-quantite-voisines>
+        <input type="number" value="2" inputmode="numeric" data-quantite-voisines>
       </label>
       <p data-message-voisines aria-live="polite"></p>
       <div class="actions">

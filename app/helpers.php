@@ -47,11 +47,11 @@ function flash(string $type, string $message): void
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
 }
 
-/** Note un e-mail de compte (modèles dans evenements/controllers/MessagesCourriel.php). Ne bloque jamais l'action. */
+/** Note un e-mail de compte (modèles dans evenements/services/MessagesCourriel.php). Ne bloque jamais l'action. */
 function courrier_compte(string $type, string $email, string $prenom, array $lignes = [], array $plus = []): void
 {
     require_once __DIR__ . '/../evenements/config/database.php';
-    require_once __DIR__ . '/../evenements/controllers/Courriers.php';
+    require_once __DIR__ . '/../evenements/services/Courriers.php';
     if (in_array($type, ['compte-email', 'compte-mot-de-passe', 'compte-verrouille'], true)) {
         $lignes[] = ['Date', date('d/m/Y à H \h i')];
     }

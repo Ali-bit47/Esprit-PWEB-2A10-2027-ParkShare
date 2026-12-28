@@ -137,7 +137,7 @@
       "etapes": [
         {"page": "reservations", "cible": ".reservation-billet", "fr": "Voici votre billet. Le QR code se montre à l’entrée du parking. Avec plusieurs places, « Voir mes billets » ouvre un billet par place.", "en": "Here is your ticket. Show the QR code at the parking entrance. With several spots, “Voir mes billets” opens one ticket per spot.", "absent": {"fr": "Vous n’avez pas encore de billet. Réservez d’abord une place : demandez-moi « réserver une place ».", "en": "You have no ticket yet. Book a spot first: ask me to “book a parking spot”."}, "finSiAbsent": true},
         {"page": "reservations", "cible": "[data-billet-pdf]", "facultatif": true, "fr": "Ce bouton enregistre le billet en PDF sur votre appareil. Celui d’à côté sert à le partager.", "en": "This button saves the ticket as a PDF to your device. The one next to it shares it."},
-        {"page": "reservations", "cible": ".reservation-liens a[href*='calendrier']", "facultatif": true, "fr": "Ajoutez la date à votre calendrier en un clic.", "en": "Add the date to your calendar in one click."},
+        {"page": "reservations", "cible": ".reservation-liens a[href*='calendrier']", "facultatif": true, "fr": "Ajoutez la date à Google Agenda.", "en": "Add the date to Google Calendar."},
         {"page": "reservations", "cible": ".reservation-liens a[target=_blank]", "facultatif": true, "fr": "Ce lien ouvre l’itinéraire jusqu’au parking.", "en": "This link opens directions to the parking."}
       ]
     },
@@ -215,7 +215,7 @@
         {"page": "admin-participants", "cible": ".participants-indicateurs", "fr": "Le résumé : places arrivées, capacité, places confirmées et restantes.", "en": "The summary: spots arrived, capacity, confirmed spots and spots left."},
         {"page": "admin-participants", "cible": ".participants-table", "fr": "Tous les participants et leurs places. « Marquer arrivé » enregistre une arrivée sans billet.", "en": "All participants and their spots. “Marquer arrivé” records an arrival without a ticket."},
         {"page": "admin-participants", "cible": ".participants-controle", "fr": "À l’entrée : scannez le QR du billet, ouvrez son image ou tapez son code, puis validez l’arrivée.", "en": "At the entrance: scan the ticket QR, open its image or type its code, then confirm the arrival."},
-        {"page": "admin-participants", "cible": ".participants-liste-entete a", "fr": "« Exporter CSV » télécharge la liste pour Excel.", "en": "“Exporter CSV” downloads the list for Excel."}
+        {"page": "admin-participants", "cible": ".participants-liste-entete a", "fr": "« Exporter » ouvre la liste dans un nouvel onglet, à enregistrer en PDF ou pour Excel.", "en": "“Exporter” opens the list in a new tab, to save as a PDF or for Excel."}
       ]
     },
     "admin-modifier": {

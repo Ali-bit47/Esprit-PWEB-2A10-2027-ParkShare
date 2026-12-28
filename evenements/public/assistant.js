@@ -69,6 +69,11 @@
     form.onsubmit = async event => {
         event.preventDefault();
         if (submit.disabled) return;
+        if (!creating && !text.value.trim()) {
+            output.textContent = 'Écrivez ce que vous cherchez.';
+            text.focus();
+            return;
+        }
         submit.disabled = text.readOnly = true;
         try {
             if (draft) return await apply(draft);
@@ -94,7 +99,7 @@
             const autresFiltres = d.lieu || d.date || d.periode || d.places || d.parking;
             const trouves = d.evenements && (autresFiltres ? d.sujet
                 : d.evenements.slice(0,3).map(e => e.titre).join(', ') + (d.evenements.length > 3 ? ' + ' + (d.evenements.length - 3) + ' autre(s)' : ''));
-            const summary = [trouves,d.q,({musique:'Concert',sport:'Sport',mariage:'Mariage',autre:'Autre'})[d.categorie],d.lieu,d.date,d.periode && 'Ce week-end',creating && d.heure,d.date_fin && creating && d.date_fin!==d.date && d.date_fin,creating && d.heure_fin,creating && ({'tout-public':'Tout public',enfants:'Enfants',adultes:'Adultes'})[d.public_evenement],d.parking,d.places && d.places+' place(s) côte à côte',d.entree && 'Côté entrée'].filter(Boolean);
+            const summary = [trouves,d.q,({musique:'Concert',sport:'Sport',mariage:'Mariage',autre:'Autre'})[d.categorie],d.lieu,d.date,d.periode && 'Ce week-end',creating && d.heure,d.date_fin && creating && d.date_fin!==d.date && d.date_fin,creating && d.heure_fin,creating && ({'tout-public':'Tout public',familles:'Famille',adultes:'Adultes'})[d.public_evenement],d.parking,d.places && d.places+' place(s) côte à côte',d.entree && 'Côté entrée'].filter(Boolean);
             if (!summary.length) {output.textContent='Précisez la ville, la catégorie ou le nombre de places.';return;}
             output.textContent = d.source + ' · ' + summary.join(' · ');
             if (creating) {

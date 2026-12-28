@@ -1996,7 +1996,7 @@ html.scan-ouvert { overflow:hidden; }
 .participants-table tbody tr:last-child > *, .participants-table tbody tr:has(+ #participants-aucun-resultat[hidden]) > * { border-bottom:0; }
 .participants-table thead th { padding-block:9px; color:#55626B; font-size:13px; font-weight:600; }
 .participants-table :is(th,td):first-child { padding-left:0; }
-.participants-table :is(th,td):last-child { width:52px; padding-right:0; text-align:right; }
+.participants-table :is(th,td):last-child { width:92px; padding-right:0; text-align:right; }
 .participants-table form { margin:0; }
 .participants-personne { display:flex; align-items:center; gap:11px; font-weight:700; overflow-wrap:anywhere; }
 .participants-personne small { display:block; color:#55626B; font-size:14px; font-weight:500; }
@@ -2014,7 +2014,7 @@ html.scan-ouvert { overflow:hidden; }
 .participants-icone { display:inline-grid; place-items:center; width:42px; height:42px; padding:0; border:1px solid transparent; border-radius:12px; background:none; color:#55626B; font-size:17px; }
 .participants-icone:hover:not(:disabled) { background:#F0EBE6; color:#26323A; filter:none; }
 .participants-icone.est-retrait:hover { background:#FCEAE8; color:#B42318; }
-.participants-vide td { padding:26px 0; color:#55626B; text-align:center; }
+.participants-table .participants-vide td { padding:26px 0; color:#55626B; text-align:center; }
 .participants-erreur { margin:4px 0 10px; color:#B42318; font-weight:600; }
 .vient-d-arriver { animation:participant-arrive 2.4s ease-out; }
 @keyframes participant-arrive { 0%, 45% { background:#E3F1E8; } }
@@ -2319,6 +2319,21 @@ a.gestion-chiffre:hover, .gestion-prochain:hover { border-color:#E8623D; box-sha
   .participants-table tr > :nth-child(3) { flex:none; order:3; }
 }
 
+/* Participants · ajouter, modifier et supprimer une réservation */
+.participants-actions { display:flex; justify-content:flex-end; gap:2px; }
+@container participants (max-width:560px) {
+  .participants-table tr:not(.participants-vide) > th { flex-basis:calc(100% - 104px); }
+  .participants-table tr:not(.participants-vide) > :nth-child(4) { flex:0 0 auto; width:auto; }
+}
+#dialogue-reservation { width:min(460px,calc(100vw - 28px)); }
+#dialogue-reservation form { gap:14px 12px; }
+.champ-reservation { min-width:0; }
+.champ-reservation:has([name="email"]) { grid-column:1 / -1; }
+.champ-reservation label { display:block; margin:0 0 6px; font-size:14px; font-weight:700; }
+.champ-reservation input { width:100%; min-height:46px; margin:0; border-radius:12px; }
+.champ-reservation input[aria-invalid="true"] { border-color:#B42318; }
+.champ-reservation .champ-erreur { margin-top:6px; }
+
 /* Explorer · la carte des événements */
 .atlas-vues { position:absolute; z-index:500; top:6px; left:10px; right:10px; display:flex; align-items:center; gap:4px; }
 .atlas-vues button { min-height:30px; padding:5px 9px; border:1px solid #E6E0DA; border-radius:8px; background:#FFFDFB; color:#26323A; font-size:.78rem; white-space:nowrap; }
@@ -2393,3 +2408,4 @@ a.gestion-chiffre:hover, .gestion-prochain:hover { border-color:#E8623D; box-sha
 .carte-moi { border:3px solid white; border-radius:50%; background:#2F6FB0; box-shadow:0 0 0 7px #2F6FB033,0 2px 6px #26323A59; }
 @media (prefers-reduced-motion:reduce) { .carte-pin, .carte-wilaya { transition:none; } }
 }
+.message + .courriels { margin-top:20px; }

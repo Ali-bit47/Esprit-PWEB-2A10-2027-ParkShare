@@ -128,20 +128,33 @@ function retourGestion(): string
 
 function exporterEvenements(PDO $db, array $events, array $statuts): void
 {
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="evenements-parkshare-' . date('Y-m-d') . '.csv"');
-    header('Cache-Control: no-store');
     $attente = chiffresGestion($db, $events)['attente'];
-    // Un tableur ne doit jamais exécuter un titre comme une formule.
-    $sur = static fn(string $texte): string => preg_match('/^[=+\-@\t\r]/', $texte) ? "'" . $texte : $texte;
-    $sortie = fopen('php://output', 'w');
-    fwrite($sortie, "\xEF\xBB\xBF");
-    fputcsv($sortie, ['Événement', 'Catégorie', 'Lieu', 'Début', 'Fin', 'Statut', 'Places réservées', 'Capacité', 'Remplissage', 'Liste d’attente', 'Proposé par'], ';', '"', '');
+    $lignes = [];
+    $entetes = ['Événement', 'Catégorie', 'Lieu', 'Début', 'Fin', 'Statut', 'Places réservées', 'Capacité', 'Remplissage', 'Liste d’attente', 'Proposé par'];
     foreach ($events as $ev) {
-        fputcsv($sortie, [$sur($ev->getTitre()), categoriesEvenements()[categorieEvenement($ev)], $sur($ev->getLieu()), date('d/m/Y H:i', strtotime($ev->getDateDebut())),
+        $lignes[] = [$ev->getTitre(), categoriesEvenements()[categorieEvenement($ev)], $ev->getLieu(), date('d/m/Y H:i', strtotime($ev->getDateDebut())),
             $ev->dateFin ? date('d/m/Y H:i', strtotime($ev->dateFin)) : '', $statuts[etatGestion($ev)], $ev->getPlacesConfirmees(), $ev->getCapacite(),
             round($ev->getPlacesConfirmees() * 100 / max(1, $ev->getCapacite())) . ' %', (int) ($attente[$ev->getId()] ?? 0),
-            $ev->getProposePar() ? $sur(nomCompte($ev->getProposePar())) : 'Administration'], ';', '"', '');
+            $ev->getProposePar() ? nomCompte($ev->getProposePar()) : 'Administration'];
     }
+    exporterTableau('evenements-parkshare-' . date('Y-m-d'), 'Événements', '', $entetes, $lignes);
+}
+
+// Un export s’ouvre dans le navigateur, sans tableur. « format=csv » télécharge le même tableau pour Excel.
+function exporterTableau(string $fichier, string $titre, string $sousTitre, array $entetes, array $lignes): void
+{
+    header('Cache-Control: no-store');
+    if (($_GET['format'] ?? '') !== 'csv') {
+        header('Content-Type: text/html; charset=UTF-8');
+        require dirname(__DIR__) . '/views/export.php';
+        return;
+    }
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $fichier . '.csv"');
+    // Un tableur ne doit jamais exécuter un texte comme une formule.
+    $sur = static fn (mixed $texte): string => preg_match('/^\s*[=+\-@]/u', (string) $texte) ? "'" . $texte : (string) $texte;
+    $sortie = fopen('php://output', 'w');
+    fwrite($sortie, "\xEF\xBB\xBF");
+    foreach ([$entetes, ...$lignes] as $ligne) fputcsv($sortie, array_map($sur, $ligne), ';', '"', '');
     fclose($sortie);
 }

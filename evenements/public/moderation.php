@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/../controllers/Moderation.php';
+require __DIR__ . '/../services/Moderation.php';
 header('Content-Type: application/json; charset=utf-8');
 header('X-Robots-Tag: noindex');
 // The address changes with the word list, so the browser can keep it.
